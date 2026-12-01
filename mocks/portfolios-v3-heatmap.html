@@ -1751,6 +1751,94 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
 }
 .PfSelectionPanel.is-readOnly .PfSelectionPanel-input { background: var(--surface-subtle-dark); color: var(--text-default); cursor: default; }
 
+/* Unassign control — mirrors the Job Edit Gantt Vue GanttSidebarUnassignDropdown (DropdownButton, split) and, for several
+   selected bookings, the single Btn. Values copied from shared/dayshape/dayshape-bootstrap.css (.btn, .btn-outline-secondary,
+   .btn-group, .dropdown-toggle-split, .dropdown-menu, .dropdown-item) plus the Gantt sidebar overrides (28px high, 0 8px padding). */
+.PfSelectionPanel-actionRow { display: flex; align-items: center; gap: 0.25rem; }
+.PfUnassign { position: relative; display: inline-flex; vertical-align: middle; }
+.PfUnassign-btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+    height: 28px; margin: 0; padding: 0 8px; font-family: inherit; font-size: 0.875rem; font-weight: 400; line-height: 1;
+    color: #4c5172; text-align: center; vertical-align: middle; user-select: none;
+    background-color: #fff; border: 1px solid #4c5172; border-radius: 0.25rem;
+    transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+.PfUnassign-btn:not(:disabled) { cursor: pointer; }
+.PfUnassign-btn:hover:not(:disabled), .PfUnassign-btn:not(:disabled):active, .PfUnassign.is-open .PfUnassign-btn--toggle {
+    color: #fff; background-color: #4c5172; border-color: #4c5172;
+}
+.PfUnassign-btn:focus { outline: 0; box-shadow: 0 0 0 0.2rem rgba(76, 81, 114, 0.5); z-index: 1; }
+.PfUnassign-btn:disabled { opacity: 0.65; }
+.PfUnassign-btn i { font-size: 14px; }
+.PfUnassign-btn--main { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.PfUnassign-btn--main:disabled { border-right-color: transparent; }
+.PfUnassign-btn--toggle { margin-left: -1px; padding: 0 0.5625rem; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.PfUnassign-btn--toggle::after {
+    display: inline-block; margin-left: 0; vertical-align: 0.255em; content: "";
+    border-top: 0.3em solid; border-right: 0.3em solid transparent; border-bottom: 0; border-left: 0.3em solid transparent;
+}
+.PfUnassign-menu {
+    position: absolute; top: 100%; left: 0; z-index: 1000; display: none; min-width: 10rem;
+    margin: 0.125rem 0 0; padding: 0.5rem 0; list-style: none; text-align: left;
+    font-size: 0.875rem; color: #212529; background-color: #fff; background-clip: padding-box;
+    border: 1px solid rgba(0, 0, 0, 0.15); border-radius: 0.25rem;
+}
+.PfUnassign.is-open .PfUnassign-menu { display: block; }
+.PfUnassign-item {
+    display: block; width: 100%; padding: 0.25rem 1.5rem; font: inherit; font-weight: 400; color: #212529;
+    text-align: inherit; white-space: nowrap; background-color: transparent; border: 0; cursor: pointer;
+}
+.PfUnassign-item:hover:not(:disabled), .PfUnassign-item:focus:not(:disabled) { color: #16181b; text-decoration: none; background-color: #e9ecef; outline: 0; }
+.PfUnassign-item:disabled { color: #adb5bd; background-color: transparent; cursor: not-allowed; }
+.PfUnassign .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* Confirmation dialogs — mirror the kit modal (.modal-dialog / .modal-content / .modal-header / .modal-body / .modal-footer),
+   used for the bulk unassign and "plan owned externally" confirmations that the Job Edit Gantt shows. */
+.PfDialog { position: fixed; inset: 0; z-index: 1100; display: none; overflow-y: auto; background-color: rgba(0, 0, 0, 0.5); }
+.PfDialog.is-open { display: block; }
+.PfDialog-dialog { position: relative; width: auto; max-width: 500px; margin: 1.75rem auto; }
+.PfDialog-content {
+    position: relative; display: flex; flex-direction: column; width: 100%; outline: 0;
+    font-size: 0.875rem; color: #212529; background-color: #fff; background-clip: padding-box;
+    border: 1px solid rgba(0, 0, 0, 0.2); border-radius: 0.3rem;
+}
+.PfDialog-header {
+    display: flex; align-items: flex-start; justify-content: space-between; padding: 1rem;
+    border-bottom: 1px solid #babfd1; border-top-left-radius: calc(0.3rem - 1px); border-top-right-radius: calc(0.3rem - 1px);
+}
+.PfDialog-title { margin: 0; font-size: 19px; font-weight: 500; line-height: 1.5; color: #333; overflow: hidden; word-break: break-all; }
+.PfDialog-close {
+    position: relative; display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
+    width: 44px; height: 44px; margin: -7px; padding: 0; font-size: 0; border: 0; border-radius: 0.25rem; background: transparent; cursor: pointer;
+}
+.PfDialog-close::before, .PfDialog-close::after { position: absolute; left: 21px; content: " "; height: 15px; width: 3px; background-color: #333; }
+.PfDialog-close::before { transform: rotate(45deg); }
+.PfDialog-close::after { transform: rotate(-45deg); }
+.PfDialog-close:hover { background: #ebebeb; }
+.PfDialog-body { position: relative; flex: 1 1 auto; padding: 1rem; }
+.PfDialog-body p { margin: 0 0 1rem; line-height: 1.5; }
+.PfDialog-body p:last-child { margin-bottom: 0; }
+.PfDialog-footer {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; padding: 0.75rem;
+    border-top: 1px solid #babfd1; border-bottom-right-radius: calc(0.3rem - 1px); border-bottom-left-radius: calc(0.3rem - 1px);
+}
+.PfDialog-footer > * { margin: 0.25rem; }
+.PfDialog-btn {
+    display: inline-block; box-sizing: border-box; padding: 0.375rem 0.75rem; font-family: inherit; font-size: 0.875rem; font-weight: 400;
+    line-height: 1.5; text-align: center; vertical-align: middle; user-select: none; cursor: pointer;
+    border: 1px solid transparent; border-radius: 0.25rem; background-color: #fff;
+    transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+.PfDialog-btn:focus { outline: 0; box-shadow: 0 0 0 0.2rem rgba(79, 63, 160, 0.25); }
+.PfDialog-btn--outline-secondary { color: #4c5172; border-color: #4c5172; }
+.PfDialog-btn--outline-secondary:hover { color: #fff; background-color: #4c5172; }
+.PfDialog-btn--outline-primary { color: #4f3fa0; border-color: #4f3fa0; }
+.PfDialog-btn--outline-primary:hover { color: #fff; background-color: #4f3fa0; }
+.PfDialog-btn--primary { color: #fff; background-color: #4f3fa0; border-color: #4f3fa0; }
+.PfDialog-btn--primary:hover { background-color: #413485; border-color: #3d317b; }
+.PfDialog-btn--danger { color: #fff; background-color: #a3003c; border-color: #a3003c; }
+.PfDialog-btn--danger:hover { background-color: #7d002e; border-color: #700029; }
+
 .PfTeam-slim { display: flex; height: var(--pf-team-slim-h); position: relative; z-index: 2; }
 .PfTeam-slimCell { width: var(--pf-team-week-w); flex: 0 0 var(--pf-team-week-w); height: var(--pf-team-slim-h); }
 .PfTeam-slimCell i { display: block; width: 100%; height: 100%; }
@@ -8205,7 +8293,47 @@ const PF_TEAM_READ_ONLY = true;
         cap: 37.5,
         items: [mkItem("Independence Check — Northwind Trading", "NWT-IC", 10, 2, 8)]
     });
+    /* Requirement row that unassigned Orion Pensions bookings (A2 / Assurance / London) return to. */
+    pfTeamWorkers.push({
+        id: "w-ua-orp-a2",
+        unassigned: true,
+        reqType: "flexible",
+        name: null,
+        grade: "A2",
+        fu: "Assurance",
+        gu: "London",
+        role: null,
+        cap: 37.5,
+        items: [mkItem("Pension Scheme Audit — Orion Pensions", "ORP-44", 14, 3, 12)]
+    });
 })();
+
+/* Unassign review fixtures (Job Edit Gantt parity). Real data carries a negative id for unsaved bookings and an external
+   plan owner on some jobs; the mock flags a few bookings so each sidebar state can be reviewed:
+   - Tom Becker, HBE-12 (week 42): unsaved, so unassign is disabled and the week 10 booking cannot bulk unassign.
+   - Sofia Rossi, USR-PR (weeks 30 and 43): one external plan, so unassigning either asks for confirmation first. */
+(function seedUnassignFixtures() {
+    function find(workerId, code, startWeek) {
+        const worker = pfTeamWorkers.find(function (w) { return w.id === workerId; });
+        return worker ? worker.items.find(function (it) { return it.code === code && it.startWeek === startWeek; }) : null;
+    }
+    const unsaved = find("w-tom", "HBE-12", 42);
+    if (unsaved) unsaved.unsaved = true;
+    [find("w-sofia", "USR-PR", 30), find("w-sofia", "USR-PR", 43)].forEach(function (it) {
+        if (it) { it.ownedExternally = true; it.planId = "PLN-USR-PR"; }
+    });
+})();
+
+/* Unassign permission, as on the Job Edit Gantt: needs Jobs_Team_Edit and Jobs_Team_Unassign. Both are on by default;
+   open the mock with ?perms=none (or ?perms=Jobs_Team_Edit) to review the user who cannot unassign. */
+const PF_PERMS = (function () {
+    const match = /[?&]perms=([^&]*)/.exec(location.search);
+    const granted = match
+        ? decodeURIComponent(match[1]).split(",").map(function (p) { return p.trim(); })
+        : ["Jobs_Team_Edit", "Jobs_Team_Unassign"];
+    return { Jobs_Team_Edit: granted.indexOf("Jobs_Team_Edit") !== -1, Jobs_Team_Unassign: granted.indexOf("Jobs_Team_Unassign") !== -1 };
+})();
+function pfCanUnassignPerm() { return !!(PF_PERMS.Jobs_Team_Edit && PF_PERMS.Jobs_Team_Unassign); }
 
 const pfTeamState = {
     pivot: "resource",
@@ -8214,6 +8342,8 @@ const pfTeamState = {
     availabilityMode: "full",
     mockVersion: "heatmap",
     ganttEditing: false,
+    unassignDirty: false,
+    cancelSnapshot: null,
     saveFailedIds: {},
     tasksInGrey: false,
     showGrade: true,
@@ -9668,43 +9798,243 @@ function pfPanelSection(title, suffix, actions, opts) {
     </section>`;
 }
 
-function pfUnassignAssigned(itemId) {
-    if (!pfGanttEditing()) return;
-    let source = null;
-    let index = -1;
-    pfTeamWorkers.forEach(function (worker) {
-        if (source || pfIsUnassigned(worker)) return;
-        const found = (worker.items || []).findIndex(function (it) { return it.id === itemId; });
-        if (found !== -1) {
-            source = worker;
-            index = found;
+/* ---- Unassign assigned bookings: parity with the Job Edit Gantt sidebar (read-only gantt, unassign only) ----
+   Assigned bookings stay read-only (no move, resize or reassign). With Jobs_Team_Edit + Jobs_Team_Unassign the sidebar offers
+   the Job Edit Gantt unassign control: one button with a "Bulk Unassign" dropdown for a single booking, one button for several.
+   Partial unassign is off, as on Job Edit. Edit mode is not needed and is never switched on by unassigning. */
+function pfLogEvent(name, props) {
+    (window.pfTelemetryEvents = window.pfTelemetryEvents || []).push({ name: name, properties: props, at: Date.now() });
+    if (window.console && console.debug) console.debug("[telemetry]", name, props);
+}
+
+function pfBookingNoun(count) { return count === 1 ? "booking" : "bookings"; }
+
+function pfItemStartDate(item) {
+    return new Date(PF_WEEKS[item.startWeek].getTime() + (item.startDay || 0) * 86400000);
+}
+
+/* Same-engagement bookings on this resource's row from the selected one onwards (the selected booking included). */
+function pfBulkUnassignContexts(context) {
+    const from = pfItemStartDate(context.item);
+    return (context.worker.items || []).filter(function (it) {
+        return it.kind !== "unavailability" && it.job === context.item.job && pfItemStartDate(it) >= from;
+    }).map(function (it) { return { item: it, worker: context.worker }; });
+}
+
+/* Sidebar state for the selection, or null when the control is not shown (no permission, an unavailability, or unassigned demand). */
+function pfUnassignState(contexts) {
+    if (!pfCanUnassignPerm() || !contexts.length) return null;
+    const assignedBookings = contexts.every(function (ctx) { return !pfIsUnassigned(ctx.worker) && ctx.item.kind !== "unavailability"; });
+    if (!assignedBookings) return null;
+    const first = contexts[0];
+    const state = {
+        count: contexts.length,
+        canUnassign: contexts.every(function (ctx) { return !ctx.item.unsaved; }),
+        firstUnsaved: !!first.item.unsaved,
+        canBulk: false,
+        bulkInPast: false
+    };
+    if (state.count === 1) {
+        state.bulkInPast = pfItemStartDate(first.item) < PF_TODAY;
+        state.canBulk = !state.bulkInPast && pfBulkUnassignContexts(first).every(function (ctx) { return !ctx.item.unsaved; });
+    }
+    return state;
+}
+
+function pfUnassignControlHtml(state) {
+    const noun = pfBookingNoun(state.count);
+    const mainTitle = state.canUnassign ? "Unassign Booking" : "Please save your changes before unassigning " + noun;
+    const icon = '<i class="fa-regular fa-calendar-xmark" aria-hidden="true"></i>';
+    if (state.count > 1) {
+        return `<div class="PfSelectionPanel-actionRow"><div class="PfUnassign" data-test="GanttSidebarSchedule-unassignContainer">
+            <button type="button" class="PfUnassign-btn" id="multiUnassignButton" data-test="GanttSidebarSchedule-multiUnassignButton" data-unassign="selected"${state.canUnassign ? "" : " disabled"} title="${htmlEsc(mainTitle)}" aria-label="${htmlEsc(mainTitle)}">${icon}</button>
+        </div></div>`;
+    }
+    const toggleTitle = state.firstUnsaved ? "Please save your changes before unassigning this booking" : "More unassign options";
+    const bulkTitle = state.bulkInPast
+        ? "Bulk unassignment is not possible for bookings which have started or are in the past"
+        : state.canBulk
+            ? "Unassign this and subsequent bookings belonging to this engagement from this resource (confirm in a pop-up)"
+            : "Bulk unassignment is not possible for bookings which have not yet been saved";
+    return `<div class="PfSelectionPanel-actionRow"><div class="PfUnassign" data-test="GanttSidebarSchedule-unassignContainer">
+        <button type="button" class="PfUnassign-btn PfUnassign-btn--main" id="singleUnassignButton" data-test="GanttSidebarSchedule-singleUnassignButton" data-unassign="selected"${state.canUnassign ? "" : " disabled"} title="${htmlEsc(mainTitle)}" aria-label="${htmlEsc(mainTitle)}">${icon}</button>
+        <button type="button" class="PfUnassign-btn PfUnassign-btn--toggle" data-test="GanttSidebarSchedule-dropdownMoreOptionsUnassignTooltip" data-unassign-toggle${state.canUnassign ? "" : " disabled"} aria-haspopup="menu" aria-expanded="false" title="${htmlEsc(toggleTitle)}" aria-label="${htmlEsc(toggleTitle)}"><span class="sr-only">Toggle Dropdown</span></button>
+        <ul class="PfUnassign-menu" role="menu">
+            <li role="presentation"><button type="button" role="menuitem" class="PfUnassign-item" data-test="GanttSidebarSchedule-dropdownMoreOptionsUnassignTask" data-unassign="selected"${state.canUnassign ? "" : " disabled"} title="Unassign Booking">Unassign Booking</button></li>
+            <li role="presentation"><button type="button" role="menuitem" class="PfUnassign-item" data-test="GanttSidebarSchedule-dropdownMoreOptionsBulkUnassign" data-unassign="bulk"${state.canBulk ? "" : " disabled"} title="${htmlEsc(bulkTitle)}">Bulk Unassign</button></li>
+        </ul>
+    </div></div>`;
+}
+
+function pfCloseUnassignMenu() {
+    document.querySelectorAll(".PfUnassign.is-open").forEach(function (box) {
+        box.classList.remove("is-open");
+        const toggle = box.querySelector("[data-unassign-toggle]");
+        if (toggle) toggle.setAttribute("aria-expanded", "false");
+    });
+}
+document.addEventListener("click", function (e) { if (!e.target.closest(".PfUnassign")) pfCloseUnassignMenu(); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") pfCloseUnassignMenu(); });
+
+function pfBindUnassignControl(panel, contexts) {
+    panel.querySelectorAll("[data-unassign='selected']").forEach(function (btn) {
+        btn.addEventListener("click", function () { pfCloseUnassignMenu(); pfUnassignItems(contexts); });
+    });
+    const bulk = panel.querySelector("[data-unassign='bulk']");
+    if (bulk) bulk.addEventListener("click", function () { pfCloseUnassignMenu(); pfOpenBulkUnassign(contexts[0]); });
+    const toggle = panel.querySelector("[data-unassign-toggle]");
+    if (toggle) toggle.addEventListener("click", function () {
+        const box = toggle.closest(".PfUnassign");
+        const open = !box.classList.contains("is-open");
+        pfCloseUnassignMenu();
+        box.classList.toggle("is-open", open);
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+}
+
+/* Kit-style confirmation dialog. Resolves true on confirm, false on cancel, close, Esc (or backdrop click when allowed). */
+function pfConfirmDialog(opts) {
+    return new Promise(function (resolve) {
+        const dialog = document.createElement("div");
+        dialog.className = "PfDialog is-open";
+        dialog.setAttribute("role", "dialog");
+        dialog.setAttribute("aria-modal", "true");
+        dialog.setAttribute("aria-labelledby", "pfDialogTitle");
+        dialog.setAttribute("data-test", opts.testId || "PfDialog");
+        dialog.innerHTML = `<div class="PfDialog-dialog"><div class="PfDialog-content" tabindex="-1">
+            <div class="PfDialog-header"><h5 class="PfDialog-title" id="pfDialogTitle">${htmlEsc(opts.title)}</h5><button type="button" class="PfDialog-close" aria-label="Close" data-dialog="cancel">×</button></div>
+            <div class="PfDialog-body">${opts.paragraphs.map(function (p) { return "<p>" + htmlEsc(p) + "</p>"; }).join("")}</div>
+            <div class="PfDialog-footer">
+                <button type="button" class="PfDialog-btn PfDialog-btn--${opts.cancelVariant}" title="Cancel" data-dialog="cancel">Cancel</button>
+                <button type="button" class="PfDialog-btn PfDialog-btn--${opts.confirmVariant}" title="Confirm" data-dialog="confirm">Confirm</button>
+            </div></div></div>`;
+        function close(result) {
+            document.removeEventListener("keydown", onKey, true);
+            dialog.remove();
+            resolve(result);
+        }
+        function onKey(e) {
+            if (e.key !== "Escape") return;
+            e.stopPropagation();
+            close(false);
+        }
+        dialog.addEventListener("click", function (e) {
+            const action = e.target.closest("[data-dialog]");
+            if (action) { close(action.getAttribute("data-dialog") === "confirm"); return; }
+            if (opts.closeOnBackdrop && e.target === dialog) close(false);
+        });
+        document.addEventListener("keydown", onKey, true);
+        document.body.appendChild(dialog);
+        dialog.querySelector(".PfDialog-content").focus();
+    });
+}
+
+/* "Plan owned externally" confirmation, run before any unassign. Resolves to the bookings to unassign (the selection plus the
+   rest of any externally owned plan on the same row), or null when the user cancels. */
+function pfConfirmPlanOwnedExternally(contexts) {
+    const selectedIds = new Set(contexts.map(function (ctx) { return ctx.item.id; }));
+    const owned = contexts.filter(function (ctx) { return ctx.item.ownedExternally; });
+    if (!owned.length) return Promise.resolve(contexts);
+    const planIds = new Set(owned.map(function (ctx) { return ctx.item.planId; }));
+    const extra = [];
+    new Set(owned.map(function (ctx) { return ctx.worker; })).forEach(function (worker) {
+        (worker.items || []).forEach(function (it) {
+            if (!selectedIds.has(it.id) && it.ownedExternally && planIds.has(it.planId)) extra.push({ item: it, worker: worker });
+        });
+    });
+    const additional = extra.length;
+    const selection = contexts.length;
+    const selectedText = owned.length === 1 && selection === 1
+        ? " The selected booking is owned by an external system."
+        : owned.length === 1
+            ? " One out of " + selection + " bookings is owned by an external system."
+            : owned.length + " out of " + selection + " bookings are owned by an external system.";
+    const additionalText = "This change will result in " + additional + " additional " + pfBookingNoun(additional) + " being unassigned.";
+    return pfConfirmDialog({
+        title: "Row breaking not allowed",
+        paragraphs: [selectedText.trim(), additionalText, "Do you want to proceed?"],
+        cancelVariant: "outline-primary",
+        confirmVariant: "primary",
+        closeOnBackdrop: false,
+        testId: "GanttPlanOwnedExternallyModal"
+    }).then(function (confirmed) { return confirmed ? contexts.concat(extra) : null; });
+}
+
+/* Unassigned requirement row for the booking, only when the Unassigned panel is loaded (the gantt can only move it onto a row it has). */
+function pfFindUnassignedRowFor(source, item) {
+    if (pfTeamState.uaLoad !== "loaded") return null;
+    return pfTeamWorkers.find(function (w) {
+        if (!pfIsUnassigned(w) || w.reqType === "unassignable") return false;
+        const sameRequirement = w.reqType === "specific"
+            ? w.name === source.name
+            : [w.grade, w.fu, w.gu].filter(Boolean).join(" / ") === item.req;
+        return sameRequirement && (w.items || []).some(function (it) { return it.code === item.code; });
+    }) || null;
+}
+
+/* Cancel restores the data as it was before the first unsaved change; Save keeps it. */
+function pfSnapshotForCancel() {
+    if (!pfTeamState.cancelSnapshot) pfTeamState.cancelSnapshot = JSON.stringify(pfTeamWorkers);
+}
+function pfRestoreSnapshot() {
+    if (!pfTeamState.cancelSnapshot) return;
+    pfTeamWorkers.splice.apply(pfTeamWorkers, [0, pfTeamWorkers.length].concat(JSON.parse(pfTeamState.cancelSnapshot)));
+    pfTeamState.cancelSnapshot = null;
+    pfTeamState.selectedItemId = null;
+    pfTeamState.selectedItemIds = [];
+}
+
+async function pfUnassignItems(contexts) {
+    if (!pfCanUnassignPerm() || !contexts.length) return;
+    if (contexts.some(function (ctx) { return ctx.item.unsaved || pfIsUnassigned(ctx.worker) || ctx.item.kind === "unavailability"; })) return;
+    contexts = await pfConfirmPlanOwnedExternally(contexts);
+    if (!contexts) return;
+
+    pfSnapshotForCancel();
+    const movedIds = [];
+    let removed = 0;
+    contexts.forEach(function (ctx) {
+        const index = ctx.worker.items.indexOf(ctx.item);
+        if (index === -1) return;
+        ctx.worker.items.splice(index, 1);
+        const row = pfFindUnassignedRowFor(ctx.worker, ctx.item);
+        if (row) {
+            row.blank = false;
+            row.items.push(ctx.item);
+            movedIds.push(ctx.item.id);
+        } else {
+            removed++;
         }
     });
-    if (!source || source.items[index].kind === "unavailability") return;
-    const item = source.items.splice(index, 1)[0];
-    let dest = pfTeamWorkers.find(function (worker) {
-        return pfIsUnassigned(worker) && worker.reqType === "specific" && worker.name === source.name;
-    });
-    if (!dest) {
-        dest = {
-            id: "w-ua-from-" + source.id,
-            unassigned: true,
-            reqType: "specific",
-            name: source.name,
-            grade: source.grade,
-            cap: source.cap,
-            role: source.role || null,
-            fu: source.fu || null,
-            gu: source.gu || null,
-            items: []
-        };
-        pfTeamWorkers.push(dest);
-    }
-    dest.items.push(item);
-    pfTeamState.uaPanel = "open";
-    pfTeamState.selectedItemId = item.id;
-    pfTeamState.selectedItemIds = [item.id];
+
+    pfTeamState.selectedItemIds = movedIds;
+    pfTeamState.selectedItemId = movedIds.length === 1 ? movedIds[0] : null;
+    if (movedIds.length) pfTeamState.uaPanel = "open";
+    pfTeamState.unassignDirty = true;
+    pfLogEvent("unassignItems", { unassignedTaskCount: contexts.length, removedItemCount: removed });
     renderGantt();
+    if (removed > 0) pfShowToast("success", "", removed + " " + pfBookingNoun(removed) + " unassigned successfully but no longer visible");
+}
+
+function pfOpenBulkUnassign(context) {
+    if (!context) return;
+    const all = pfBulkUnassignContexts(context);
+    const subsequent = all.filter(function (ctx) { return ctx.item.id !== context.item.id; });
+    const hours = Math.round(all.reduce(function (sum, ctx) { return sum + (pfBookingEffort(ctx.item) || 0); }, 0));
+    const paragraphs = subsequent.length
+        ? ["You are about to unassign the 1 selected booking, and " + subsequent.length + " subsequent " + pfBookingNoun(subsequent.length)
+            + " (total " + hours + " " + (hours === 1 ? "hour" : "hours") + "). Are you sure?"]
+        : ["There are no subsequent bookings from this engagement on this resource.", "Only the selected booking will be unassigned."];
+    pfConfirmDialog({
+        title: "Bulk Unassign Bookings",
+        paragraphs: paragraphs,
+        cancelVariant: "outline-secondary",
+        confirmVariant: "danger",
+        closeOnBackdrop: true,
+        testId: "GanttBulkUnassignModal"
+    }).then(function (confirmed) {
+        if (confirmed) pfUnassignItems(all);
+    });
 }
 
 function pfPanelDate(monday, offsetDays) {
@@ -9788,7 +10118,7 @@ function renderPfSelectionPanel() {
     const panel = document.createElement("aside");
     panel.id = "pfSelectionPanel";
     const demand = !multi && pfIsUnassigned(worker);
-    const canUnassign = !multi && !demand && pfGanttEditing() && item.kind !== "unavailability";
+    const unassignState = pfUnassignState(contexts);
     const hours = pfBookingEffort(item);
     const start = PF_WEEKS[item.startWeek];
     const end = PF_WEEKS[Math.min(PF_WEEK_COUNT - 1, item.startWeek + item.span - 1)];
@@ -9807,15 +10137,12 @@ function renderPfSelectionPanel() {
                 ${demand && pfGanttEditing() ? `<button type="button" class="Btn--iconSoft" data-ua="clone" title="Clone" aria-label="Clone"><i class="fa-regular fa-clone"></i></button>
                 <button type="button" class="Btn--iconSoft" data-ua="split" title="Split" aria-label="Split"><i class="fa-solid fa-scissors"></i></button>
                 <button type="button" class="Btn--iconSoft" data-ua="delete" title="Delete" aria-label="Delete"><i class="fa-regular fa-trash-can"></i></button>` : ""}
-                ${canUnassign ? `<button type="button" class="Btn--iconSoft" data-ua="unassign" title="Unassign" aria-label="Unassign"><i class="fa-solid fa-user-minus"></i></button>` : ""}
                 <button type="button" class="Btn--iconSoft" title="Jump to" aria-label="Jump to"><i class="fa-solid fa-crosshairs"></i></button>
                 <button type="button" class="Btn--iconSoft" title="Audit history" aria-label="Audit history"><i class="fa-solid fa-clock-rotate-left"></i></button>
             </div>
             ${demand
                 ? `<p class="PfSelectionPanel-readOnly"><i class="fa-solid fa-pen" aria-hidden="true"></i>You can edit this demand. Assigning it stays on the main Gantt.</p>`
-                : canUnassign
-                    ? `<p class="PfSelectionPanel-readOnly"><i class="fa-solid fa-user-minus" aria-hidden="true"></i>You can unassign this booking.</p>`
-                    : `<p class="PfSelectionPanel-readOnly"><i class="fa-regular fa-eye" aria-hidden="true"></i>Assigned work is read-only.</p>`}
+                : `<p class="PfSelectionPanel-readOnly"><i class="fa-regular fa-eye" aria-hidden="true"></i>Assigned work is read-only.</p>`}
         </div>
         <div class="PfSelectionPanel-body">
             <section class="PfSelectionPanel-section">
@@ -9842,6 +10169,7 @@ function renderPfSelectionPanel() {
                         <i class="fa-solid fa-user" aria-hidden="true"></i>
                         <input class="PfSelectionPanel-input" value="${multi ? "--" : htmlEsc(pfIsUnassigned(worker) ? "Unassigned" : "(" + worker.grade + ") " + worker.name)}" readonly aria-label="Resource">
                     </div>
+                    ${unassignState ? pfUnassignControlHtml(unassignState) : ""}
                     <div class="PfSelectionPanel-scheduleRow">
                         <i class="fa-regular fa-comment-dots" aria-hidden="true"></i>
                         <input class="PfSelectionPanel-input" placeholder="Leave a comment" aria-label="Comment"${demand ? "" : " readonly"}>
@@ -9874,9 +10202,8 @@ function renderPfSelectionPanel() {
             pfSetBookingEffort(item, next);
             renderGantt();
         });
-    } else if (canUnassign) {
-        const unassign = panel.querySelector("[data-ua='unassign']");
-        if (unassign) unassign.addEventListener("click", function () { pfUnassignAssigned(item.id); });
+    } else if (unassignState) {
+        pfBindUnassignControl(panel, contexts);
     }
     document.body.appendChild(panel);
 }
@@ -10799,13 +11126,17 @@ function pfSyncGanttEdit() {
     const modifyBtn = document.getElementById("pfModifyPortfolio");
     const actions = document.getElementById("pfGanttEditActions");
     const tab = document.getElementById("tab-team");
-    if (btn) btn.hidden = on;
-    if (modifyBtn) modifyBtn.hidden = on;
-    if (actions) actions.hidden = !on;
+    /* Unsaved unassignments also need Cancel / Save Changes, without switching edit mode on. */
+    const showActions = on || !!pfTeamState.unassignDirty;
+    if (btn) btn.hidden = showActions;
+    if (modifyBtn) modifyBtn.hidden = showActions;
+    if (actions) actions.hidden = !showActions;
     if (tab) tab.classList.toggle("is-editing", on);
 }
 function pfExitGanttEdit() {
     pfTeamState.ganttEditing = false;
+    pfTeamState.unassignDirty = false;
+    pfRestoreSnapshot();
     pfSyncGanttEdit();
     renderGantt();
     pfShowToast("success", "", "Unsaved changes have been successfully cancelled");
@@ -10846,6 +11177,8 @@ function pfSaveGanttEdit() {
     pfSaveTimer = setTimeout(function () {
         pfApplySaveFailures();
         pfTeamState.ganttEditing = false;
+        pfTeamState.unassignDirty = false;
+        pfTeamState.cancelSnapshot = null;
         pfSyncGanttEdit();
         switchTab("team");
         renderGantt();
@@ -10856,6 +11189,7 @@ function pfSaveGanttEdit() {
 }
 function pfEnterGanttEdit() {
     if (pfTeamState.ganttEditing) return false;
+    pfSnapshotForCancel();
     pfTeamState.ganttEditing = true;
     if (pfTeamState.pivot === "engagement") pfTeamState.pivot = "resource";
     pfTeamState.uaPanel = "open";
@@ -10865,6 +11199,7 @@ function pfEnterGanttEdit() {
 function pfToggleGanttEdit() {
     pfTeamState.ganttEditing = !pfTeamState.ganttEditing;
     if (pfTeamState.ganttEditing) {
+        pfSnapshotForCancel();
         switchTab("team");
         if (pfTeamState.pivot === "engagement") pfTeamState.pivot = "resource";
         pfTeamState.uaPanel = "open";
