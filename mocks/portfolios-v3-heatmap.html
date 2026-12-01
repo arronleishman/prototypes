@@ -1588,15 +1588,44 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
     font-size: var(--font-size-small); color: var(--text-subtle);
 }
 .PfSelectionPanel-readOnly i { font-size: 11px; color: var(--icon-subtle); }
-.PfTeam-notice {
-    position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%);
-    z-index: 60; max-width: 420px; padding: 8px 12px;
-    background: #222430; color: var(--text-inverse); border-radius: var(--border-radius-default);
-    font-size: var(--font-size-medium); font-weight: var(--font-weight-semibold); line-height: 18px;
-    box-shadow: 0 6px 18px rgba(39, 35, 61, .24); pointer-events: none;
-    opacity: 0; transition: opacity .15s ease;
+.PfNoticeToast {
+    position: fixed; left: 50%; bottom: 24px; z-index: 90; width: 350px; max-width: calc(100% - 32px);
+    transform: translateX(-50%); pointer-events: none; opacity: 0; transition: opacity .2s ease;
 }
-.PfTeam-notice.is-visible { opacity: 1; }
+.PfNoticeToast.is-visible { opacity: 1; pointer-events: auto; }
+/* Mirrors the Dayshape kit: .b-toast, .b-toast-primary, .b-toast-solid, .toast, .toast-header, .toast-body, .close (shared/dayshape/dayshape-bootstrap.css) */
+.PfNoticeToast .b-toast {
+    display: block; position: relative; max-width: 350px; background-clip: padding-box; z-index: 1; border-radius: 0.25rem;
+}
+.PfNoticeToast .b-toast .toast {
+    flex-basis: 350px; max-width: 350px; display: block; font-size: 0.875rem;
+    background-color: rgba(255, 255, 255, 0.85); background-clip: padding-box;
+    border: 1px solid rgba(0, 0, 0, 0.1); box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.1);
+    opacity: 1; border-radius: 0.25rem;
+}
+.PfNoticeToast .b-toast-primary .toast {
+    background-color: rgba(236, 234, 245, 0.85); border-color: rgba(206, 201, 228, 0.85); color: #292153;
+}
+.PfNoticeToast .b-toast-primary .toast .toast-header {
+    color: #292153; background-color: rgba(220, 217, 236, 0.85); border-bottom-color: rgba(206, 201, 228, 0.85);
+}
+.PfNoticeToast .b-toast-primary.b-toast-solid .toast { background-color: #eceaf5; }
+.PfNoticeToast .toast-header {
+    display: flex; align-items: center; padding: 0.25rem 0.75rem; color: #6c757d;
+    background-color: rgba(255, 255, 255, 0.85); background-clip: padding-box;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    border-top-left-radius: calc(0.25rem - 1px); border-top-right-radius: calc(0.25rem - 1px);
+}
+.PfNoticeToast .toast-header strong { margin-right: auto; font-weight: bolder; }
+.PfNoticeToast .toast-header.is-titleOnly { border-bottom: 0; border-radius: calc(0.25rem - 1px); }
+.PfNoticeToast .toast-header .close {
+    float: right; font-size: 1.5rem; font-weight: 700; line-height: 1; color: #000;
+    text-shadow: 0 1px 0 #fff; opacity: 0.5; margin-left: 0.5rem; margin-bottom: 0.25rem;
+    padding: 0; background-color: transparent; border: 0; cursor: pointer;
+}
+.PfNoticeToast .toast-header .close:hover,
+.PfNoticeToast .toast-header .close:focus { color: #000; opacity: 0.75; text-decoration: none; }
+.PfNoticeToast .toast-body { display: block; padding: 0.75rem; line-height: 1.5; }
 .PfTeam-bar--unavail {
     background-color: var(--surface-unavailability);
     background-image: linear-gradient(transparent 50%, rgba(255, 255, 255, .15) 50%);
@@ -3136,6 +3165,7 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
     font-size: var(--font-size-medium); font-weight: var(--font-weight-semibold); color: var(--text-emphasis);
 }
 .EmLane-corner .count,
+.EmColHead .count,
 .EmLane-person .count {
     min-width: 32px; width: 32px; height: 32px; padding: 0;
     border-radius: var(--border-radius-circle); background: var(--surface-subtle-light);
@@ -3164,15 +3194,14 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
     min-width: 24px; height: 24px; padding: 0 6px; box-sizing: border-box; border-radius: var(--border-radius-default);
     display: grid; place-items: center; flex: 0 0 auto;
     font-size: var(--font-size-small); font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums;
-    color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent);
+    color: var(--text-primary); background: var(--surface-subtle-light);
 }
 .EmLane-sumH {
     flex: 0 0 auto; min-width: 28px; font-size: var(--font-size-small); font-weight: var(--font-weight-semibold);
     color: var(--text-subtle); font-variant-numeric: tabular-nums;
 }
 .EmLane-sumBar { flex: 1 1 auto; min-width: 24px; height: 6px; display: flex; gap: 2px; border-radius: 3px; overflow: hidden; }
-.EmLane-sumBar i { min-width: 3px; background: var(--c); border-radius: 2px; opacity: .85; }
-.EmLane-sumBar i.is-late { background: var(--text-danger); opacity: 1; }
+.EmLane-sumBar i { min-width: 3px; background: var(--text-subtle); border-radius: 2px; opacity: .45; }
 .EmLane-sumChev { flex: 0 0 auto; color: var(--icon-accent); font-size: 10px; }
 .EmLane-more {
     height: 32px; padding: 0 10px; border: 1px dashed var(--border-default); border-radius: var(--border-radius-default);
@@ -3635,7 +3664,6 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
                  Design review: person-first resource Gantt with breakdown + engagement pivot.
                  Visual/interaction basis: mocks/gantt-resource-breakdown.html -->
             <div id="tab-team" class="tabpane PfTeam is-readOnly">
-                <div class="PfTeam-notice" id="pfTeamNotice" role="status" aria-live="polite"></div>
                 <div class="PfBookTip" id="pfBookTip" role="tooltip" hidden><div class="PfBookTip-body" id="pfBookTipBody"></div></div>
                 <div class="PfUtilTip" id="pfUtilTip" role="tooltip" hidden>
                     <div class="PfUtilTip-body">
@@ -4654,7 +4682,7 @@ const pfBoardCellOpen = {};
 const PF_LANE_CARD_LIMIT = 2;
 function pfBoardLaneCollapsed(personId) {
     if (Object.prototype.hasOwnProperty.call(pfBoardLaneOpen, personId)) return !pfBoardLaneOpen[personId];
-    return false;
+    return true;
 }
 function pfBoardHash(id) {
     return String(id || "").split("").reduce(function (sum, ch) { return sum + ch.charCodeAt(0); }, 0);
@@ -5018,17 +5046,10 @@ function pfBoardWheelToRow(event) {
     const dx = event.deltaX;
     const dy = event.deltaY;
     const sideways = event.shiftKey || Math.abs(dx) > Math.abs(dy);
-    if (sideways) {
-        const delta = dx !== 0 ? dx : dy;
-        if (!delta) return;
-        row.scrollLeft += delta;
-        event.preventDefault();
-        return;
-    }
-    if (!dy) return;
-    const cardsEl = event.target.closest(".AllocCol-cards");
-    if (cardsEl && pfBoardCanScrollCards(cardsEl, dy)) return;
-    row.scrollLeft += dy;
+    if (!sideways) return;
+    const delta = dx !== 0 ? dx : dy;
+    if (!delta) return;
+    row.scrollLeft += delta;
     event.preventDefault();
 }
 document.addEventListener("wheel", pfBoardWheelToRow, { passive: false });
@@ -5335,8 +5356,8 @@ function pfBoardLaneCell(list, column, personId, status) {
     if (!list.length) return `<div class="EmLane-cell" style="grid-column:${column}"></div>`;
     if (collapsed && !open) {
         const hours = pfBoardLaneHours(list);
-        const segs = list.map(function (card) { return `<i${card.flag === "overdue" ? ' class="is-late"' : ""} style="flex:${card.hours || 1}"></i>`; }).join("");
-        return `<div class="EmLane-cell" style="grid-column:${column}"><button type="button" class="EmLane-sum" data-cell="${htmlEsc(key)}" style="--c:${status.dot}" aria-label="${list.length} ${htmlEsc(status.title)}, ${pfBoardHoursLabel(hours)}. Show details"><span class="EmLane-sumN">${list.length}</span><span class="EmLane-sumH">${pfBoardHoursLabel(hours)}</span><span class="EmLane-sumBar" aria-hidden="true">${segs}</span><i class="fa-solid fa-chevron-down EmLane-sumChev" aria-hidden="true"></i></button></div>`;
+        const segs = list.map(function (card) { return `<i style="flex:${card.hours || 1}"></i>`; }).join("");
+        return `<div class="EmLane-cell" style="grid-column:${column}"><button type="button" class="EmLane-sum" data-cell="${htmlEsc(key)}" aria-label="${list.length} ${htmlEsc(status.title)}, ${pfBoardHoursLabel(hours)}. Show details"><span class="EmLane-sumN">${list.length}</span><span class="EmLane-sumH">${pfBoardHoursLabel(hours)}</span><span class="EmLane-sumBar" aria-hidden="true">${segs}</span><i class="fa-solid fa-chevron-down EmLane-sumChev" aria-hidden="true"></i></button></div>`;
     }
     const shown = open || list.length <= PF_LANE_CARD_LIMIT ? list : list.slice(0, PF_LANE_CARD_LIMIT);
     let body = shown.map(pfBoardCardHtml).join("");
@@ -9382,8 +9403,12 @@ function pfBuildWorkerRow(worker, index) {
         if (e.target.closest("button, a, .PfTeam-bar")) return;
         e.preventDefault();
         e.stopPropagation();
-        if (!pfIsUnassigned(worker) || !pfGanttEditing()) {
-            pfShowReadOnlyNotice();
+        if (!pfGanttEditing()) {
+            pfShowReadOnlyNotice(pfIsUnassigned(worker) ? "unassigned" : "gantt");
+            return;
+        }
+        if (!pfIsUnassigned(worker)) {
+            pfShowReadOnlyNotice("assigned");
             return;
         }
         const contentX = e.clientX - track.getBoundingClientRect().left;
@@ -9541,8 +9566,12 @@ function pfBuildCell(worker, row, wi) {
     c.addEventListener("dblclick", function (e) {
         e.preventDefault();
         e.stopPropagation();
-        if (!pfIsUnassigned(worker) || !pfGanttEditing()) {
-            pfShowReadOnlyNotice();
+        if (!pfGanttEditing()) {
+            pfShowReadOnlyNotice(pfIsUnassigned(worker) ? "unassigned" : "gantt");
+            return;
+        }
+        if (!pfIsUnassigned(worker)) {
+            pfShowReadOnlyNotice("assigned");
             return;
         }
         const dayIndex = Math.max(0, Math.min(4, Math.floor((e.clientX - c.getBoundingClientRect().left) / PF_DAY_W)));
@@ -10156,15 +10185,28 @@ function pfEngagementGroups() {
 }
 
 let pfReadOnlyNoticeTimer = null;
-function pfShowReadOnlyNotice() {
-    const el = document.getElementById("pfTeamNotice");
-    if (!el) return;
-    el.textContent = pfGanttEditing()
-        ? "Assigned bookings can only be unassigned."
-        : "Assigned work is read-only. Edit demand in the Unassigned section.";
-    el.classList.add("is-visible");
+function pfShowReadOnlyNotice(kind) {
+    const copy = kind === "unassigned"
+        ? ["Edit mode", "You have to be in edit mode to create bookings."]
+        : ["Unable to complete action", ""];
+    let host = document.getElementById("pfNoticeToast");
+    if (!host) {
+        host = document.createElement("div");
+        host.id = "pfNoticeToast";
+        host.className = "PfNoticeToast";
+        host.setAttribute("aria-live", "polite");
+        document.body.appendChild(host);
+    }
+    const titleOnly = !copy[1];
+    host.innerHTML = '<div class="b-toast b-toast-primary b-toast-solid"><div class="toast show" role="status"><div class="toast-header' + (titleOnly ? ' is-titleOnly' : '') + '"><strong class="mr-auto">' + htmlEsc(copy[0]) + '</strong><button type="button" class="close ml-2 mb-1" aria-label="Close" onclick="pfDismissNoticeToast()"><span aria-hidden="true">&times;</span></button></div>' + (titleOnly ? '' : '<div class="toast-body SavingToast-body">' + htmlEsc(copy[1]) + '</div>') + '</div></div>';
+    host.classList.add("is-visible");
     clearTimeout(pfReadOnlyNoticeTimer);
-    pfReadOnlyNoticeTimer = setTimeout(function () { el.classList.remove("is-visible"); }, 3000);
+    pfReadOnlyNoticeTimer = setTimeout(pfDismissNoticeToast, 4000);
+}
+function pfDismissNoticeToast() {
+    clearTimeout(pfReadOnlyNoticeTimer);
+    const host = document.getElementById("pfNoticeToast");
+    if (host) host.classList.remove("is-visible");
 }
 
 function pfScopedDemand(worker, job, items, displayName) {
@@ -10707,7 +10749,7 @@ function pfConfirmReqAction(kind) {
 }
 function pfOpenUaMenu(id) {
     if (!pfGanttEditing()) {
-        pfShowReadOnlyNotice();
+        pfShowReadOnlyNotice("unassigned");
         return;
     }
     const existing = document.getElementById("pfUaMenu");
