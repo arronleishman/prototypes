@@ -20,3 +20,14 @@ The decision must define:
 - Likely relationship: `template → resource requirements → timeline blocks → optional phase/booking-type tags`.
 - How booking types fit when there are named phases.
   - Booking types appear to be optional tags, including in a phase world. Multiple booking types may be attached, with a primary booking type driving colour in the existing product. Whether that is the right template UI still needs customer validation.
+
+## Current understanding — grounded in shipped code (17 Nov 2026)
+
+Steven Mayo's Job Phase Editor (PR #8977, merged 27 Oct 2026) is the first real, shipped phase-configuration surface, and it clarifies what a "Phase" actually is today:
+
+- A Phase is an instance-level **Task Phase definition** (a Trait), configured once per Dayshape instance — not something a user types freely into a Job or a template. A Job "participates" in a chosen subset of these definitions; a Phase already used by one row is marked "in use" and can't be picked again, so **one Job can currently only use each Phase type once**.
+- Phase configuration is persisted through a **dedicated endpoint** (`GET`/`PUT /api/jobs/{jobId}/phases`), completely separate from the general Job save/discard lifecycle — changes save immediately, independent of other unsaved Job edits.
+- **This entire capability is gated behind the Tax App feature flag.** It is explicitly Tax/high-volume-scoped today — exactly the generalisation gap Seal flagged in the 16 Nov meeting ("the design must support both high-volume use cases and customers that do not use phases"). There is no evidence yet of a non-Tax-App phase model in the codebase.
+- Confirms the resource-first direction isn't contradicted by anything shipped: Phase participation here is still a Job-level concept, not a resource-requirement-level one, which matches "tag timeline blocks with the phase" rather than "phases own resource requirements."
+
+Open implication for templates: if templates are meant to serve non-Tax-App customers too (per the meeting), the template phase model can't simply assume the same fixed, instance-level Task Phase catalogue — this needs explicit product discovery, not just engineering reuse.

@@ -407,7 +407,6 @@ body:not(.is-editing) #phaseTrigger:hover .Pencil {
 .PhaseRow { padding: 8px 12px; }
 .PhaseBlock { border-top: 1px solid var(--border-subtle); }
 .PhaseBlock:first-child { border-top: 0; }
-.PhaseBlock.is-dropTarget { box-shadow: inset 0 1px 0 0 var(--border-subtle); }
 .PhaseRow .Btn-iconOnly { width: 35px; height: 35px; min-height: 35px; }
 .PhaseRow-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .PhaseRow-name .Tag-swatch {
@@ -425,13 +424,19 @@ body:not(.is-editing) #phaseTrigger:hover .Pencil {
 .PhaseRow-name.PhaseTone--sign-off {
     --phase-badge-accent: var(--phase-sign-off);
 }
-.PhaseRow-handle {
+/* Order is set with explicit move buttons, not drag — row position is still
+   the single source of truth for predecessors (syncPredecessors). */
+.PhaseRow-order { display: flex; flex-direction: column; width: 20px; }
+.PhaseRow-orderBtn {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 20px; height: 20px; padding: 0; border: 0; background: transparent;
-    color: var(--icon-subtle); font-size: 12px; cursor: grab; border-radius: var(--border-radius-default);
+    width: 20px; height: 16px; padding: 0; font-size: 10px;
+    border: 0; background: transparent; color: var(--icon-default);
+    cursor: pointer; border-radius: var(--border-radius-default);
 }
-.PhaseRow-handle:hover, .PhaseRow-handle:focus-visible { color: var(--text-accent); }
-.PhaseRow-handle:active { cursor: grabbing; }
+.PhaseRow-orderBtn:hover:not(:disabled), .PhaseRow-orderBtn:focus-visible:not(:disabled) {
+    background: var(--surface-list-item-hover); color: var(--text-accent);
+}
+.PhaseRow-orderBtn:disabled { color: var(--icon-subtle); opacity: .4; cursor: default; }
 .Select {
     appearance: none; width: 100%; height: 35px; min-height: 35px; padding: 0 30px 0 12px;
     border: 1px solid var(--border-default); border-radius: var(--border-radius-default);
@@ -825,7 +830,6 @@ body:not(.is-editing) #phaseTrigger:hover .Pencil {
     ]);
     var draftPhases = clonePhases(savedPhases);
     var focusPhaseIndex = -1;
-    var dragIndex = -1;
     var trigger = document.getElementById("phaseTrigger");
     var value = document.getElementById("phaseValue");
 
@@ -901,6 +905,18 @@ body:not(.is-editing) #phaseTrigger:hover .Pencil {
         });
     }
 
+    function movePhase(index, delta) {
+        var next = index + delta;
+        if (next < 0 || next >= draftPhases.length) return;
+        var moved = draftPhases.splice(index, 1)[0];
+        draftPhases.splice(next, 0, moved);
+        syncPredecessors();
+        renderModal();
+        var dir = delta < 0 ? "up" : "down";
+        var buttons = document.querySelectorAll(".PhaseRow-orderBtn[data-dir='" + dir + "']");
+        if (buttons[next]) buttons[next].focus();
+    }
+
     function overtakeIssue() {
         for (var i = 1; i < draftPhases.length; i++) {
             var earlier = draftPhases[i - 1];
@@ -933,46 +949,31 @@ body:not(.is-editing) #phaseTrigger:hover .Pencil {
             var phase = phaseType(item.id);
             var block = document.createElement("div");
             block.className = "PhaseBlock";
-            block.addEventListener("dragover", function (event) {
-                event.preventDefault();
-                block.classList.add("is-dropTarget");
-            });
-            block.addEventListener("dragleave", function () { block.classList.remove("is-dropTarget"); });
-            block.addEventListener("drop", function (event) {
-                event.preventDefault();
-                if (dragIndex < 0 || dragIndex === index) return;
-                var moved = draftPhases.splice(dragIndex, 1)[0];
-                draftPhases.splice(index, 0, moved);
-                dragIndex = -1;
-                syncPredecessors();
-                renderModal();
-            });
 
             var row = document.createElement("div");
             row.className = "PhaseRow";
-            var handle = document.createElement("button");
-            handle.type = "button";
-            handle.className = "PhaseRow-handle";
-            handle.draggable = true;
-            handle.setAttribute("aria-label", "Reorder " + phase.name);
-            handle.innerHTML = '<i class="fa-solid fa-grip-vertical" aria-hidden="true"></i>';
-            handle.addEventListener("dragstart", function (event) {
-                dragIndex = index;
-                if (event.dataTransfer) event.dataTransfer.setData("text/plain", String(index));
-            });
-            handle.addEventListener("dragend", function () { dragIndex = -1; });
-            handle.addEventListener("keydown", function (event) {
-                if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-                event.preventDefault();
-                var next = index + (event.key === "ArrowUp" ? -1 : 1);
-                if (next < 0 || next >= draftPhases.length) return;
-                var moved = draftPhases.splice(index, 1)[0];
-                draftPhases.splice(next, 0, moved);
-                syncPredecessors();
-                renderModal();
-                var handles = document.querySelectorAll(".PhaseRow-handle");
-                if (handles[next]) handles[next].focus();
-            });
+            var order = document.createElement("div");
+            order.className = "PhaseRow-order";
+            var up = document.createElement("button");
+            up.type = "button";
+            up.className = "PhaseRow-orderBtn";
+            up.dataset.dir = "up";
+            up.disabled = index === 0;
+            up.title = "Move up";
+            up.setAttribute("aria-label", "Move " + phase.name + " up, earlier in the order");
+            up.innerHTML = '<i class="fa-solid fa-chevron-up" aria-hidden="true"></i>';
+            up.addEventListener("click", function () { movePhase(index, -1); });
+            var down = document.createElement("button");
+            down.type = "button";
+            down.className = "PhaseRow-orderBtn";
+            down.dataset.dir = "down";
+            down.disabled = index === draftPhases.length - 1;
+            down.title = "Move down";
+            down.setAttribute("aria-label", "Move " + phase.name + " down, later in the order");
+            down.innerHTML = '<i class="fa-solid fa-chevron-down" aria-hidden="true"></i>';
+            down.addEventListener("click", function () { movePhase(index, 1); });
+            order.appendChild(up);
+            order.appendChild(down);
             var name = document.createElement("div");
             name.className = "PhaseRow-name PhaseTone--" + item.id;
             appendPhaseSwatch(name);
@@ -1016,7 +1017,7 @@ body:not(.is-editing) #phaseTrigger:hover .Pencil {
                 syncPredecessors();
                 renderModal();
             });
-            row.appendChild(handle);
+            row.appendChild(order);
             row.appendChild(name);
             row.appendChild(dueWrap);
             row.appendChild(remove);

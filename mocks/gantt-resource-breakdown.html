@@ -763,6 +763,8 @@ button { font-family: inherit; }
     font-size: 10px; color: var(--text-default); opacity: 0;
 }
 .Menu-item:hover i.fa-chevron-left, .Menu-item.is-open i.fa-chevron-left { opacity: 1; }
+.Menu-item.is-disabled i.fa-chevron-left,
+.Menu-item.is-disabled:hover i.fa-chevron-left { opacity: 0; }
 .Menu-item i.fa-check { font-size: 11px; color: var(--icon-default); }
 .Menu-select {
     width: 100%; height: 35px;
@@ -2330,10 +2332,11 @@ var overlays = document.getElementById('overlays');
 function render() {
     var app = document.querySelector('.App');
     app.classList.toggle('is-eng-hours', state.showEngagementHours);
-    app.classList.toggle('is-phase-hours', state.showPhaseHours && breakdownOn());
+    var breakdownShown = breakdownOn() && state.view !== 'engagement';
+    app.classList.toggle('is-phase-hours', state.showPhaseHours && breakdownShown);
     app.classList.toggle('is-grade', state.showGrade);
-    app.classList.toggle('is-breakdown', breakdownOn());
-    app.classList.toggle('is-wide-dim', state.breakdown === 'engagement');
+    app.classList.toggle('is-breakdown', breakdownShown);
+    app.classList.toggle('is-wide-dim', breakdownShown && state.breakdown === 'engagement');
     var swapBtn = document.getElementById('swapViewBtn');
     if (swapBtn) {
         var inEngagement = state.view === 'engagement';
@@ -2354,6 +2357,7 @@ function render() {
     syncHeadScroll();
 
     renderPanel();
+    if (state.menu) renderMenu();
 }
 
 // The header is pinned to the top of the window beside the action bar, so it
@@ -2592,7 +2596,7 @@ function bindDeadlineMenu(track, items) {
 }
 
 function buildWorkerRow(worker, index) {
-    var rows = buildBreakdownRows(worker, state.breakdown);
+    var rows = buildBreakdownRows(worker, state.view === 'engagement' ? 'none' : state.breakdown);
     var row = el('div', 'Row WorkerRow' + (index % 2 === 0 ? ' is-alt' : ''));
     row.dataset.worker = worker.id;
 
@@ -2975,7 +2979,15 @@ function renderMenu() {
 
     var bd = null;
     if (breakdownAvailable()) {
-        bd = submenuItem('Resource Breakdown', 'breakdown');
+        if (state.view === 'engagement') {
+            bd = el('div', 'Menu-item is-disabled');
+            bd.innerHTML = '<span>Resource Breakdown</span><i class="fa-solid fa-chevron-left"></i>';
+            bd.title = 'Not available in Engagement view.';
+            bd.setAttribute('data-tip', 'Not available in Engagement view.');
+            if (state.flyout === 'breakdown') state.flyout = null;
+        } else {
+            bd = submenuItem('Resource Breakdown', 'breakdown');
+        }
         rowLayout.appendChild(bd);
     }
     menu.appendChild(rowLayout);
@@ -3022,7 +3034,7 @@ function renderMenu() {
 
     var flyout = null, flyoutAnchor = null;
     if (state.flyout === 'resourceData' && rd) { flyout = resourceDataFlyout(); flyoutAnchor = rd; }
-    if (state.flyout === 'breakdown' && bd) { flyout = breakdownFlyout(); flyoutAnchor = bd; }
+    if (state.flyout === 'breakdown' && bd && state.view !== 'engagement') { flyout = breakdownFlyout(); flyoutAnchor = bd; }
     if (state.flyout === 'availability') { flyout = availabilityFlyout(); flyoutAnchor = av; }
     if (flyout) layer.appendChild(flyout);
 
@@ -3089,14 +3101,16 @@ function resourceDataFlyout() {
         render();
     }));
 
-    var phaseOff = !breakdownOn();
+    var phaseOff = !breakdownOn() || state.view === 'engagement';
     var phase = columnRow('Total Breakdown Hours', state.showPhaseHours, function () {
         state.showPhaseHours = !state.showPhaseHours;
         renderMenu();
         render();
     }, phaseOff);
     if (phaseOff) {
-        var why = 'Not available while resource breakdown is None. Turn on a breakdown to show the total for each row.';
+        var why = state.view === 'engagement'
+            ? 'Not available in Engagement view.'
+            : 'Not available while resource breakdown is None. Turn on a breakdown to show the total for each row.';
         phase.title = why;
         phase.setAttribute('data-tip', why);
     }
@@ -3133,7 +3147,7 @@ function breakdownFlyout() {
 }
 
 function availabilityFlyout() {
-    var locked = breakdownOn();
+    var locked = breakdownOn() && state.view !== 'engagement';
     var f = el('div', 'Flyout');
     f.addEventListener('click', function (e) { e.stopPropagation(); });
     f.appendChild(el('div', 'Flyout-title', 'Availability Display Settings'));

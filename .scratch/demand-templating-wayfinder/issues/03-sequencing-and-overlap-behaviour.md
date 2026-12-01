@@ -23,3 +23,15 @@ The decision must cover:
   - Not answered yet. The discussions mainly covered overlap between sequential phases.
 - How phase order is established when users create phases out of order.
   - Not answered yet. The transcript raised workflow-driven ordering and manual dependency links, but neither was selected.
+
+## Current understanding — grounded in shipped code (17 Nov 2026)
+
+Steven Mayo's Job Phase Editor (PR #8977) is live evidence that the real product deliberately **separates phase sequencing from overlap/scheduling**:
+
+- Phase Sequencing (the predecessor chain from ticket 07) stores **no overlap policy** and **never invokes Booking Shunting**. Sequencing only drives Kanban-style readiness ("a dependent Phase is Ready only when every predecessor's aggregate status is Done") — it does not move, block, or constrain where Bookings actually sit in time.
+- Booking Shunting remains a separate, pre-existing scheduling mechanism, untouched by this work.
+- Phase Due Date is optional, calendar-only (no time-of-day), and carries **no cross-date validation** — a later phase's due date can be earlier than an earlier phase's, and nothing blocks saving that.
+
+This suggests our mock's single global "Allow work to overlap" checkbox is conflating two things the real backend keeps separate: (1) phase order/readiness (derived purely from row order, per ticket 07) and (2) whether timeline blocks/Bookings can occupy overlapping weeks (a scheduling/placement behaviour). Recommendation: keep these as two distinct mental models in the templating UI even if they stay visually close — phase order is "what must finish before this is Ready," overlap is "can the Gantt blocks for two phases share weeks." Don't let one checkbox drive both.
+
+Also relevant to ticket 04 (application): because real Job phases take an absolute optional Due Date (not a duration), applying a template's duration-based phases to a Job means converting relative durations into absolute due dates (or leaving them unset) at apply-time — this isn't solved yet and should be an explicit step in the Apply flow.

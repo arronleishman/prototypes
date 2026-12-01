@@ -285,46 +285,6 @@ a { color: var(--text-link-color); text-decoration: none; }
 #screen-catalogue { width: 100%; padding: 24px; background: var(--surface-page); }
 #screen-wizard { padding-bottom: calc(60px + var(--padding-lg)); }
 
-.CatalogueTable {
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
-  box-shadow: none;
-  overflow: hidden;
-  font-size: var(--font-size-medium);
-  table-layout: fixed;
-}
-.CatalogueTable thead th {
-  height: 40px; min-height: 40px; padding: 12px; font-size: 14px; line-height: 21px;
-  background: var(--surface-subtle-dark); border-top: 0;
-  box-shadow: inset 0 -2px 0 var(--border-default);
-  vertical-align: middle;
-}
-.CatalogueTable tbody td {
-  height: 48px; min-height: 40px; padding: 12px; font-size: 14px; line-height: 21px;
-  background: var(--surface-default); vertical-align: middle;
-}
-.CatalogueTable th:nth-child(1), .CatalogueTable td:nth-child(1) { width: 46.7%; }
-.CatalogueTable th:nth-child(2), .CatalogueTable td:nth-child(2) { width: 50.3%; }
-.CatalogueSort { display: inline-flex; align-items: center; gap: 4px; }
-.CatalogueSort i { color: var(--text-emphasis); font-size: 9px; }
-.CataloguePagination {
-  display: flex; align-items: center; justify-content: flex-end; gap: var(--padding-xs);
-  min-height: 59px; height: 59px; padding: 12px 8px; border: 1px solid var(--border-subtle);
-  border-top: 0; border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg);
-  background: var(--surface-default); color: var(--text-accent); font-size: 14px; line-height: 21px;
-}
-.CataloguePagination:empty { display: none; }
-.CataloguePageButton {
-  width: 33px; height: 35px; min-height: 35px; padding: 0 12px;
-  border: 1px solid var(--border-default); color: var(--text-accent);
-  background: var(--surface-default); font-size: 14px;
-}
-.CataloguePageButton:hover:not(:disabled) { background: var(--surface-subtle-dark); }
-.CataloguePageButton.is-current {
-  color: var(--text-inverse); background: var(--surface-primary);
-  border-color: var(--surface-primary);
-}
-
 .Pill {
   display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px;
   border-radius: var(--border-radius-circle); font-size: var(--font-size-small); font-weight: var(--font-weight-semibold);
@@ -449,6 +409,7 @@ a { color: var(--text-link-color); text-decoration: none; }
   color: var(--icon-subtle); font-size: 11px;
 }
 .BusinessUnitTree-chevron.is-empty { visibility: hidden; }
+.TreeInput.is-empty .TreeInput-clear { display: none; }
 .ValidIcon { color: var(--text-success); margin-left: var(--padding-xxs); }
 .BtnGroup {
   display: inline-flex; align-items: stretch; width: auto;
@@ -524,22 +485,25 @@ a { color: var(--text-link-color); text-decoration: none; }
   margin-top: 0;
 }
 .PhaseTimelineEditor-rows { display: flex; flex-direction: column; gap: 0; }
-.PhaseTimelineEditor-row.is-dragging { opacity: .5; }
-.PhaseTimelineEditor-row.is-dropTarget { box-shadow: inset 0 2px 0 0 var(--border-primary); }
 .PhaseTimelineEditor-name {
   display: flex; align-items: center; gap: var(--padding-sm); min-width: 0;
 }
-.PhaseTimelineEditor-handle {
-  display: inline-flex; align-items: center; justify-content: center;
-  flex: 0 0 16px; width: 16px; height: 16px; padding: 0;
-  border: 0; background: transparent; color: var(--icon-default);
-  cursor: grab; border-radius: var(--border-radius-default);
+/* Order is set with explicit move buttons, not drag — row position is still the
+   single source of truth for the dependency chain (see Overlap help text). */
+.PhaseTimelineEditor-order {
+  display: flex; flex-direction: column; flex: 0 0 18px; width: 18px;
 }
-.PhaseTimelineEditor-handle:hover,
-.PhaseTimelineEditor-handle:focus-visible {
+.PhaseTimelineEditor-orderBtn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 16px; padding: 0; font-size: 10px;
+  border: 0; background: transparent; color: var(--icon-default);
+  cursor: pointer; border-radius: var(--border-radius-default);
+}
+.PhaseTimelineEditor-orderBtn:hover:not(:disabled),
+.PhaseTimelineEditor-orderBtn:focus-visible:not(:disabled) {
   background: var(--surface-list-item-hover); color: var(--text-accent);
 }
-.PhaseTimelineEditor-handle:active { cursor: grabbing; }
+.PhaseTimelineEditor-orderBtn:disabled { color: var(--icon-subtle); opacity: .4; cursor: default; }
 .PhaseTimelineEditor-name .Select { flex: 1 1 auto; min-width: 0; }
 .PhaseTimelineEditor-dot {
   width: 10px; height: 10px; flex: 0 0 10px; border-radius: 50%;
@@ -692,10 +656,41 @@ a { color: var(--text-link-color); text-decoration: none; }
   border-right: 1px solid var(--border-subtle); vertical-align: middle;
 }
 .u-table tbody td:first-child { border-left: 1px solid var(--border-subtle); }
+.u-table.table-striped tbody tr:nth-of-type(odd) td { background: rgba(152, 155, 182, .05); }
 .u-table.table-hover tbody tr { cursor: pointer; }
 .u-table.table-hover tbody tr:hover td { background: var(--surface-list-item-hover); }
 .cell-name { font-weight: var(--font-weight-semibold); color: var(--text-default); }
 .cell-muted { color: var(--text-subtle); }
+
+/* GenericTable + PaginationControls — the shared app table component */
+.GenericTable .u-table { table-layout: fixed; border-radius: var(--border-radius-default) var(--border-radius-default) 0 0; }
+.GenericTable-tableContainer { overflow-x: auto; }
+.GenericTable-headerCellContent { display: flex; align-items: center; gap: 6px; }
+.GenericTable-sortIcon { color: var(--icon-subtle); font-size: 12px; }
+.GenericTable-footer {
+  display: flex; align-items: center; justify-content: flex-end; gap: var(--padding-sm);
+  min-height: 59px; padding: 10px var(--padding-sm);
+  border: 1px solid var(--border-subtle); border-top: 0;
+  border-radius: 0 0 var(--border-radius-default) var(--border-radius-default);
+  background: var(--surface-default);
+}
+.GenericTable-footer:empty { display: none; }
+.GenericTable-rowSummary { font-size: var(--font-size-small); color: var(--text-subtle); white-space: nowrap; }
+.pagination { display: flex; padding-left: 0; margin: 0; list-style: none; gap: 2px; }
+.PaginationControls-listItem { overflow: visible; }
+.PaginationControls-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 33px; min-height: 35px; padding: 0 12px;
+  border: 1px solid var(--border-default); border-radius: var(--border-radius-default);
+  background: var(--surface-default); color: var(--text-accent);
+  font-family: var(--font-family); font-size: var(--font-size-medium); font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+.PaginationControls-button:hover:not(:disabled):not(.active) { background: var(--surface-subtle-dark); }
+.PaginationControls-button.active {
+  color: var(--text-inverse); background: var(--surface-primary); border-color: var(--surface-primary);
+}
+.PaginationControls-button:disabled { opacity: .5; cursor: not-allowed; }
 
 .Panel {
   background: var(--surface-default); border: 1px solid var(--border-subtle);
@@ -723,6 +718,11 @@ a { color: var(--text-link-color); text-decoration: none; }
   width: 100%; max-width: 1224px; margin: 0 auto;
 }
 .Wizard-footerActions { display: flex; align-items: center; gap: var(--padding-sm); margin-left: auto; }
+/* The shared feedback launcher is fixed bottom-right by default (feedback.css),
+   which sits on top of the wizard's fixed footer bar. Lift it clear above the
+   footer while that footer is on screen; .ProtoFeedback-launch's own
+   right/bottom-12px mobile override still applies underneath this. */
+body:has(#screen-wizard.is-active .Wizard-footer) .ProtoFeedback-launch { bottom: 80px; }
 .Wizard-footerSummary { font-size: var(--font-size-small); color: var(--text-subtle); }
 
 .Banner {
@@ -923,46 +923,6 @@ a { color: var(--text-link-color); text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   .GanttConstraintTooltip { transition: none; }
 }
-.GanttLinkPopover {
-  position: fixed; z-index: 1250; min-width: 220px; max-width: 300px;
-  padding: 10px 12px; background: var(--surface-default);
-  border: 1px solid var(--border-default); border-radius: var(--border-radius-default);
-  box-shadow: 0 4px 16px rgba(39, 35, 61, 0.12);
-  opacity: 0; visibility: hidden; pointer-events: none;
-  transform: translate(-50%, calc(-100% - 10px));
-  transition: opacity .12s ease;
-}
-.GanttLinkPopover.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
-.GanttLinkPopover-rows { display: flex; flex-direction: column; gap: 6px; }
-.GanttLinkPopover-row { display: flex; align-items: center; gap: 8px; }
-.GanttLinkPopover-row .fa-link { flex: 0 0 auto; width: 14px; text-align: center; color: var(--icon-subtle); font-size: 11px; }
-.GanttLinkPopover-rowText {
-  flex: 1 1 auto; min-width: 0; font-size: var(--font-size-small); color: var(--text-subtle); line-height: 1.4;
-}
-.GanttLinkPopover-rowText strong { color: var(--text-default); font-weight: var(--font-weight-semibold); }
-.GanttLinkPopover-unlink {
-  flex: 0 0 auto; width: 24px; height: 24px; min-height: 24px; font-size: 11px; color: var(--text-subtle);
-}
-.GanttLinkPopover-unlink:hover { color: var(--text-danger); }
-.GanttLinkPopover-arrow {
-  position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px;
-  background: var(--surface-default); border-right: 1px solid var(--border-default);
-  border-bottom: 1px solid var(--border-default);
-  transform: translateX(-50%) rotate(45deg);
-}
-#ganttDragLinkOverlay {
-  position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2200;
-  pointer-events: none; overflow: visible; display: none;
-}
-#ganttDragLinkOverlay.is-active { display: block; }
-#ganttDragLinkOverlay path { fill: none; stroke-width: 2; stroke-linecap: round; opacity: .9; }
-.GanttDragLink-badge {
-  position: fixed; z-index: 2201; width: 24px; height: 24px; border-radius: var(--border-radius-circle);
-  display: none; align-items: center; justify-content: center; color: var(--text-inverse);
-  font-size: 11px; box-shadow: 0 2px 6px rgba(39, 35, 61, .3); pointer-events: none;
-  transform: translate(-50%, -50%);
-}
-.GanttDragLink-badge.is-active { display: flex; }
 .ShapeLegend { display: flex; flex-wrap: wrap; gap: 10px 16px; min-height: 18px; }
 .ShapeLegend-item {
   display: inline-flex; align-items: center; gap: 5px; font-size: 10px; color: var(--text-subtle);
@@ -1235,9 +1195,6 @@ a { color: var(--text-link-color); text-decoration: none; }
 }
 .MiniGantt-scroll { overflow-x: auto; overflow-y: visible; }
 .MiniGantt-canvas { position: relative; min-width: 100%; width: max-content; --label-w: 192px; --week-w: 40px; }
-.MiniGantt-links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.MiniGantt-links path { fill: none; stroke-width: 2; stroke-linecap: round; opacity: .8; }
-.MiniGantt-links circle { opacity: .9; }
 .MiniGantt-months, .MiniGantt-weeks, .MiniGantt-row { display: flex; min-width: 100%; }
 .MiniGantt-corner, .MiniGantt-label {
   position: sticky; left: 0; z-index: 4; flex: 0 0 var(--label-w); width: var(--label-w);
@@ -1298,27 +1255,11 @@ a { color: var(--text-link-color); text-decoration: none; }
   outline: 2px solid var(--border-primary);
   outline-offset: 2px; z-index: 2;
 }
-.MiniGantt-bar.is-link-target {
-  outline: 2px dashed var(--border-primary);
-  outline-offset: 2px; z-index: 3;
-}
 .MiniGantt-bar:active { cursor: grabbing; }
-.MiniGantt-linkAction {
-  position: absolute; top: 50%; right: 4px; z-index: 3;
-  display: none; align-items: center; justify-content: center;
-  width: 20px; height: 20px; padding: 0; transform: translateY(-50%);
-  border: 0; border-radius: var(--border-radius-circle);
-  background: var(--surface-default); color: var(--seg-link-color, var(--text-primary));
-  cursor: pointer; box-shadow: 0 1px 3px rgba(39, 35, 61, .2);
-}
-.MiniGantt-bar:hover .MiniGantt-linkAction,
-.MiniGantt-linkAction.is-linked { display: inline-flex; }
-.MiniGantt-linkAction:hover { color: var(--seg-link-color, var(--text-link-color)); filter: brightness(0.85); }
-.MiniGantt-linkAction:focus-visible { display: inline-flex; outline: 2px solid var(--border-primary); outline-offset: 1px; }
 .MiniGantt-resize {
-  position: absolute; top: 0; bottom: 0; width: 8px; cursor: ew-resize;
+  position: absolute; top: 0; bottom: 0; width: 10px; cursor: ew-resize;
   display: none; align-items: center; justify-content: center;
-  background: rgba(255,255,255,.75); color: currentColor; font-size: 12px; line-height: 1;
+  background: rgba(255,255,255,.75); color: currentColor; font-size: 9px; line-height: 1;
 }
 .MiniGantt-bar:hover .MiniGantt-resize,
 .MiniGantt-bar.is-selected .MiniGantt-resize,
@@ -1370,9 +1311,9 @@ a { color: var(--text-link-color); text-decoration: none; }
 .ModalOverlay.is-open { display: flex; }
 .Modal {
   width: min(648px, 100%); max-height: calc(100vh - 2 * var(--padding-lg));
-  min-height: 0; display: flex; flex-direction: column; overflow: visible;
+  min-height: 0; display: flex; flex-direction: column; overflow: hidden;
   border-radius: var(--border-radius-default); background: var(--surface-default); box-shadow: var(--shadow-footer);
-  position: relative; /* positioning context for the attached side picker below */
+  position: relative; /* positioning context + clip boundary for the side picker overlay below */
 }
 .ResourceModalLayout {
   display: flex; align-items: stretch; justify-content: center; width: 100%;
@@ -1380,17 +1321,14 @@ a { color: var(--text-link-color); text-decoration: none; }
 }
 .ResourceModalLayout > .Modal {
   border-radius: var(--border-radius-default);
-  transition: border-radius .2s ease;
 }
-.ResourceModalLayout.has-open-picker > .Modal {
-  border-top-right-radius: 0; border-bottom-right-radius: 0;
-}
-/* Booking-type / skills pickers overlay the modal as an attached side panel.
-   They're absolutely positioned against the modal's own box (not laid out as a
-   flex sibling) so opening one never widens the modal or re-centers it on screen —
-   it simply appears on top, flush against the modal's right edge. */
+/* Booking-type / skills pickers slide in over the modal's own content, docked to
+   its right inner edge. They're absolutely positioned against the modal's box
+   (not laid out as a flex sibling) and clipped to it via .Modal's overflow:hidden,
+   so opening one never widens the modal, re-centers it, or spills outside its
+   rounded corners — it reads as part of the same card, not a second panel. */
 .ResourceBookingTypePicker {
-  position: absolute; top: 0; bottom: 0; left: 100%; z-index: 20;
+  position: absolute; top: 0; bottom: 0; right: 0; left: auto; z-index: 20;
   width: 0; min-width: 0;
   display: flex; flex-direction: column; overflow: hidden;
   background: var(--surface-default); border-left: 0 solid var(--border-subtle);
@@ -1400,8 +1338,10 @@ a { color: var(--text-link-color); text-decoration: none; }
 }
 .ResourceBookingTypePicker:not(.hidden) {
   /* 358px + Sidebar Shadow, per Figma's "Select skills" panel export */
-  width: min(358px, calc(100vw - 24px));
+  width: min(358px, 100%);
   border-left-width: 1px;
+  border-top-right-radius: var(--border-radius-default);
+  border-bottom-right-radius: var(--border-radius-default);
   box-shadow: -6px 0 16px rgba(0, 0, 0, .06);
 }
 .ResourceBookingTypePicker.hidden {
@@ -1444,18 +1384,11 @@ a { color: var(--text-link-color); text-decoration: none; }
   font-weight: var(--font-weight-semibold);
 }
 .BookingTypesSection > .Btn { align-self: flex-start; }
-.BookingTypesTable {
-  width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0;
-  background: var(--surface-default); border: 1px solid var(--border-subtle);
-  border-radius: var(--border-radius-default); overflow: hidden;
-}
+/* Built on the shared .u-table/GenericTable component (see the catalogue table)
+   with a more compact row height for this modal context. */
+.BookingTypesTable { table-layout: fixed; }
 .BookingTypesTable th,
-.BookingTypesTable td {
-  height: 35px; padding: 6px 8px; border-bottom: 1px solid var(--border-subtle);
-  text-align: left; font-size: var(--font-size-small);
-}
-.BookingTypesTable th { background: var(--surface-subtle-light); color: var(--text-subtle); font-weight: var(--font-weight-semibold); }
-.BookingTypesTable tr:last-child td { border-bottom: 0; }
+.BookingTypesTable td { height: 35px; padding: 6px 8px; font-size: var(--font-size-small); }
 /* Second and third columns (Primary/Requirement Type, then row actions) get a fixed
    width matching Figma's table proportions; the first (name) column takes the rest. */
 .BookingTypesTable th:nth-child(2),
@@ -1468,6 +1401,24 @@ a { color: var(--text-link-color); text-decoration: none; }
 .BookingTypePrimaryCell { text-align: center !important; }
 .BookingTypePrimaryCell input[type="radio"] { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; margin: 0; }
 .ResourceBookingTypePicker-footer { justify-content: flex-end; margin-top: auto; border-top: 1px solid var(--border-default); }
+/* Page-level slide-in panel — same shape as the Kanban drawer (High Volume
+   4753:87893), used here for Add phase since the Timeline step isn't hosted
+   inside a modal the way the resource requirement's own pickers are. Reuses
+   the ResourceBookingTypePicker's header/body/filter/footer and the booking
+   type option-list styling for its content. */
+.Drawer-backdrop {
+  position: fixed; inset: 0; z-index: 1500; background: rgba(0, 0, 0, .45);
+  opacity: 0; pointer-events: none; transition: opacity .2s ease; display: none;
+}
+.Drawer-backdrop.is-open { display: block; opacity: 1; pointer-events: auto; }
+.Drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 1501;
+  width: min(358px, calc(100vw - 24px));
+  background: var(--surface-default); box-shadow: -6px 0 16px rgba(0, 0, 0, .06);
+  display: flex; flex-direction: column; overflow: hidden;
+  transform: translateX(100%); transition: transform .2s ease;
+}
+.Drawer.is-open { transform: translateX(0); }
 /* Skills reuse the booking-type picker's aside chrome, filter and option styling —
    the only new pieces are the collapsible family row and the modal's chip list. */
 .SkillFamily-row { display: flex; align-items: center; gap: var(--padding-xs); min-height: 30px; padding: 4px; }
@@ -1537,7 +1488,6 @@ a { color: var(--text-link-color); text-decoration: none; }
 @media (max-width: 760px) {
   .ResourceModalLayout { width: min(648px, 100%); }
   .ResourceModalLayout > .Modal { width: 100%; max-height: none; border-radius: var(--border-radius-default); }
-  .ResourceModalLayout.has-open-picker > .Modal { border-radius: var(--border-radius-default); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
   /* Too narrow to attach a side panel — slide it up as a fixed bottom sheet that
      sits on top of the modal instead, so the modal itself never resizes. */
   .ResourceBookingTypePicker {
@@ -1580,59 +1530,13 @@ a { color: var(--text-link-color); text-decoration: none; }
   padding: 24px;
   background: var(--surface-page);
 }
-#screen-catalogue .CatalogueTable {
-  width: 100%;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
-  box-shadow: none;
-  overflow: hidden;
-  table-layout: fixed;
-  font-size: 14px;
-}
-#screen-catalogue .CatalogueTable thead th {
-  height: 40px;
-  min-height: 40px;
-  padding: 12px;
-  background: var(--surface-subtle-dark);
-  border-top: 0;
-  box-shadow: inset 0 -2px 0 var(--border-default);
-  font-size: 14px;
-  line-height: 21px;
-  vertical-align: middle;
-}
-#screen-catalogue .CatalogueTable tbody td {
-  height: 48px;
-  min-height: 40px;
-  padding: 12px;
-  background: var(--surface-default);
-  font-size: 14px;
-  line-height: 21px;
-  vertical-align: middle;
-}
-#screen-catalogue .CatalogueTable th:nth-child(1),
-#screen-catalogue .CatalogueTable td:nth-child(1) { width: 46.7%; }
-#screen-catalogue .CatalogueTable th:nth-child(2),
-#screen-catalogue .CatalogueTable td:nth-child(2) { width: 53.3%; }
-#screen-catalogue .CataloguePagination {
-  height: 59px;
-  min-height: 59px;
-  padding: 12px 8px;
-  gap: 16px;
-  border: 1px solid var(--border-subtle);
-  border-top: 0;
-  border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg);
-  background: var(--surface-default);
-  color: var(--text-accent);
-  font-size: 14px;
-  line-height: 21px;
-}
-#screen-catalogue .CataloguePageButton {
-  width: 33px;
-  height: 35px;
-  min-height: 35px;
-  padding: 0 12px;
-  font-size: 14px;
-}
+#screen-catalogue .GenericTable .u-table { font-size: 14px; }
+#screen-catalogue .GenericTable .u-table thead th { height: 40px; box-shadow: inset 0 -2px 0 var(--border-default); }
+#screen-catalogue .GenericTable .u-table tbody td { height: 48px; }
+#screen-catalogue .GenericTable .u-table th:nth-child(1),
+#screen-catalogue .GenericTable .u-table td:nth-child(1) { width: 46.7%; }
+#screen-catalogue .GenericTable .u-table th:nth-child(2),
+#screen-catalogue .GenericTable .u-table td:nth-child(2) { width: 53.3%; }
 
 @media (max-width: 860px) {
   .Wizard-layout { grid-template-columns: 1fr; max-width: 760px; }
@@ -1754,16 +1658,24 @@ a { color: var(--text-link-color); text-decoration: none; }
 
     <!-- Catalogue -->
     <div class="Page screen is-active" id="screen-catalogue">
-      <table class="u-table table-hover CatalogueTable">
-        <thead>
-          <tr>
-            <th><span class="CatalogueSort"><i class="fa-solid fa-sort" aria-hidden="true"></i>Name</span></th>
-            <th><span class="CatalogueSort"><i class="fa-solid fa-sort" aria-hidden="true"></i>Resource Requirements</span></th>
-          </tr>
-        </thead>
-        <tbody id="catalogueBody"></tbody>
-      </table>
-      <div id="cataloguePagination" class="CataloguePagination"></div>
+      <div class="GenericTable">
+        <div class="GenericTable-tableContainer">
+          <table class="u-table table-striped table-hover">
+            <thead class="GenericTable-tableHead">
+              <tr>
+                <th class="GenericTable-headerCell" scope="col">
+                  <div class="GenericTable-headerCellContent"><i class="GenericTable-sortIcon fa-solid fa-sort" aria-hidden="true"></i><span>Name</span></div>
+                </th>
+                <th class="GenericTable-headerCell" scope="col">
+                  <div class="GenericTable-headerCellContent"><i class="GenericTable-sortIcon fa-solid fa-sort" aria-hidden="true"></i><span>Resource Requirements</span></div>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="catalogueBody"></tbody>
+          </table>
+        </div>
+        <div class="GenericTable-footer" id="cataloguePagination"></div>
+      </div>
     </div>
 
     <!-- Wizard -->
@@ -1812,6 +1724,10 @@ a { color: var(--text-link-color); text-decoration: none; }
                       oninput="filterBusinessUnitPicker(this.value)"
                       onkeydown="businessUnitKeydown(event)"
                       onblur="blurBusinessUnitPicker()" />
+                    <button class="TreeInput-append TreeInput-clear" type="button" title="Clear business unit"
+                      onmousedown="event.preventDefault()" onclick="clearBusinessUnit()">
+                      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
                     <button class="TreeInput-append" type="button" title="Choose business unit"
                       onmousedown="event.preventDefault()" onclick="toggleBusinessUnitPicker()">
                       <i class="fa-solid fa-building" aria-hidden="true"></i>
@@ -1822,6 +1738,16 @@ a { color: var(--text-link-color); text-decoration: none; }
                 </div>
                 <p class="InlineError hidden" id="businessUnitError">Choose a business unit.</p>
                 <span class="Field-hint">Controls where this template is available through configuration.</span>
+              </div>
+            </div>
+            <div class="Field-row Field-row--single">
+              <div class="Field">
+                <label class="Field-label" id="schedulingTypeLabel">Scheduling type</label>
+                <div class="BtnGroup" id="schedulingTypeToggle" role="group" aria-labelledby="schedulingTypeLabel">
+                  <button type="button" data-scheduling-type="phase" onclick="setSchedulingType('phase')">Phase</button>
+                  <button type="button" data-scheduling-type="bookingType" onclick="setSchedulingType('bookingType')">Booking type</button>
+                </div>
+                <span class="Field-hint">Phases group resource requirements into ordered stages with handoffs. Booking types place each requirement independently, with no order between them. The business unit sets a default; change it here if this template needs the other model.</span>
               </div>
             </div>
             </div>
@@ -1847,11 +1773,12 @@ a { color: var(--text-link-color); text-decoration: none; }
                 <div id="timelineScale" class="ShapeTimeline StructureTimeline-scale"></div>
                 <div class="ShapeTimeline" id="timelineShapeVisual"></div>
               </div>
+              <div id="phaseTimelineEditor" class="PhaseTimelineEditor"></div>
               <div id="slotEditor" class="Stack"></div>
               <div class="SequenceSettings" aria-labelledby="sequenceSettingsTitle">
                 <div class="SequenceSettings-copy">
-                  <strong id="sequenceSettingsTitle">Sequencing</strong>
-                  <span>Choose how dependent work should start after you shape the timeline.</span>
+                  <strong id="sequenceSettingsTitle">Overlap</strong>
+                  <span>Phase order above already decides what must come first. This only controls whether later work's timeline can share weeks with it.</span>
                 </div>
                 <label class="SequenceToggle">
                   <input type="checkbox" id="allowOverlap" checked onchange="setAllowOverlap(this.checked)">
@@ -1906,13 +1833,28 @@ a { color: var(--text-link-color); text-decoration: none; }
 
 <div id="shapeSegPopover" class="ShapeSegPopover" role="tooltip" aria-hidden="true"><div class="ShapeSegPopover-arrow"></div><div class="ShapeSegPopover-content"></div></div>
 <div id="ganttConstraintTooltip" class="GanttConstraintTooltip" role="status" aria-live="polite" aria-hidden="true"></div>
-<div id="ganttLinkPopover" class="GanttLinkPopover" role="tooltip" aria-hidden="true"
-  onmouseenter="cancelGanttLinkPopoverHide()" onmouseleave="scheduleHideGanttLinkPopover()">
-  <div class="GanttLinkPopover-rows"></div>
-  <div class="GanttLinkPopover-arrow"></div>
-</div>
-<svg id="ganttDragLinkOverlay" aria-hidden="true"><path id="ganttDragLinkPath"></path></svg>
-<div id="ganttDragLinkBadge" class="GanttDragLink-badge" aria-hidden="true"><i class="fa-solid fa-link" aria-hidden="true"></i></div>
+<div class="Drawer-backdrop" id="addPhaseBackdrop" onclick="closeAddPhasePicker()"></div>
+<aside class="Drawer" id="addPhasePicker" role="dialog" aria-modal="true" aria-labelledby="addPhasePickerTitle">
+  <div class="ResourceBookingTypePicker-header">
+    <button class="Btn-iconOnly" type="button" aria-label="Close add phase panel" onclick="closeAddPhasePicker()">
+      <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+    </button>
+    <h2 class="ResourceBookingTypePicker-title" id="addPhasePickerTitle">Add phase</h2>
+  </div>
+  <div class="ResourceBookingTypePicker-body">
+    <div class="ResourceBookingTypePicker-filter">
+      <input class="Input" id="addPhaseFilter" type="search" placeholder="Filter…" oninput="filterAddPhaseOptions(this.value)">
+      <button class="Btn-iconOnly" type="button" aria-label="Clear filter" onclick="clearAddPhaseFilter()">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="BookingTypePicker-list" id="addPhaseOptions"></div>
+  </div>
+  <div class="ResourceBookingTypePicker-footer">
+    <button class="Btn" type="button" onclick="closeAddPhasePicker()">Cancel</button>
+    <button class="Btn Btn--primary" type="button" id="addPhaseConfirm" disabled onclick="confirmAddPhasePicker()">Add</button>
+  </div>
+</aside>
 <div class="ModalOverlay" id="exitConfirmOverlay" role="presentation" onclick="if(event.target===this)closeExitConfirm()">
   <div class="Modal Modal--small" role="dialog" aria-modal="true" aria-labelledby="exitConfirmTitle">
     <div class="Modal-header">
@@ -2423,23 +2365,33 @@ function renderCatalogue() {
     !q || t.name.toLowerCase().includes(q) || (t.returnType || '').toLowerCase().includes(q)
   );
   body.innerHTML = rows.map(t => `
-    <tr onclick="editProfile('${t.id}')">
-      <td class="cell-name">${esc(t.name)}</td>
-      <td>${catalogueShapeLabel(t)}</td>
+    <tr class="GenericTable-row" onclick="editProfile('${t.id}')">
+      <td class="GenericTable-cell cell-name">${esc(t.name)}</td>
+      <td class="GenericTable-cell">${catalogueShapeLabel(t)}</td>
     </tr>
-  `).join('') || `<tr><td colspan="2" class="cell-muted">No demand templates match.</td></tr>`;
+  `).join('') || `<tr class="GenericTable-row"><td class="GenericTable-cell cell-muted" colspan="2">No demand templates match.</td></tr>`;
   const pagination = document.getElementById('cataloguePagination');
   if (pagination) {
     const total = rows.length;
     pagination.innerHTML = `
-      <span>Showing ${total ? 1 : 0}-${total} of ${total}</span>
-      <button class="Btn-iconOnly CataloguePageButton" type="button" aria-label="Previous page" disabled>
-        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
-      </button>
-      <button class="Btn-iconOnly CataloguePageButton is-current" type="button" aria-current="page">1</button>
-      <button class="Btn-iconOnly CataloguePageButton" type="button" aria-label="Next page" disabled>
-        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-      </button>`;
+      <span class="GenericTable-rowSummary">Showing ${total ? 1 : 0}-${total} of ${total}</span>
+      <nav aria-label="Pagination Controls">
+        <ul class="pagination">
+          <li class="PaginationControls-listItem">
+            <button type="button" class="PaginationControls-button" title="Go to previous page" aria-label="Go to previous page" disabled>
+              <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </button>
+          </li>
+          <li class="PaginationControls-listItem">
+            <button type="button" class="PaginationControls-button active" title="Go to page 1" aria-label="Go to page 1" aria-current="page" disabled>1</button>
+          </li>
+          <li class="PaginationControls-listItem">
+            <button type="button" class="PaginationControls-button" title="Go to next page" aria-label="Go to next page" disabled>
+              <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
+          </li>
+        </ul>
+      </nav>`;
   }
 }
 
@@ -2996,10 +2948,14 @@ function normaliseSequencing(d = state.draft) {
   if (!d.sequencing || typeof d.sequencing !== 'object') d.sequencing = {};
   if (typeof d.sequencing.allowOverlap !== 'boolean') d.sequencing.allowOverlap = true;
   if (!Array.isArray(d.sequencing.typeOrder)) d.sequencing.typeOrder = [];
-  if (!Array.isArray(d.sequencing.phaseLinks)) d.sequencing.phaseLinks = [];
-  d.sequencing.phaseLinks = d.sequencing.phaseLinks.filter(link =>
-    link && link.from && link.to && link.from !== link.to
-  );
+  if (isPhaseWorld(d)) {
+    // Phase order is explicit and user-controlled via the Phases list (move
+    // up/down) — that list is the single source of truth for what counts as
+    // "earlier" here, so mirror it directly instead of inferring order from
+    // first use.
+    d.sequencing.typeOrder = effortPhases(d).map(phase => phase.name).filter(Boolean);
+    return;
+  }
   requestItems(d).forEach(request => {
     const type = requestTypeKey(request, d);
     if (type && !d.sequencing.typeOrder.includes(type)) d.sequencing.typeOrder.push(type);
@@ -3028,29 +2984,9 @@ function requestTypeBounds(type, d = state.draft) {
   };
 }
 
-function linkedDependencyWindow(type, d = state.draft) {
-  const links = d?.sequencing?.phaseLinks?.filter(link => link.to === type) || [];
-  const predecessors = links.map(link => ({
-    type: link.from,
-    bounds: requestTypeBounds(link.from, d)
-  })).filter(item => item.bounds);
-  if (!predecessors.length) return null;
-  return {
-    start: Math.max(...predecessors.map(item => item.bounds.end)),
-    previousTypes: predecessors.map(item => item.type)
-  };
-}
-
 function sequencingIssue(d = state.draft) {
   if (!d) return null;
   normaliseSequencing(d);
-  for (const link of d.sequencing.phaseLinks) {
-    const previous = requestTypeBounds(link.from, d);
-    const current = requestTypeBounds(link.to, d);
-    if (previous && current && current.start < previous.end) {
-      return `${link.to} is linked after ${link.from} and cannot start before it finishes.`;
-    }
-  }
   const activeTypes = new Set(requestItems(d).flatMap(request =>
     (request.segments || []).map(segment => segmentTypeName(request, segment, d))
   ).filter(Boolean));
@@ -3079,13 +3015,9 @@ function renderSequencingFeedback() {
 
   document.getElementById('sequenceHelp')?.classList.toggle('is-overlap', allowOverlap);
   const note = document.getElementById('sequenceHelpNote');
-  const links = state.draft?.sequencing?.phaseLinks || [];
-  const linkSummary = links.length
-    ? ` Linked dependencies: ${links.map(link => `${link.from} → ${link.to}`).join(', ')}.`
-    : '';
-  if (note) note.textContent = (allowOverlap
+  if (note) note.textContent = allowOverlap
     ? 'Review stays put and simply overlaps Prep. It can never start before Prep starts.'
-    : 'Review is pushed along so it still starts after Prep finishes. Gaps are used up first.') + linkSummary;
+    : 'Review is pushed along so it still starts after Prep finishes. Gaps are used up first.';
 
   const warning = document.getElementById('sequenceWarning');
   if (!warning) return;
@@ -3145,7 +3077,7 @@ function blankDraft() {
     phasesConfigured: false,
     durationDays: 90,
     durationUnit: 'days',
-    sequencing: { allowOverlap: true, typeOrder: [], phaseLinks: [] },
+    sequencing: { allowOverlap: true, typeOrder: [] },
     _editing: false,
     phases: [],
     items: [],
@@ -3173,6 +3105,8 @@ function syncWizardForm() {
   document.getElementById('wp-name').value = d.name;
   document.getElementById('wp-return').value = d.returnType || '';
   document.getElementById('wp-business-unit').value = d.businessUnit || '';
+  syncBusinessUnitFieldState();
+  syncSchedulingTypeControl(d);
   syncDurationControl();
 }
 
@@ -3291,20 +3225,17 @@ function toggleBusinessUnitNode(event, name) {
   document.getElementById('businessUnitTreeView')?.classList.add('is-visible');
 }
 
-function selectBusinessUnit(value) {
-  if (value === 'Root') return;
-  const phasesEnabled = PHASE_ENABLED_BUSINESS_UNITS.has(value);
-  const input = document.getElementById('wp-business-unit');
-  if (input) {
-    input.value = value;
-    input.setAttribute('aria-invalid', 'false');
-  }
-  state.draft.businessUnit = value;
-  state.draft.phasesConfigured = phasesEnabled;
-  state.draft.phaseWorld = phasesEnabled;
-  if (!phasesEnabled) {
-    state.draft.phases = [];
-    state.draft.resourceRequests.forEach(request => {
+// Scheduling type (Phase vs Booking type) was previously an implicit,
+// business-unit-derived flag (phasesConfigured). It's now a visible, explicit
+// choice: the business unit still sets a sensible default, but this control
+// is the single place that actually changes it afterwards.
+function applySchedulingType(usePhases, d = state.draft) {
+  if (!d) return;
+  d.phasesConfigured = usePhases;
+  d.phaseWorld = usePhases;
+  if (!usePhases) {
+    d.phases = [];
+    (d.resourceRequests || []).forEach(request => {
       request.phase = '';
       request.bookingType = request.bookingType || 'Client work';
       request.segments = (request.segments || []).map(segment => ({
@@ -3314,6 +3245,54 @@ function selectBusinessUnit(value) {
       }));
     });
   }
+  syncSchedulingTypeControl(d);
+}
+
+function syncSchedulingTypeControl(d = state.draft) {
+  const toggle = document.getElementById('schedulingTypeToggle');
+  if (!toggle || !d) return;
+  const usesPhases = isPhaseWorld(d);
+  toggle.querySelectorAll('button').forEach(btn => {
+    btn.classList.toggle('is-active', (btn.dataset.schedulingType === 'phase') === usesPhases);
+  });
+}
+
+function setSchedulingType(type) {
+  const d = state.draft;
+  if (!d) return;
+  applySchedulingType(type === 'phase', d);
+  refreshTimelineEditors();
+  renderStepper();
+}
+
+function syncBusinessUnitFieldState() {
+  document.getElementById('businessUnitPicker')?.classList.toggle('is-empty', !state.draft?.businessUnit);
+}
+
+function clearBusinessUnit() {
+  const input = document.getElementById('wp-business-unit');
+  if (input) {
+    input.value = '';
+    input.setAttribute('aria-invalid', 'true');
+    input.focus();
+  }
+  state.draft.businessUnit = '';
+  syncBusinessUnitFieldState();
+  closeBusinessUnitPicker();
+  renderStepper();
+}
+
+function selectBusinessUnit(value) {
+  if (value === 'Root') return;
+  const phasesEnabled = PHASE_ENABLED_BUSINESS_UNITS.has(value);
+  const input = document.getElementById('wp-business-unit');
+  if (input) {
+    input.value = value;
+    input.setAttribute('aria-invalid', 'false');
+  }
+  state.draft.businessUnit = value;
+  applySchedulingType(phasesEnabled, state.draft);
+  syncBusinessUnitFieldState();
   document.getElementById('businessUnitError')?.classList.add('hidden');
   closeBusinessUnitPicker();
   renderStepper();
@@ -3370,40 +3349,105 @@ function newPhase(weight) {
   };
 }
 
-function addPhase() {
-  const d = state.draft;
-  if (!isPhaseWorld(d)) return;
-  const phases = effortPhases(d);
+/* ---------- Add phase (side panel) ----------
+   Adding a phase picks its name from the Task Phase definitions catalogue via
+   a slide-in panel — the same aside chrome as the resource modal's Booking
+   Types / Required skills pickers — rather than an inline select on a blank
+   row, matching the picker pattern the main app uses for this. */
+const addPhasePickerState = { query: '', selected: null };
 
-  if (phases.length === 0) {
-    d.phases.push(newPhase(100));
-    syncPhaseWeights(d);
-    refreshTimelineEditors();
-    updateFooterSummary();
-    focusLastPhaseSelect();
-    return;
-  }
-
-  const phase = newPhase(0);
-  d.phases.push(phase);
-  rebalancePhaseWeight(phase.id, Math.floor(100 / d.phases.length));
-  refreshTimelineEditors();
-  updateFooterSummary();
-  focusLastPhaseSelect();
+function unusedPhaseLibraryNames(d = state.draft) {
+  const used = new Set(effortPhases(d).map(p => p.name).filter(Boolean));
+  return Object.keys(PHASE_LIBRARY).filter(name => !used.has(name));
 }
 
-function addPhaseFromTimeline() {
+function addPhaseWithName(name) {
+  const d = state.draft;
+  if (!d || !isPhaseWorld(d) || !name) return null;
+  const phases = effortPhases(d);
+  const phase = newPhase(phases.length === 0 ? 100 : 0);
+  phase.name = name;
+  phase.color = phaseColor(name);
+  d.phases.push(phase);
+  if (phases.length === 0) syncPhaseWeights(d);
+  else rebalancePhaseWeight(phase.id, Math.floor(100 / (phases.length + 1)));
+  refreshTimelineEditors();
+  if (currentWizardPanel() === 'timeline') {
+    renderTimelineScale();
+    renderDemandShape('timelineShapeVisual', state.draft, false);
+  }
+  updateFooterSummary();
+  return phase;
+}
+
+function openAddPhasePicker() {
   if (!state.draft) return;
   if (!phasesConfigured()) {
     toast('Phases are not configured for this business unit');
     return;
   }
-  addPhase();
+  if (!unusedPhaseLibraryNames().length) return;
+  addPhasePickerState.query = '';
+  addPhasePickerState.selected = null;
+  const filterInput = document.getElementById('addPhaseFilter');
+  if (filterInput) filterInput.value = '';
+  renderAddPhaseOptions();
+  document.getElementById('addPhaseBackdrop')?.classList.add('is-open');
+  document.getElementById('addPhasePicker')?.classList.add('is-open');
+  setTimeout(() => document.getElementById('addPhaseFilter')?.focus(), 0);
 }
 
-function focusLastPhaseSelect() {
-  const selects = document.querySelectorAll('.SegRow-phaseSelect');
-  selects[selects.length - 1]?.focus();
+function closeAddPhasePicker() {
+  document.getElementById('addPhaseBackdrop')?.classList.remove('is-open');
+  document.getElementById('addPhasePicker')?.classList.remove('is-open');
+}
+
+function filterAddPhaseOptions(query) {
+  addPhasePickerState.query = query || '';
+  renderAddPhaseOptions();
+}
+
+function clearAddPhaseFilter() {
+  addPhasePickerState.query = '';
+  const input = document.getElementById('addPhaseFilter');
+  if (input) input.value = '';
+  renderAddPhaseOptions();
+  document.getElementById('addPhaseFilter')?.focus();
+}
+
+function selectAddPhaseOption(name) {
+  addPhasePickerState.selected = name;
+  renderAddPhaseOptions();
+}
+
+function renderAddPhaseOptions() {
+  const list = document.getElementById('addPhaseOptions');
+  if (!list) return;
+  const query = addPhasePickerState.query.trim().toLowerCase();
+  const names = unusedPhaseLibraryNames().filter(name => !query || name.toLowerCase().includes(query));
+  list.innerHTML = names.length
+    ? names.map(name => `
+      <button class="BookingTypePicker-option${name === addPhasePickerState.selected ? ' is-selected' : ''}" type="button"
+        onclick="selectAddPhaseOption('${esc(name)}')">
+        <input type="radio" name="addPhaseOption" tabindex="-1" ${name === addPhasePickerState.selected ? 'checked' : ''} aria-hidden="true">
+        <span class="BookingTypeSwatch" style="background:${phaseColor(name) || 'var(--surface-emphasis)'}"></span>
+        <span class="BookingTypePicker-option-name">${esc(name)}</span>
+      </button>`).join('')
+    : '<div class="BookingTypeEmpty">No matching phases.</div>';
+  const confirm = document.getElementById('addPhaseConfirm');
+  if (confirm) confirm.disabled = !addPhasePickerState.selected;
+}
+
+function confirmAddPhasePicker() {
+  const name = addPhasePickerState.selected;
+  if (!name) return;
+  const phase = addPhaseWithName(name);
+  closeAddPhasePicker();
+  if (phase) {
+    requestAnimationFrame(() => {
+      document.querySelector(`.PhaseTimelineEditor-orderBtn[data-phase-id="${phase.id}"]`)?.focus();
+    });
+  }
 }
 
 function setPhaseName(phaseId, name) {
@@ -3465,70 +3509,50 @@ function removePhase(phaseId) {
 }
 
 /* ---------- Phase reordering ---------- */
+// Row position is the single source of truth for the dependency chain (phase 2
+// always follows phase 1, and so on) — matched to the job editor's Phases field.
+// Order is set with explicit move buttons rather than drag, so the control is a
+// plain click target with no gesture to learn and no separate keyboard path.
 const dragState = { phaseId: null };
 
 function phaseDragArm(event) {
-  event.target.closest('.SegRow, .PhaseCard, .PhaseTimelineEditor-row')?.setAttribute('draggable', 'true');
+  event.target.closest('.SegRow, .PhaseCard')?.setAttribute('draggable', 'true');
 }
 
 function phaseDragDisarm(event) {
-  event.target.closest('.SegRow, .PhaseCard, .PhaseTimelineEditor-row')?.setAttribute('draggable', 'false');
+  event.target.closest('.SegRow, .PhaseCard')?.setAttribute('draggable', 'false');
 }
 
-function onPhaseDragStart(event, phaseId) {
-  dragState.phaseId = phaseId;
-  event.dataTransfer.effectAllowed = 'move';
-  event.dataTransfer.setData('text/plain', phaseId);
-  event.currentTarget.classList.add('is-dragging');
-}
-
-function onPhaseHandleKeydown(event, phaseId) {
-  if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
-  event.preventDefault();
+function movePhase(phaseId, delta) {
   const phases = state.draft.phases;
   const from = phases.findIndex(phase => phase.id === phaseId);
-  const to = from + (event.key === 'ArrowUp' ? -1 : 1);
+  const to = from + delta;
   if (from < 0 || to < 0 || to >= phases.length) return;
   [phases[from], phases[to]] = [phases[to], phases[from]];
   normalisePhaseSegmentPlacement();
   refreshTimelineEditors();
+  if (currentWizardPanel() === 'timeline') {
+    // Phase-bound resource segments may have moved with the new order.
+    // Repaint the demand shape summary and scale too, so they stay in sync.
+    renderTimelineScale();
+    renderDemandShape('timelineShapeVisual', state.draft, false);
+  }
   updateFooterSummary();
   requestAnimationFrame(() => {
-    [...document.querySelectorAll('.PhaseTimelineEditor-handle')]
-      .find(handle => handle.dataset.phaseId === phaseId)?.focus();
+    const dir = delta < 0 ? 'up' : 'down';
+    document.querySelector(`.PhaseTimelineEditor-orderBtn[data-phase-id="${phaseId}"][data-dir="${dir}"]`)?.focus();
   });
-}
-
-function onPhaseDragOver(event, phaseId) {
-  if (!dragState.phaseId || dragState.phaseId === phaseId) return;
-  event.preventDefault();
-  event.dataTransfer.dropEffect = 'move';
-  event.currentTarget.classList.add('is-dropTarget');
 }
 
 function onPhaseDragLeave(event) {
   event.currentTarget.classList.remove('is-dropTarget');
 }
 
-function onPhaseDrop(event, targetId) {
-  event.preventDefault();
-  event.currentTarget.classList.remove('is-dropTarget');
-  const phases = state.draft.phases;
-  const from = phases.findIndex(p => p.id === dragState.phaseId);
-  const to = phases.findIndex(p => p.id === targetId);
-  dragState.phaseId = null;
-  if (from === -1 || to === -1 || from === to) return;
-  phases.splice(to, 0, phases.splice(from, 1)[0]);
-  normalisePhaseSegmentPlacement();
-  refreshTimelineEditors();
-  updateFooterSummary();
-}
-
 function onPhaseDragEnd(event) {
   dragState.phaseId = null;
   event.currentTarget.classList.remove('is-dragging');
   event.currentTarget.setAttribute('draggable', 'false');
-  document.querySelectorAll('.SegRow.is-dropTarget, .PhaseCard.is-dropTarget, .PhaseTimelineEditor-row.is-dropTarget')
+  document.querySelectorAll('.SegRow.is-dropTarget, .PhaseCard.is-dropTarget')
     .forEach(el => el.classList.remove('is-dropTarget'));
 }
 
@@ -3674,6 +3698,8 @@ function canReachStep(stepNumber) {
 }
 
 function renderDetails() {
+  syncBusinessUnitFieldState();
+  syncSchedulingTypeControl();
   syncDurationControl();
 }
 
@@ -4052,16 +4078,7 @@ function timelineRowMarkup(item, phaseNumber) {
 
   return `
     <div class="SegRow ${isBuffer ? 'SegRow--buffer' : ''} ${item.locked ? 'is-locked' : ''}"
-      data-seg-key="${item.id}" draggable="false"
-      ondragstart="onPhaseDragStart(event, '${item.id}')"
-      ondragover="onPhaseDragOver(event, '${item.id}')"
-      ondragleave="onPhaseDragLeave(event)"
-      ondrop="onPhaseDrop(event, '${item.id}')"
-      ondragend="onPhaseDragEnd(event)">
-      <button class="SegRow-handle" type="button" title="Drag to reorder" aria-label="Drag to reorder"
-        onmousedown="phaseDragArm(event)" onmouseup="phaseDragDisarm(event)">
-        <i class="fa-solid fa-grip-vertical" aria-hidden="true"></i>
-      </button>
+      data-seg-key="${item.id}">
       ${nameCell}
       ${durationCell(item.id, weeks, isPhase ? (item.name || 'Phase') : 'Buffer')}
       ${weightCells}
@@ -4509,6 +4526,7 @@ function renderTimeline() {
   if (intro) {
     intro.textContent = 'Add resource requirements, optionally organise them into phases, then shape when each one is needed. The timeline length follows the work you place.';
   }
+  renderPhaseTimelineEditor();
   renderResourceGantt('slotEditor');
   renderStepper();
 }
@@ -4553,19 +4571,20 @@ function renderPhaseTimelineEditor() {
       const usage = phaseUtilisation(phase, index, d);
       const usageLabel = `${usage.requestCount} resource requirement${usage.requestCount === 1 ? '' : 's'} · ${usage.utilisedWeeks} of ${usage.weeks} weeks utilised`;
       return `
-        <div class="PhaseTimelineEditor-row" data-phase-id="${phase.id}" draggable="false"
-          ondragstart="onPhaseDragStart(event, '${phase.id}')"
-          ondragover="onPhaseDragOver(event, '${phase.id}')"
-          ondragleave="onPhaseDragLeave(event)"
-          ondrop="onPhaseDrop(event, '${phase.id}')"
-          ondragend="onPhaseDragEnd(event)">
+        <div class="PhaseTimelineEditor-row" data-phase-id="${phase.id}">
           <div class="PhaseTimelineEditor-name">
-            <button class="PhaseTimelineEditor-handle" type="button" data-phase-id="${phase.id}"
-              title="Drag to reorder. Use Up or Down to move." aria-label="Drag ${esc(phase.name || `phase ${index + 1}`)} to reorder"
-              aria-keyshortcuts="ArrowUp ArrowDown" onkeydown="onPhaseHandleKeydown(event, '${phase.id}')"
-              onmousedown="phaseDragArm(event)" onmouseup="phaseDragDisarm(event)">
-              <i class="fa-solid fa-grip-vertical" aria-hidden="true"></i>
-            </button>
+            <div class="PhaseTimelineEditor-order">
+              <button class="PhaseTimelineEditor-orderBtn" type="button" data-phase-id="${phase.id}" data-dir="up"
+                title="Move up" aria-label="Move ${esc(phase.name || `phase ${index + 1}`)} up, earlier in the order"
+                ${index === 0 ? 'disabled' : ''} onclick="movePhase('${phase.id}', -1)">
+                <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
+              </button>
+              <button class="PhaseTimelineEditor-orderBtn" type="button" data-phase-id="${phase.id}" data-dir="down"
+                title="Move down" aria-label="Move ${esc(phase.name || `phase ${index + 1}`)} down, later in the order"
+                ${index === phases.length - 1 ? 'disabled' : ''} onclick="movePhase('${phase.id}', 1)">
+                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+              </button>
+            </div>
             <span class="PhaseTimelineEditor-dot" style="background:${phase.color || 'var(--surface-emphasis)'}" aria-hidden="true"></span>
             <select class="Select" aria-label="Phase ${index + 1} name" title="${esc(usageLabel)}"
               onchange="setPhaseName('${phase.id}', this.value)">${phaseOptionsMarkup(phase.name)}</select>
@@ -4579,18 +4598,20 @@ function renderPhaseTimelineEditor() {
         </div>`;
       }).join('')}</div>
       <div class="PhaseTimelineEditor-actions">
-        <button class="Btn Btn--primary Btn--sm" id="addPhaseButton" type="button" onclick="addPhaseFromTimeline()">
+        <button class="Btn Btn--primary Btn--sm" id="addPhaseButton" type="button"
+          ${unusedPhaseLibraryNames(d).length ? '' : 'disabled title="Every phase in the catalogue is already in use"'}
+          onclick="openAddPhasePicker()">
           <i class="fa-solid fa-plus" aria-hidden="true"></i> Add Phase
         </button>
       </div>`;
   } else if (isPhaseWorld(d)) {
     target.innerHTML = `<div class="PhaseTimelineEditor-empty">
       <span>Add a phase to organise demand by handoff. You can also continue with unphased work.</span>
-      <button class="Btn Btn--primary Btn--sm" type="button" onclick="addPhaseFromTimeline()">Add Phase</button>
+      <button class="Btn Btn--primary Btn--sm" type="button" onclick="openAddPhasePicker()">Add Phase</button>
     </div>`;
   } else {
     target.innerHTML = `<div class="PhaseTimelineEditor-empty">
-      <span>There are no phases configured for this business unit, so resource requirements use booking types.</span>
+      <span>This template uses booking types, not phases, so resource requirements are placed independently with no order between them. Change this under Scheduling type in Details.</span>
     </div>`;
   }
 }
@@ -5346,7 +5367,6 @@ function setResourceEffortUnit(unit) {
 
 let ganttDragState = null;
 let ganttSelection = null;
-let ganttDependencyDraft = null;
 const ganttHistory = [];
 
 function saveGanttHistory() {
@@ -5364,7 +5384,6 @@ function undoGanttChange() {
   if (previous.sequencing) state.draft.sequencing = previous.sequencing;
   normaliseResourceRequests(state.draft);
   ganttSelection = null;
-  ganttDependencyDraft = null;
   renderResourceGantt('slotEditor');
   renderStepper();
   toast('Last Gantt change undone');
@@ -5594,27 +5613,27 @@ function renderResourceBookingTypes() {
     return;
   }
   target.innerHTML = `
-    <table class="BookingTypesTable">
-      <thead>
+    <table class="u-table BookingTypesTable">
+      <thead class="GenericTable-tableHead">
         <tr>
-          <th>Booking Type</th>
-          <th>Primary
+          <th class="GenericTable-headerCell"><div class="GenericTable-headerCellContent">Booking Type</div></th>
+          <th class="GenericTable-headerCell"><div class="GenericTable-headerCellContent">Primary
             <i class="fa-solid fa-circle-info" aria-hidden="true"
               title="The primary booking type is used to schedule this requirement by default."></i>
-          </th>
-          <th class="BookingTypeTableActions"></th>
+          </div></th>
+          <th class="GenericTable-headerCell BookingTypeTableActions"></th>
         </tr>
       </thead>
       <tbody>
         ${values.map(item => `
-          <tr>
-            <td><span class="BookingTypeName"><span class="BookingTypeSwatch" style="background:${bookingTypeColor(item.name)}"></span>${esc(item.name)}</span></td>
-            <td class="BookingTypePrimaryCell">
+          <tr class="GenericTable-row">
+            <td class="GenericTable-cell"><span class="BookingTypeName"><span class="BookingTypeSwatch" style="background:${bookingTypeColor(item.name)}"></span>${esc(item.name)}</span></td>
+            <td class="GenericTable-cell BookingTypePrimaryCell">
               <input type="radio" name="resourceBookingTypePrimary" ${item.isDefault ? 'checked' : ''}
                 aria-label="Set ${esc(item.name)} as the primary booking type"
                 onchange="setResourceBookingTypeDefault('${esc(item.name)}')">
             </td>
-            <td class="BookingTypeTableActions">
+            <td class="GenericTable-cell BookingTypeTableActions">
               <button class="Btn-iconOnly" type="button" title="Remove ${esc(item.name)}"
                 aria-label="Remove ${esc(item.name)}" onclick="removeResourceBookingType('${esc(item.name)}')">
                 <i class="fa-solid fa-trash" aria-hidden="true"></i>
@@ -5626,17 +5645,6 @@ function renderResourceBookingTypes() {
     </table>`;
 }
 
-// Keeps the modal's right-edge corners square while either side picker is
-// attached, so the modal + picker read as one contiguous panel (no gap, no
-// corner mismatch at the seam) instead of two separately-rounded boxes.
-function syncResourceModalPickerCorners() {
-  const layout = document.querySelector('.ResourceModalLayout');
-  if (!layout) return;
-  const bookingOpen = !document.getElementById('resourceBookingTypePicker')?.classList.contains('hidden');
-  const skillsOpen = !document.getElementById('resourceSkillsPicker')?.classList.contains('hidden');
-  layout.classList.toggle('has-open-picker', bookingOpen || skillsOpen);
-}
-
 function openResourceBookingTypePicker() {
   const picker = document.getElementById('resourceBookingTypePicker');
   if (!picker) return;
@@ -5645,13 +5653,11 @@ function openResourceBookingTypePicker() {
   document.getElementById('resourceBookingTypeFilter').value = '';
   picker.classList.remove('hidden');
   renderResourceBookingTypeOptions();
-  syncResourceModalPickerCorners();
   setTimeout(() => document.getElementById('resourceBookingTypeFilter')?.focus(), 0);
 }
 
 function closeResourceBookingTypePicker() {
   document.getElementById('resourceBookingTypePicker')?.classList.add('hidden');
-  syncResourceModalPickerCorners();
 }
 
 function filterResourceBookingTypes(query) {
@@ -5747,29 +5753,29 @@ function renderResourceSkillsTable() {
     return;
   }
   target.innerHTML = `
-    <table class="BookingTypesTable">
-      <thead>
+    <table class="u-table BookingTypesTable">
+      <thead class="GenericTable-tableHead">
         <tr>
-          <th>Skills</th>
-          <th>Requirement Type
+          <th class="GenericTable-headerCell"><div class="GenericTable-headerCellContent">Skills</div></th>
+          <th class="GenericTable-headerCell"><div class="GenericTable-headerCellContent">Requirement Type
             <i class="fa-solid fa-circle-info" aria-hidden="true"
               title="Required skills must be met. Recommended skills are preferred but not mandatory."></i>
-          </th>
-          <th class="BookingTypeTableActions"></th>
+          </div></th>
+          <th class="GenericTable-headerCell BookingTypeTableActions"></th>
         </tr>
       </thead>
       <tbody>
         ${values.map(item => `
-          <tr>
-            <td>${esc(item.name)}</td>
-            <td>
+          <tr class="GenericTable-row">
+            <td class="GenericTable-cell">${esc(item.name)}</td>
+            <td class="GenericTable-cell">
               <select class="Select RequirementTypeSelect" aria-label="Requirement type for ${esc(item.name)}"
                 onchange="setResourceSkillRequirementType('${esc(item.name)}', this.value)">
                 <option value="Recommended" ${item.requirementType === 'Recommended' ? 'selected' : ''}>Recommended</option>
                 <option value="Required" ${item.requirementType === 'Required' ? 'selected' : ''}>Required</option>
               </select>
             </td>
-            <td class="BookingTypeTableActions">
+            <td class="GenericTable-cell BookingTypeTableActions">
               <button class="Btn-iconOnly" type="button" title="Remove ${esc(item.name)}"
                 aria-label="Remove ${esc(item.name)}" onclick="removeResourceSkill('${esc(item.name)}')">
                 <i class="fa-solid fa-trash" aria-hidden="true"></i>
@@ -5800,13 +5806,11 @@ function openResourceSkillsPicker() {
   document.getElementById('resourceSkillsFilter').value = '';
   picker.classList.remove('hidden');
   renderResourceSkillsOptions();
-  syncResourceModalPickerCorners();
   setTimeout(() => document.getElementById('resourceSkillsFilter')?.focus(), 0);
 }
 
 function closeResourceSkillsPicker() {
   document.getElementById('resourceSkillsPicker')?.classList.add('hidden');
-  syncResourceModalPickerCorners();
 }
 
 function filterResourceSkills(query) {
@@ -6067,227 +6071,6 @@ function removeResourceRequest(requestId) {
   renderStepper();
 }
 
-function ganttSegmentLinkInfo(request, segment, d = state.draft) {
-  const type = segmentTypeName(request, segment, d);
-  const links = d?.sequencing?.phaseLinks || [];
-  return {
-    type,
-    incoming: links.filter(link => link.to === type).map(link => link.from),
-    outgoing: links.filter(link => link.from === type).map(link => link.to)
-  };
-}
-
-function ganttSegmentLinkTitle(info) {
-  const labels = [];
-  if (info.incoming.length) labels.push(`Starts after ${info.incoming.join(' and ')}`);
-  if (info.outgoing.length) labels.push(`Blocks ${info.outgoing.join(' and ')}`);
-  return labels.join(' · ') || 'Drag onto another segment to link them';
-}
-
-let ganttDependencyDragPoint = null;
-
-// A blank 1x1 drag image, reused across drags to suppress the browser's own
-// ghost snapshot of the button — we already draw our own leash + badge, so
-// showing both would look like two overlapping link icons.
-const GANTT_DRAG_BLANK_IMAGE = document.createElement('canvas');
-GANTT_DRAG_BLANK_IMAGE.width = 1;
-GANTT_DRAG_BLANK_IMAGE.height = 1;
-
-function startGanttDependencyDrag(event, requestId, segmentId) {
-  event.stopPropagation();
-  ganttDependencyDraft = { requestId, segmentId };
-  event.dataTransfer.effectAllowed = 'link';
-  event.dataTransfer.setData('text/plain', `${requestId}:${segmentId}`);
-  event.dataTransfer.setDragImage(GANTT_DRAG_BLANK_IMAGE, 0, 0);
-  const request = findRequest(requestId);
-  const segment = request?.segments?.find(item => item.id === segmentId);
-  const rect = event.currentTarget.getBoundingClientRect();
-  ganttDependencyDragPoint = {
-    x: rect.left + rect.width / 2,
-    y: rect.top + rect.height / 2,
-    color: (request && segment && segmentColor(request, segment)) || 'var(--border-primary)'
-  };
-  const overlay = document.getElementById('ganttDragLinkOverlay');
-  const badge = document.getElementById('ganttDragLinkBadge');
-  if (overlay) overlay.classList.add('is-active');
-  if (badge) {
-    badge.classList.add('is-active');
-    badge.style.background = ganttDependencyDragPoint.color;
-  }
-  updateGanttDependencyDragLine(event);
-}
-
-// Keeps the leash line and badge tracking the cursor for the length of the
-// drag — `drag` fires continuously on the source element while it's held.
-function updateGanttDependencyDragLine(event) {
-  if (!ganttDependencyDragPoint) return;
-  // Some browsers report a spurious (0,0) on the very last drag tick before drop/dragend.
-  if (!event.clientX && !event.clientY) return;
-  const path = document.getElementById('ganttDragLinkPath');
-  const badge = document.getElementById('ganttDragLinkBadge');
-  if (!path || !badge) return;
-  const { x: x1, y: y1, color } = ganttDependencyDragPoint;
-  const x2 = event.clientX;
-  const y2 = event.clientY;
-  const midX = (x1 + x2) / 2;
-  path.setAttribute('d', `M${x1},${y1} C${midX},${y1} ${midX},${y2} ${x2},${y2}`);
-  path.setAttribute('style', `stroke:${color};`);
-  badge.style.left = `${x2}px`;
-  badge.style.top = `${y2}px`;
-}
-
-function hideGanttDependencyDragLine() {
-  ganttDependencyDragPoint = null;
-  document.getElementById('ganttDragLinkOverlay')?.classList.remove('is-active');
-  document.getElementById('ganttDragLinkBadge')?.classList.remove('is-active');
-}
-
-function allowGanttDependencyDrop(event) {
-  if (!ganttDependencyDraft) return;
-  event.preventDefault();
-  event.stopPropagation();
-  event.dataTransfer.dropEffect = 'link';
-  event.currentTarget.classList.add('is-link-target');
-}
-
-function clearGanttDependencyTarget(event) {
-  event.currentTarget.classList.remove('is-link-target');
-}
-
-function dropGanttDependency(event, requestId, segmentId) {
-  if (!ganttDependencyDraft) return;
-  event.preventDefault();
-  event.stopPropagation();
-  event.currentTarget.classList.remove('is-link-target');
-  createGanttDependency(requestId, segmentId);
-}
-
-function endGanttDependencyDrag() {
-  hideGanttDependencyDragLine();
-  if (!ganttDependencyDraft) return;
-  ganttDependencyDraft = null;
-  renderResourceGantt('slotEditor');
-}
-
-let ganttLinkPopoverHideTimer = null;
-
-// Every dependency touching this segment's type, in either direction, deduplicated.
-function ganttLinkRelationships(type, d = state.draft) {
-  const links = d?.sequencing?.phaseLinks || [];
-  const touching = links.filter(link => link.to === type || link.from === type);
-  return touching.filter((link, index) =>
-    touching.findIndex(item => item.from === link.from && item.to === link.to) === index
-  );
-}
-
-function ganttLinkPopoverRowsHtml(relationships) {
-  return relationships.map(link => `
-    <div class="GanttLinkPopover-row">
-      <i class="fa-solid fa-link" aria-hidden="true"></i>
-      <span class="GanttLinkPopover-rowText"><strong>${esc(link.to)}</strong> starts after <strong>${esc(link.from)}</strong></span>
-      <button class="Btn-iconOnly GanttLinkPopover-unlink" type="button" title="Remove this dependency"
-        aria-label="Remove dependency between ${esc(link.from)} and ${esc(link.to)}"
-        onclick="unlinkGanttDependency('${esc(link.from)}','${esc(link.to)}')">
-        <i class="fa-solid fa-link-slash" aria-hidden="true"></i>
-      </button>
-    </div>`).join('');
-}
-
-function showGanttLinkPopover(event, requestId, segmentId) {
-  clearTimeout(ganttLinkPopoverHideTimer);
-  const request = findRequest(requestId);
-  const segment = request?.segments?.find(item => item.id === segmentId);
-  if (!request || !segment) return;
-  const relationships = ganttLinkRelationships(segmentTypeName(request, segment));
-  if (!relationships.length) return;
-  hideShapeSegPopover();
-  const popover = document.getElementById('ganttLinkPopover');
-  if (!popover) return;
-  popover.querySelector('.GanttLinkPopover-rows').innerHTML = ganttLinkPopoverRowsHtml(relationships);
-  popover.classList.add('is-open');
-  popover.setAttribute('aria-hidden', 'false');
-  const rect = event.currentTarget.getBoundingClientRect();
-  popover.style.left = `${rect.left + rect.width / 2}px`;
-  popover.style.top = `${rect.top}px`;
-  popover.style.transform = 'translate(-50%, calc(-100% - 10px))';
-  const arrow = popover.querySelector('.GanttLinkPopover-arrow');
-  if (arrow) arrow.style.display = '';
-  requestAnimationFrame(() => {
-    const popRect = popover.getBoundingClientRect();
-    if (popRect.left < 8) popover.style.left = `${rect.left + rect.width / 2 + (8 - popRect.left)}px`;
-    if (popRect.right > window.innerWidth - 8) {
-      popover.style.left = `${rect.left + rect.width / 2 - (popRect.right - (window.innerWidth - 8))}px`;
-    }
-    if (popover.getBoundingClientRect().top < 8) {
-      popover.style.top = `${rect.bottom + 10}px`;
-      popover.style.transform = 'translate(-50%, 0)';
-      if (arrow) arrow.style.display = 'none';
-    }
-  });
-}
-
-function scheduleHideGanttLinkPopover() {
-  clearTimeout(ganttLinkPopoverHideTimer);
-  ganttLinkPopoverHideTimer = setTimeout(hideGanttLinkPopover, 150);
-}
-
-function cancelGanttLinkPopoverHide() {
-  clearTimeout(ganttLinkPopoverHideTimer);
-}
-
-function hideGanttLinkPopover() {
-  const popover = document.getElementById('ganttLinkPopover');
-  if (!popover) return;
-  popover.classList.remove('is-open');
-  popover.setAttribute('aria-hidden', 'true');
-}
-
-function unlinkGanttDependency(from, to) {
-  normaliseSequencing();
-  const exists = state.draft.sequencing.phaseLinks.some(link => link.from === from && link.to === to);
-  if (!exists) return;
-  saveGanttHistory();
-  state.draft.sequencing.phaseLinks =
-    state.draft.sequencing.phaseLinks.filter(link => !(link.from === from && link.to === to));
-  hideGanttLinkPopover();
-  renderResourceGantt('slotEditor');
-  renderStepper();
-  toast(`${to} is no longer linked after ${from}`);
-}
-
-function createGanttDependency(targetRequestId, targetSegmentId) {
-  const source = ganttDependencyDraft;
-  const sourceRequest = source ? findRequest(source.requestId) : null;
-  const targetRequest = findRequest(targetRequestId);
-  const sourceSegment = sourceRequest?.segments?.find(item => item.id === source.segmentId);
-  const targetSegment = targetRequest?.segments?.find(item => item.id === targetSegmentId);
-  if (!sourceRequest || !targetRequest || !sourceSegment || !targetSegment) return false;
-  const from = segmentTypeName(sourceRequest, sourceSegment);
-  const to = segmentTypeName(targetRequest, targetSegment);
-  if (!from || !to || from === to) {
-    showGanttConstraintTooltip('Choose a segment in a different phase or work type.', document.activeElement);
-    return false;
-  }
-  normaliseSequencing();
-  if (state.draft.sequencing.phaseLinks.some(link => link.from === from && link.to === to)) {
-    ganttDependencyDraft = null;
-    renderResourceGantt('slotEditor');
-    return true;
-  }
-  saveGanttHistory();
-  state.draft.sequencing.phaseLinks =
-    state.draft.sequencing.phaseLinks.filter(link => !(link.from === to && link.to === from));
-  state.draft.sequencing.phaseLinks.push({ from, to });
-  normalisePhaseSegmentPlacement();
-  normaliseLinkedSegmentPlacement();
-  ganttDependencyDraft = null;
-  ganttSelection = { requestId: targetRequestId, segmentId: targetSegmentId };
-  renderResourceGantt('slotEditor');
-  renderStepper();
-  toast(`${to} is now linked after ${from}`);
-  return true;
-}
-
 function miniGanttMarkup(d = state.draft, readOnly = false) {
   const requests = requestItems(d);
   const totalWeeks = timelineWeeks(d);
@@ -6304,7 +6087,7 @@ function miniGanttMarkup(d = state.draft, readOnly = false) {
           <i class="fa-regular fa-circle-question" aria-hidden="true"></i>
         </button>
         <span class="SequenceHelp-pop" id="miniGanttHelpPop" role="tooltip">
-          Double-click an empty week to add work. Drag bars to move them, drag the chain icon onto another segment to link them (hover a linked chain icon to view or remove the link), hold Alt while dragging to duplicate a segment when the placement is valid, drag either edge to resize, and right-click or press Backspace to remove a selected segment. Cmd/Ctrl+Z undoes the last Gantt change.
+          Double-click an empty week to add work. Drag bars to move them, hold Alt while dragging to duplicate a segment when the placement is valid, drag either edge to resize, and right-click or press Backspace to remove a selected segment. Cmd/Ctrl+Z undoes the last Gantt change.
         </span>
       </span>
       <button class="Btn Btn--primary Btn--sm" type="button" onclick="openResourceModal()">
@@ -6323,9 +6106,6 @@ function miniGanttMarkup(d = state.draft, readOnly = false) {
     if (request.role) metaBits.unshift(request.role);
     if (requestWeeks) metaBits.push(`${requestWeeks}w`);
     const bars = (request.segments || []).map(segment => {
-      const linkInfo = ganttSegmentLinkInfo(request, segment, d);
-      const linked = linkInfo.incoming.length || linkInfo.outgoing.length;
-      const linkTitle = ganttSegmentLinkTitle(linkInfo);
       return `
       <div class="MiniGantt-bar${ganttSelection?.requestId === request.id && ganttSelection.segmentId === segment.id ? ' is-selected' : ''}" style="left:calc(${segment.startWeek} * var(--week-w));width:calc(${segment.durationWeeks} * var(--week-w));background:${segmentColor(request, segment, d)};color:var(--text-inverse);"
         data-request-id="${request.id}" data-segment-id="${segment.id}"
@@ -6343,20 +6123,10 @@ function miniGanttMarkup(d = state.draft, readOnly = false) {
         onblur="hideShapeSegPopover()"
         ${readOnly
           ? 'onfocus="showShapeSegPopover(event)"'
-          : `onclick="selectGanttSegment(event,'${request.id}','${segment.id}')" onfocus="showShapeSegPopover(event);selectGanttSegment(event,'${request.id}','${segment.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectGanttSegment(event,'${request.id}','${segment.id}')} " onmousedown="startGanttDrag(event,'${request.id}','${segment.id}','move')" ondblclick="event.stopPropagation(); openResourceModal('${request.id}', null, '${segment.id}')" oncontextmenu="deleteGanttSegment(event,'${request.id}','${segment.id}')"`} ${readOnly ? '' : `ondragover="allowGanttDependencyDrop(event)" ondragleave="clearGanttDependencyTarget(event)" ondrop="dropGanttDependency(event,'${request.id}','${segment.id}')"`}>
-        ${readOnly
-          ? `<span class="MiniGantt-linkAction${linked ? ' is-linked' : ''}" style="--seg-link-color:${segmentColor(request, segment, d)};" title="${esc(linkTitle)}" aria-label="${esc(linkTitle)}"><i class="fa-solid fa-link" aria-hidden="true"></i></span>`
-          : `<button class="MiniGantt-linkAction${linked ? ' is-linked' : ''}" type="button" style="--seg-link-color:${segmentColor(request, segment, d)};" title="${esc(linkTitle)}" aria-label="${esc(linkTitle)}"
-              draggable="true" ondragstart="startGanttDependencyDrag(event,'${request.id}','${segment.id}')" ondrag="updateGanttDependencyDragLine(event)" ondragend="endGanttDependencyDrag()"
-              onmousedown="event.stopPropagation()"
-              ${linked
-                ? `onmouseenter="showGanttLinkPopover(event,'${request.id}','${segment.id}')" onmouseleave="scheduleHideGanttLinkPopover()" onfocus="showGanttLinkPopover(event,'${request.id}','${segment.id}')" onblur="scheduleHideGanttLinkPopover()"`
-                : ''}>
-              <i class="fa-solid fa-link" aria-hidden="true"></i>
-            </button>`}
-        ${readOnly ? '' : `<span class="MiniGantt-resize MiniGantt-resize--left" style="color:${segmentColor(request, segment, d)};" onmousedown="startGanttDrag(event,'${request.id}','${segment.id}','resize-left')">⋮</span>`}
+          : `onclick="selectGanttSegment(event,'${request.id}','${segment.id}')" onfocus="showShapeSegPopover(event);selectGanttSegment(event,'${request.id}','${segment.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectGanttSegment(event,'${request.id}','${segment.id}')} " onmousedown="startGanttDrag(event,'${request.id}','${segment.id}','move')" ondblclick="event.stopPropagation(); openResourceModal('${request.id}', null, '${segment.id}')" oncontextmenu="deleteGanttSegment(event,'${request.id}','${segment.id}')"`}>
+        ${readOnly ? '' : `<span class="MiniGantt-resize MiniGantt-resize--left" style="color:${segmentColor(request, segment, d)};" title="Drag to resize" onmousedown="startGanttDrag(event,'${request.id}','${segment.id}','resize-left')"><i class="fa-solid fa-grip-lines-vertical" aria-hidden="true"></i></span>`}
         <span>${segment.durationWeeks}w</span>
-        ${readOnly ? '' : `<span class="MiniGantt-resize MiniGantt-resize--right" style="color:${segmentColor(request, segment, d)};" onmousedown="startGanttDrag(event,'${request.id}','${segment.id}','resize-right')">⋮</span>`}
+        ${readOnly ? '' : `<span class="MiniGantt-resize MiniGantt-resize--right" style="color:${segmentColor(request, segment, d)};" title="Drag to resize" onmousedown="startGanttDrag(event,'${request.id}','${segment.id}','resize-right')"><i class="fa-solid fa-grip-lines-vertical" aria-hidden="true"></i></span>`}
       </div>`;
     }).join('');
     return `
@@ -6397,7 +6167,6 @@ function miniGanttMarkup(d = state.draft, readOnly = false) {
           </div>
           ${rows}
           ${addRow}
-          <svg class="MiniGantt-links" aria-hidden="true"></svg>
         </div>
       </div>` : '';
   return `
@@ -6433,11 +6202,9 @@ function sizeMiniGantt(mount) {
 function renderResourceGantt(targetId = 'slotEditor', readOnly = false, d = state.draft) {
   const target = document.getElementById(targetId);
   if (!target) return;
-  hideGanttLinkPopover();
   syncDerivedDuration(d);
   target.innerHTML = miniGanttMarkup(d, readOnly);
   sizeMiniGantt(target);
-  drawGanttLinkConnectors(target, d);
   miniGanttObserver?.observe(target);
   if (targetId === 'reviewGantt') {
     renderDemandShape('reviewShapeVisual', d);
@@ -6448,61 +6215,10 @@ function renderResourceGantt(targetId = 'slotEditor', readOnly = false, d = stat
   if (targetId === 'slotEditor') renderSequencingFeedback();
 }
 
-// Draws a curved connector from the segment that anchors a dependency (the
-// latest-ending segment of the "from" type) to every segment of the linked
-// "to" type, so the relationship created by dragging the chain icon is
-// visible on the Gantt itself, not just implied by the icon state.
-function drawGanttLinkConnectors(mount, d = state.draft) {
-  const canvas = mount?.querySelector?.('.MiniGantt-canvas');
-  const svg = canvas?.querySelector?.('.MiniGantt-links');
-  if (!canvas || !svg) return;
-  const links = d?.sequencing?.phaseLinks || [];
-  if (!links.length) {
-    svg.innerHTML = '';
-    return;
-  }
-  const canvasRect = canvas.getBoundingClientRect();
-  const barsByType = new Map();
-  canvas.querySelectorAll('.MiniGantt-bar').forEach(bar => {
-    const request = findRequest(bar.dataset.requestId);
-    const segment = request?.segments?.find(item => item.id === bar.dataset.segmentId);
-    if (!request || !segment) return;
-    const type = segmentTypeName(request, segment, d);
-    if (!barsByType.has(type)) barsByType.set(type, []);
-    barsByType.get(type).push({ bar, segment });
-  });
-  let markup = '';
-  links.forEach(link => {
-    const fromBars = barsByType.get(link.from) || [];
-    const toBars = barsByType.get(link.to) || [];
-    if (!fromBars.length || !toBars.length) return;
-    const anchor = fromBars.reduce((latest, item) => {
-      const end = Number(item.segment.startWeek) + Number(item.segment.durationWeeks);
-      const latestEnd = latest ? Number(latest.segment.startWeek) + Number(latest.segment.durationWeeks) : -Infinity;
-      return end > latestEnd ? item : latest;
-    }, null);
-    if (!anchor) return;
-    const fromRect = anchor.bar.getBoundingClientRect();
-    const x1 = fromRect.right - canvasRect.left - 14;
-    const y1 = fromRect.top - canvasRect.top + fromRect.height / 2;
-    const color = segmentColor(null, anchor.segment, d) || 'var(--border-primary)';
-    toBars.forEach(item => {
-      const toRect = item.bar.getBoundingClientRect();
-      const x2 = toRect.left - canvasRect.left;
-      const y2 = toRect.top - canvasRect.top + toRect.height / 2;
-      const midX = (x1 + x2) / 2;
-      markup += `<path d="M${x1},${y1} C${midX},${y1} ${midX},${y2} ${x2},${y2}" style="stroke:${esc(color)};" />` +
-        `<circle cx="${x2}" cy="${y2}" r="3.5" style="fill:${esc(color)};" />`;
-    });
-  });
-  svg.innerHTML = markup;
-}
-
 window.addEventListener('resize', () => {
   ['slotEditor', 'reviewGantt'].forEach(targetId => {
     const mount = document.getElementById(targetId);
     sizeMiniGantt(mount);
-    drawGanttLinkConnectors(mount, state.draft);
   });
 });
 
@@ -6551,13 +6267,13 @@ function phasePlacementStart(phaseName, phaseIndex, d = state.draft) {
 }
 
 // Phase and booking-type segments share one sequencing model: an implicit
-// order derived from first use (with the overlap toggle), plus any explicit
-// dependency links the user drags between segments. There is no separate
-// phase-list ordering — phases behave like any other tagged work type.
+// order derived from first use, governed by the Overlap toggle. There is no
+// separate phase-list ordering or explicit dependency link — the phase list's
+// own drag-free order (set with the move buttons) is the single source of
+// truth for what counts as "earlier" here.
 function dependencyWindowForType(type, d = state.draft) {
   if (!type || !d) return null;
   normaliseSequencing(d);
-  const linked = linkedDependencyWindow(type, d);
   const phase = isPhaseWorld(d);
 
   const activeTypes = new Set(requestItems(d).flatMap(request =>
@@ -6566,35 +6282,19 @@ function dependencyWindowForType(type, d = state.draft) {
   const order = d.sequencing.typeOrder.filter(item => activeTypes.has(item) || item === type);
   const index = order.indexOf(type);
   if (index <= 0) {
-    return {
-      type,
-      start: linked?.start || 0,
-      end: null,
-      phase,
-      linked: Boolean(linked),
-      previousTypes: linked?.previousTypes || []
-    };
+    return { type, start: 0, end: null, phase };
   }
   const previousType = order[index - 1];
   const previous = requestTypeBounds(previousType, d);
   if (!previous) {
-    return {
-      type,
-      start: linked?.start || 0,
-      end: null,
-      phase,
-      linked: Boolean(linked),
-      previousTypes: linked?.previousTypes || []
-    };
+    return { type, start: 0, end: null, phase };
   }
   return {
     type,
-    start: Math.max(d.sequencing.allowOverlap ? previous.start : previous.end, linked?.start || 0),
+    start: d.sequencing.allowOverlap ? previous.start : previous.end,
     end: null,
     phase,
-    previousType,
-    linked: Boolean(linked),
-    previousTypes: linked?.previousTypes || []
+    previousType
   };
 }
 
@@ -6604,13 +6304,7 @@ function dependencyWindowMessage(window) {
     return `${window.type} can only use weeks ${window.start + 1}-${window.end}.`;
   }
   if (window.phase) {
-    if (window.linked && window.previousTypes?.length) {
-      return `${window.type} is linked after ${window.previousTypes.join(' and ')} and must start in week ${window.start + 1} or later.`;
-    }
     return `${window.type} must start in week ${window.start + 1} or later.`;
-  }
-  if (window.linked && window.previousTypes?.length) {
-    return `${window.type} is linked after ${window.previousTypes.join(' and ')} and must start in week ${window.start + 1} or later.`;
   }
   if (window.previousType) {
     return window.start
@@ -6658,24 +6352,6 @@ function normalisePhaseSegmentPlacement(d = state.draft) {
       }
     });
   });
-}
-
-function normaliseLinkedSegmentPlacement(d = state.draft) {
-  if (!d) return;
-  normaliseSequencing(d);
-  const links = d.sequencing.phaseLinks;
-  for (let pass = 0; pass <= links.length; pass += 1) {
-    links.forEach(link => {
-      const previous = requestTypeBounds(link.from, d);
-      if (!previous) return;
-      requestItems(d).forEach(request => {
-        (request.segments || []).forEach(segment => {
-          if (segmentTypeName(request, segment, d) !== link.to) return;
-          segment.startWeek = Math.max(Number(segment.startWeek) || 0, previous.end);
-        });
-      });
-    });
-  }
 }
 
 function snapSegmentPlacement(request, startWeek, durationWeeks, d = state.draft) {
@@ -6834,7 +6510,6 @@ function deleteSelectedGanttSegment(source = null) {
 function startGanttDrag(event, requestId, segmentId, type) {
   event.preventDefault();
   event.stopPropagation();
-  if (ganttDependencyDraft) return;
   const request = findRequest(requestId);
   const segment = request?.segments.find(item => item.id === segmentId);
   const track = event.target.closest('.MiniGantt-row')?.querySelector('.MiniGantt-track');
@@ -6923,7 +6598,6 @@ function moveGanttDrag(event) {
   segment.startWeek = next.startWeek;
   segment.durationWeeks = next.durationWeeks;
   if (isPhaseWorld()) normalisePhaseSegmentPlacement();
-  normaliseLinkedSegmentPlacement();
   drag.lastStart = next.startWeek;
   drag.lastDuration = next.durationWeeks;
   renderResourceGantt('slotEditor');

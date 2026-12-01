@@ -6764,25 +6764,31 @@ html.is-embed .Gallery-stage .Panel {
     }
   });
 
-  window.addEventListener('message', function (event) {
-    var data = event.data || {};
-    if (data.type !== 'portfolios-board-card' || !data.card) return;
-    var card = data.card;
+  function portfolioColumn(status) {
+    if (status === 'on-hold' || status === 'blocked') return 'blocked';
+    if (status === 'done' || status === 'in-progress' || status === 'to-do') return status;
+    return 'to-do';
+  }
+
+  function applyPortfolioCard(card) {
+    if (!card) return;
     var phase = card.phase || 'Preparation';
     var phaseIndex = /second/i.test(phase) ? 2 : /first/i.test(phase) ? 1 : 0;
+    var columnId = portfolioColumn(card.status || (card.flag === 'hold' ? 'on-hold' : 'in-progress'));
     var assignee = card.assignee
       ? { initials: card.initials || 'EM', name: card.assignee }
       : null;
+    var onHold = columnId === 'blocked';
     var bookingExtras = card.flag === 'overdue'
       ? { forceRail: 'overdue', forceLabel: 'Overdue' }
-      : { inProgress: card.flag !== 'hold' };
+      : { inProgress: !onHold && columnId !== 'to-do' && columnId !== 'done' };
     var rows = [[], [], []];
-    rows[phaseIndex] = [booking(0, Number(card.hours) || 0, false, assignee, bookingExtras)];
+    rows[phaseIndex] = [booking(0, Number(card.hours) || 0, columnId === 'done', assignee, bookingExtras)];
     sidebarMode = 'kanban';
     applySidebarModeChrome();
-    activeColumnId = card.flag === 'hold' ? 'blocked' : 'in-progress';
+    activeColumnId = columnId;
     activeTask = baseTask({
-      id: card.id,
+      id: card.id || 'portfolio-card',
       company: card.client || '',
       engagementType: (card.type || 'Engagement') + ' - ' + (card.job || 'Engagement'),
       jobCode: card.code || '',
@@ -6794,7 +6800,7 @@ html.is-embed .Gallery-stage .Panel {
       clientInfoReceived: card.flag === 'awaiting' ? false : true,
       status: card.flag === 'overdue' ? 'overdue' : '',
       assignedTo: assignee,
-      blockingReason: card.flag === 'hold'
+      blockingReason: onHold
         ? { category: 'Needs support', details: 'This phase is on hold' }
         : null,
       bookings: rows[phaseIndex],
@@ -6804,10 +6810,32 @@ html.is-embed .Gallery-stage .Panel {
         : (/first/i.test(phase) && card.flag !== 'awaiting' ? { preparation: 'complete' } : {})
     });
     renderSidebar(activeTask, activeColumnId, { phasesOpen: [phaseIndex] });
+  }
+
+  window.addEventListener('message', function (event) {
+    var data = event.data || {};
+    if (data.type !== 'portfolios-board-card' || !data.card) return;
+    applyPortfolioCard(data.card);
   });
 
   if (!isEmbed) renderNav();
-  showActive();
+  if (isEmbed && qs.get('job')) {
+    applyPortfolioCard({
+      id: qs.get('id') || 'portfolio-card',
+      job: qs.get('job') || '',
+      client: qs.get('client') || '',
+      phase: qs.get('phase') || '',
+      hours: Number(qs.get('hours') || 0),
+      due: qs.get('due') || '',
+      assignee: qs.get('assignee') || '',
+      initials: qs.get('initials') || '',
+      code: qs.get('code') || '',
+      type: qs.get('type') || '',
+      status: qs.get('status') || 'to-do'
+    });
+  } else {
+    showActive();
+  }
   window.addEventListener('resize', function () {
     syncDrawerOverlayScrollbar();
   });

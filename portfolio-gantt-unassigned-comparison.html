@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<!--
+  First pass. Standalone comparison, not registered on the prototypes hub.
+  Question: unassigned work on the Portfolio Team Gantt as a Job Edit section, or as a panel opened from a button.
+  Assigned Gantt chrome follows the Portfolio Team tab. Live Glaikit computed styles were not available for this pass.
+-->
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Portfolio Gantt — unassigned comparison</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<style>
+:root {
+    --primary: #4f3fa0;
+    --primary-emphasis: #403577;
+    --primary-subtle: #f0effb;
+    --primary-accent: #dedaf4;
+    --surface-primary: #4f3fa0;
+    --surface-default: #fff;
+    --surface-subtle-light: #f8f8f8;
+    --surface-subtle-dark: #f1f1f4;
+    --surface-list-item-hover: #f1f1f4;
+    --surface-list-item-selected-light: #f0effb;
+    --surface-emphasis: #4c5172;
+    --surface-success-subtle: #e1faeb;
+    --surface-danger-subtle: #feecf2;
+    --surface-warning-subtle: #fff0e0;
+    --surface-primary-subtle: #f0effb;
+    --surface-header: #fafafa;
+    --surface-row-alt: #f8f9fb;
+    --surface-booking-trait-1: #4f4970;
+    --surface-booking-trait-3: #67b95b;
+    --surface-eng-01: #0295b2;
+    --surface-overlay: rgba(0, 0, 0, 0.5);
+    --text-default: #222430;
+    --text-accent: #4c5172;
+    --text-emphasis: #3d425c;
+    --text-subtle: #6a708f;
+    --text-primary: #4f3fa0;
+    --text-disabled: #989bb6;
+    --text-inverse: #fff;
+    --text-danger: #a3003c;
+    --text-success-dark: #07602b;
+    --icon-subtle: #6a708f;
+    --icon-accent: #4c5172;
+    --icon-disabled: #989bb6;
+    --icon-default: #222430;
+    --border-subtle: #e2e3e9;
+    --border-default: #babfd1;
+    --border-primary: #4f3fa0;
+    --border-primary-subtle: #dedaf4;
+    --border-success-subtle: #c9efd8;
+    --deep-black: #27233d;
+    --neutral-deep-grey-14: #dad8e5;
+    --neutral-grey-d3: #898da4;
+    --focus-ring: #9b8bf0;
+    --grid-line: #f2f2f5;
+    --bar-border: rgb(0 0 0 / 30%);
+    --shadow-menu: 0 2px 8px rgb(39 35 61 / 16%);
+    --shadow-toast: 0 6px 18px rgb(39 35 61 / 24%);
+    --utilisation-level-1: #b2bee1;
+    --utilisation-level-2: #a4d9c1;
+    --utilisation-level-3: #f3dd8e;
+    --utilisation-level-4: #ffae52;
+    --utilisation-level-5: #e26bab;
+    --today-marker: #f4645f;
+    --font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --font-size-medium: 0.875rem;
+    --font-size-small: 0.75rem;
+    --font-size-label: 0.8125rem;
+    --font-weight-regular: 400;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --padding-xs: 0.5rem;
+    --padding-sm: 0.75rem;
+    --padding-lg: 1.5rem;
+    --border-radius-default: 4px;
+    --border-radius-lg: 8px;
+    --left-w: 404px;
+    --col-name: 195px;
+    --col-grade: 69px;
+    --col-expand: 25px;
+    --select-w: 48px;
+    --text-label: #4c5172;
+    --text-link-color: #7059e8;
+    --border-section: #e2e3e9;
+    --border-xs: 1px;
+    --week-w: 112.6px;
+    --head-h: 72px;
+    --row-h: 30px;
+    --surface-accent: #e2e3e9;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font-family: var(--font-family); font-size: var(--font-size-medium); color: var(--text-default); background: var(--surface-subtle-light); display: flex; flex-direction: column; height: 100%; }
+button, input, select { font-family: inherit; }
+.App { display: flex; flex: 1 1 auto; min-height: 0; }
+.NavBar { width: 48px; flex: 0 0 48px; background: var(--deep-black); display: flex; flex-direction: column; height: 100%; }
+.NavBar-logoWrapper { height: 42px; margin: 5px 5px 24px; display: flex; align-items: center; justify-content: center; }
+.NavBar-dayshapeIcon { background: var(--surface-default); border-radius: 2px; height: 38px; width: 38px; object-fit: cover; }
+.NavBar-mainMenuContent { list-style: none; padding: 0; margin: 0; flex: 1 1 auto; }
+.NavBar-li { min-height: 42px; border-left: solid 3px transparent; }
+.NavBar-li:hover, .NavBar-li.is-active { border-left-color: var(--text-inverse); }
+.NavBar-menuLink { height: 40px; padding: 12px 10px; color: var(--text-inverse); display: flex; align-items: center; text-decoration: none; }
+.NavBar-menuIcon { width: 1.25rem; text-align: center; font-size: 1.1rem; }
+.NavBar-hr { border: 0; border-top: solid 1px var(--neutral-grey-d3); margin: 12px 8px; opacity: .6; }
+.Main { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--surface-default); }
+.TopBar { background: var(--surface-default); padding: 14px var(--padding-lg); display: flex; align-items: center; gap: var(--padding-sm); flex: 0 0 auto; }
+.EntityIcon-badge { height: 2.25rem; width: 2.25rem; border-radius: 10rem; display: flex; align-items: center; justify-content: center; background: var(--primary); color: var(--text-inverse); flex: 0 0 auto; font-size: 15px; }
+.TopBar-titleGroup { display: flex; flex-direction: column; min-width: 0; }
+.TopBar-back { display: inline-flex; align-items: center; gap: 6px; color: var(--text-subtle); font-size: var(--font-size-medium); font-weight: var(--font-weight-semibold); background: none; border: 0; padding: 0; cursor: pointer; }
+.TopBar-back:hover { color: var(--text-primary); }
+.TopBar-title { margin: 0; font-size: 24px; font-weight: var(--font-weight-regular); line-height: 32px; color: var(--text-default); }
+.TopBar-spacer { flex: 1 1 auto; }
+.Btn { font-size: var(--font-size-medium); font-weight: var(--font-weight-semibold); border-radius: var(--border-radius-default); border: 1px solid var(--border-default); padding: 7px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; line-height: 1.2; background: var(--surface-default); color: var(--text-accent); white-space: nowrap; }
+.Btn:hover { background: var(--surface-subtle-dark); }
+.Btn--primary { background: var(--surface-primary); color: var(--text-inverse); border-color: var(--surface-primary); }
+.Btn--primary:hover { background: var(--primary-emphasis); }
+.Btn--sm { height: 28px; padding: 0 8px; font-size: var(--font-size-small); }
+.Btn.is-active { border-color: var(--border-primary); background: var(--surface-primary-subtle); color: var(--text-primary); }
+.Btn:disabled { color: var(--text-disabled); cursor: default; background: var(--surface-default); }
+.Btn:focus-visible, .IconBtn:focus-visible, .Tab-navItem:focus-visible .Tab-navItem-inner { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
+.Tab-navBar { display: flex; align-items: flex-end; padding: 0 var(--padding-lg); gap: 4px; border-bottom: 1px solid var(--border-subtle); background: var(--surface-default); flex: 0 0 auto; }
+.Tab-viewOnly { display: none; align-items: center; gap: 6px; align-self: center; margin-left: auto; padding: 2px 8px; min-height: 24px; border: 1px solid var(--border-subtle); border-radius: 100px; background: var(--surface-subtle-dark); color: var(--text-subtle); font-size: var(--font-size-small); font-weight: var(--font-weight-semibold); }
+.Tab-viewOnly i { font-size: 11px; color: var(--icon-subtle); }
+.Tab-navBar:has(.Tab-navItem[data-tab="team"].is-active) .Tab-viewOnly { display: inline-flex; }
+.Tab-navItem { display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 0; background: none; border: 0; cursor: pointer; }
+.Tab-navItem-inner { display: flex; align-items: center; height: 35px; padding: 4px 8px; border: 2px solid transparent; border-radius: 4px 4px 0 0; font-weight: var(--font-weight-semibold); font-size: 14px; line-height: 21px; color: var(--text-accent); }
+.Tab-navItem-bar { height: 2px; width: 100%; border-radius: var(--border-radius-lg); background: transparent; }
+.Tab-navItem:hover .Tab-navItem-inner, .Tab-navItem.is-active .Tab-navItem-inner { color: var(--text-primary); }
+.Tab-navItem:hover .Tab-navItem-bar, .Tab-navItem.is-active .Tab-navItem-bar { background: var(--surface-primary); }
+.Stage { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.Pane { display: none; flex: 1 1 auto; min-height: 0; }
+.Pane.is-active { display: flex; flex-direction: column; }
+.PerfNote { margin: auto; color: var(--text-subtle); font-size: var(--font-size-medium); }
+.GanttWrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; position: relative; background: var(--surface-default); overflow: hidden; }
+.Scroll { flex: 1 1 auto; min-height: 0; overflow: auto; position: relative; }
+.Sheet { position: relative; width: max-content; min-width: 100%; }
+.Head { display: flex; align-items: stretch; position: sticky; top: 0; z-index: 5; background: var(--surface-default); height: var(--head-h); border-bottom: 1px solid var(--border-default); }
+.Corner { position: sticky; left: 0; z-index: 6; width: var(--left-w); flex: 0 0 var(--left-w); align-self: stretch; background: var(--surface-default); border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; justify-content: flex-end; gap: 0; padding: 0 6px 8px; box-sizing: border-box; }
+.IconRow, .ActionRow { display: flex; align-items: center; gap: 5px; padding: 0; }
+.ActionRow { flex: 1 1 auto; min-height: 0; }
+.IconRow { height: 28px; flex: 0 0 28px; }
+.SearchGroup { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; height: 28px; }
+.ToolBtn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 28px; padding: 0 8px; box-sizing: border-box; flex: 0 0 auto; border: 1px solid var(--border-default); background: var(--surface-default); color: var(--icon-accent); font: inherit; cursor: pointer; }
+.ToolBtn:hover,
+.ToolBtn.is-on,
+.ToolBtn.is-on:hover { color: var(--text-inverse); background: var(--surface-emphasis); border-color: var(--surface-emphasis); }
+.ToolBtn i { font-size: 14px; }
+.ToolBtn--filter, .ToolBtn--settings { width: 48px; border-radius: 4px; }
+.ToolBtn--ua { border-radius: 4px; }
+.ToolBtn--view { width: 30px; padding: 0; border-radius: 4px; }
+.ToolBtn:disabled,
+.ToolBtn:disabled:hover { color: var(--text-disabled); background: var(--surface-default); border-color: var(--border-default); cursor: default; }
+.ToolBtn--clear { width: 30px; padding: 0; border-radius: 0 4px 4px 0; border-left: 0; color: var(--icon-disabled); }
+.ToolBtn--clear i { width: 10px; font-size: 10px; color: var(--icon-disabled); }
+.SearchField { flex: 1 1 auto; min-width: 0; height: 28px; margin: 0; padding: 0 10px; box-sizing: border-box; border: 1px solid #ced4da; border-right: 0; border-radius: 4px 0 0 4px; background: var(--surface-default); color: var(--text-default); font-family: var(--font-family); font-size: 14px; font-weight: 400; }
+.SearchField::placeholder { color: #767676; }
+.SearchField:focus { outline: none; }
+.SearchField::-webkit-search-cancel-button, .SearchField::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+.GBtn { width: 30px; height: 30px; border: 1px solid var(--border-default); border-radius: var(--border-radius-default); background: var(--surface-default); color: var(--text-accent); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: 0 0 auto; }
+.IconRow .GBtn, .ActionRow .GBtn { width: 28px; height: 28px; }
+.GBtn:hover { background: var(--surface-subtle-light); }
+.GBtn.is-on { border-color: var(--border-primary); color: var(--text-primary); background: var(--surface-primary-subtle); }
+.AddRes { height: 28px; padding: 0 10px; border: 1px solid var(--border-primary); border-radius: var(--border-radius-default); background: var(--surface-default); color: var(--text-primary); font-size: 13px; font-weight: var(--font-weight-semibold); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.AddRes:hover { background: var(--surface-primary-subtle); }
+.AddRes:disabled,
+.AddRes:disabled:hover { color: var(--text-disabled); border-color: var(--border-default); background: var(--surface-default); cursor: default; }
+.TimeHead { display: flex; flex-direction: column; align-self: stretch; flex: 1 1 auto; min-height: 0; padding-bottom: 8px; }
+.Months, .Weeks { display: flex; }
+.Months { flex: 1 1 auto; min-height: 0; }
+.Month, .Week { display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text-default); background: var(--surface-default); flex: 0 0 auto; border-right: 1px solid var(--border-subtle); }
+.Month { height: 100%; border-bottom: 1px solid var(--border-subtle); }
+.Weeks { height: 28px; flex: 0 0 28px; }
+.Week { height: 28px; }
+.Week.is-today { color: var(--text-danger); font-weight: var(--font-weight-bold); }
+.Person .Left { align-items: center; gap: 8px; padding: 0 10px; font-size: 13px; color: var(--text-default); }
+.Person .Left i { width: 14px; color: var(--icon-subtle); font-size: 12px; text-align: center; }
+.Row { display: flex; }
+.Left { position: sticky; left: 0; z-index: 3; width: var(--left-w); flex: 0 0 var(--left-w); background: var(--surface-default); border-right: 1px solid var(--border-subtle); display: flex; align-items: stretch; min-height: var(--row-h); }
+.CellName { width: var(--col-name); flex: 0 0 var(--col-name); padding: 0 5px 0 var(--select-w); border-right: 1px solid var(--border-subtle); font-size: var(--font-size-label); color: var(--text-label); display: flex; align-items: flex-start; gap: 6px; overflow: hidden; box-sizing: border-box; position: relative; }
+.CellName > .RowLabel { height: 24px; display: flex; align-items: center; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--font-weight-regular); }
+.CellGrade { width: var(--col-grade); flex: 0 0 var(--col-grade); height: 24px; padding-left: 5px; display: flex; align-items: center; font-size: var(--font-size-label); color: var(--text-label); box-sizing: border-box; }
+.CellExpand { width: var(--col-expand); flex: 0 0 var(--col-expand); height: 24px; }
+.Dims { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; border-left: 1px solid var(--border-subtle); }
+.DimSpacer { flex: 1 1 auto; }
+.CellName--check .Chk { position: absolute; left: 12px; top: 0; width: 20px; height: 24px; }
+.Track { position: relative; min-height: var(--row-h); }
+.Person.is-alt .Left, .Person.is-alt .Track, .URow.is-alt .Left, .URow.is-alt .Track { background: var(--surface-row-alt); }
+.Person, .URow { border-bottom: 1px solid var(--border-subtle); }
+.Person .Left, .Person .Track, .URow .Left, .URow .Track { min-height: 27px; }
+.Chk { width: 43px; flex: 0 0 43px; display: flex; align-items: center; justify-content: center; }
+.Name { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 0 6px; height: 27px; font-size: 13px; color: var(--text-default); }
+.Person .Name { padding-left: 12px; }
+.Name strong { font-weight: var(--font-weight-regular); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.Grade { width: 56px; flex: 0 0 56px; height: 27px; display: flex; align-items: center; padding-left: 6px; border-left: 1px solid #ddd; font-size: 13px; color: var(--text-accent); }
+.Meta { color: var(--text-subtle); font-size: var(--font-size-small); font-weight: var(--font-weight-regular); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.Grid { position: absolute; inset: 0; display: flex; pointer-events: none; }
+.Grid i { flex: 0 0 auto; display: flex; border-right: 1px solid var(--border-default); }
+.Grid b { flex: 1; border-right: 1px solid var(--grid-line); }
+.Grid b:last-child { border-right: 0; }
+.Today { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--today-marker); z-index: 2; pointer-events: none; }
+.Bar { position: absolute; height: 23px; top: 3px; min-width: 2px; border: 1px solid var(--bar-border); border-radius: 3px; color: var(--text-inverse); display: flex; overflow: hidden; cursor: default; z-index: 1; }
+.Bar:hover { box-shadow: 1px 1px 6px 2px rgba(64, 64, 64, .3); }
+.Bar.is-selected { outline: 2px solid var(--border-primary); outline-offset: 0; z-index: 2; cursor: pointer; }
+.Bar { cursor: pointer; }
+.PfSelectionPanel { position: absolute; top: 0; right: 0; bottom: 0; width: 394px; max-width: calc(100% - 48px); display: flex; flex-direction: column; background: var(--surface-default); border-left: 1px solid var(--border-subtle); box-shadow: -6px 0 18px rgba(39, 35, 61, .14); z-index: 9; overflow: hidden; }
+.PfSelectionPanel-head { display: flex; flex-direction: column; gap: 8px; padding: var(--padding-sm); padding-right: 48px; border-bottom: 1px solid var(--border-section); flex: 0 0 auto; }
+.PfSelectionPanel-headTop { position: relative; display: flex; align-items: flex-start; gap: 12px; }
+.PfSelectionPanel-close { position: absolute; top: 0; right: -36px; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 1px solid var(--border-subtle); border-radius: var(--border-radius-default); background: var(--surface-subtle-dark); color: var(--text-accent); cursor: pointer; }
+.PfSelectionPanel-title { flex: 1 1 auto; min-width: 0; margin: 0; color: var(--text-emphasis); font-size: 16px; font-weight: var(--font-weight-bold); line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.PfSelectionPanel-code { color: var(--text-link-color); font-size: var(--font-size-medium); }
+.PfSelectionPanel-actions { display: flex; align-items: center; gap: 4px; }
+.PfSelectionPanel-actions .Btn--iconSoft, .PfSelectionPanel-scheduleActions .Btn--iconSoft { width: 28px; height: 28px; padding: 0; border: 1px solid var(--border-default); background: var(--surface-default); color: var(--text-accent); display: inline-flex; align-items: center; justify-content: center; border-radius: var(--border-radius-default); cursor: pointer; }
+.PfSelectionPanel-readOnly { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--font-size-small); color: var(--text-subtle); }
+.PfSelectionPanel-readOnly i { font-size: 11px; color: var(--icon-subtle); }
+.PfSelectionPanel-body { flex: 1 1 auto; overflow-y: auto; }
+.PfSelectionPanel-section { border-bottom: 1px solid var(--border-default); }
+.PfSelectionPanel-section--collapsed { cursor: pointer; }
+.PfSelectionPanel-section--collapsed .PfSelectionPanel-sectionTitle { display: flex; align-items: center; gap: 6px; min-height: 46px; box-sizing: border-box; }
+.PfSelectionPanel-section--collapsed .PfSelectionPanel-sectionTitle::before { content: "\f054"; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 12px; }
+.PfSelectionPanel-section--collapsed.is-open .PfSelectionPanel-sectionTitle::before { content: "\f078"; }
+.PfSelectionPanel-section--collapsed .PfSelectionPanel-fields { display: none; }
+.PfSelectionPanel-section--collapsed.is-open .PfSelectionPanel-fields { display: flex; }
+.PfSelectionPanel-sectionTitle { margin: 0; padding: 12px; color: var(--text-default); font-size: var(--font-size-medium); font-weight: var(--font-weight-bold); }
+.PfSelectionPanel-sectionTitle .Btn--iconSoft { margin-left: auto; width: 28px; height: 28px; padding: 0; border: 1px solid var(--border-default); background: var(--surface-default); color: var(--text-accent); display: inline-flex; align-items: center; justify-content: center; border-radius: var(--border-radius-default); cursor: pointer; }
+.PfSelectionPanel-fields { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 12px; }
+.PfSelectionPanel-field { display: flex; align-items: center; gap: 8px; min-height: 35px; }
+.PfSelectionPanel-field i { width: 14px; color: var(--icon-default); text-align: center; }
+.PfSelectionPanel-fieldLabel { color: var(--text-subtle); font-size: var(--font-size-small); }
+.PfSelectionPanel-fieldValue { margin-left: auto; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-emphasis); font-size: var(--font-size-medium); text-align: right; }
+.PfSelectionPanel-schedule { padding: 0 12px 12px; }
+.PfSelectionPanel-scheduleTitle { margin: 12px 0 8px; color: var(--text-default); font-size: var(--font-size-medium); font-weight: var(--font-weight-bold); }
+.PfSelectionPanel-scheduleGrid { display: grid; grid-template-columns: 1fr 28px 1fr; gap: 6px 4px; align-items: center; }
+.PfSelectionPanel-input { min-width: 0; height: 24px; box-sizing: border-box; padding: 2px 8px; border: 1px solid var(--border-subtle); border-radius: 3px; color: var(--text-primary); background: var(--surface-subtle-dark); font: inherit; font-size: var(--font-size-small); text-align: center; }
+.PfSelectionPanel-scheduleIcon { color: var(--text-default); text-align: center; }
+.PfSelectionPanel-scheduleMeta { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.PfSelectionPanel-scheduleMeta i { width: 14px; color: var(--icon-default); text-align: center; }
+.PfSelectionPanel-scheduleMetaValue { color: var(--text-primary); font-size: var(--font-size-small); }
+.PfSelectionPanel.is-readOnly .PfSelectionPanel-scheduleActions { display: none; }
+.Bar-content { flex: 1 1 auto; min-width: 0; display: flex; height: 21px; line-height: 22px; font-size: 13px; font-weight: 300; padding-left: 2px; margin-right: 7px; overflow: hidden; white-space: nowrap; }
+.Bar-name { overflow: hidden; text-overflow: ellipsis; }
+.Row.is-heat .Left, .Row.is-heat .Track { min-height: 35px; }
+.Row.is-heat .Bar { top: 8px; }
+.Heat { position: absolute; left: 0; right: 0; top: 0; height: 5px; display: flex; z-index: 1; }
+.Heat i { flex: 0 0 auto; height: 5px; }
+.Group .Left, .Group .Track, .Unit .Left, .Unit .Track { height: 27px; min-height: 27px; background: var(--surface-accent); border-top: 2px solid var(--border-default); }
+.Group .Left, .Unit .Left { align-items: center; gap: 6px; padding-left: 8px; font-size: 11px; font-weight: 500; letter-spacing: .33px; text-transform: uppercase; color: var(--text-default); cursor: pointer; }
+.Unit .Left { cursor: default; }
+.Unit .GBtn { width: 22px; height: 22px; font-size: 11px; }
+.Check { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); flex: 0 0 auto; }
+.URow { border-bottom: 1px solid var(--border-subtle); }
+.URow.is-new .Left, .URow.is-new .Track { background: var(--surface-list-item-selected-light); }
+.URow .Name { padding-left: 6px; }
+.Acts { margin-left: auto; display: none; gap: 2px; flex: 0 0 auto; }
+.URow:hover .Acts, .URow.is-open .Acts { display: flex; }
+.IconBtn { width: 24px; height: 24px; border: 0; border-radius: var(--border-radius-default); background: transparent; color: var(--icon-accent); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.IconBtn:hover { background: var(--surface-subtle-dark); }
+.Pill { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 100px; border: 1px solid var(--border-subtle); background: var(--surface-subtle-dark); color: var(--text-subtle); font-size: 10px; font-weight: var(--font-weight-semibold); flex: 0 0 auto; }
+.Pill--assign { background: var(--surface-success-subtle); color: var(--text-success-dark); border-color: var(--border-success-subtle); }
+.Select { height: 35px; border: 1px solid var(--border-default); border-radius: var(--border-radius-default); background: var(--surface-default); color: var(--text-default); font-size: var(--font-size-medium); padding: 0 8px; }
+.BtnGroup { display: inline-flex; }
+.BtnGroup .Btn { border-radius: 0; height: 28px; padding: 0 10px; }
+.BtnGroup .Btn:first-child { border-radius: 4px 0 0 4px; }
+.BtnGroup .Btn:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
+.BtnGroup .Btn.is-active { background: var(--surface-emphasis); color: var(--text-inverse); border-color: var(--surface-emphasis); }
+.GroupBy { margin-left: auto; flex: 0 0 auto; }
+.GroupBy .Btn { height: 24px; padding: 0 7px; font-size: 12px; }
+.UaPanel { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; z-index: 6; display: flex; flex-direction: column; background: var(--surface-default); box-shadow: 0 -1px 0 #ccc; }
+.UaPanel.is-collapsed { height: auto; }
+.UaPanel.is-collapsed .PanelScroll, .UaPanel.is-collapsed .UaDates { display: none; }
+.UaResize { position: relative; height: 10px; flex: 0 0 10px; background: var(--surface-default); border-bottom: 1px solid #ccc; cursor: row-resize; touch-action: none; }
+.UaGrip { position: absolute; left: 50%; top: 3px; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--border-default); pointer-events: none; }
+.UaClose { position: absolute; right: 4px; top: -6px; width: 22px; height: 22px; border: 1px solid var(--border-default); border-radius: var(--border-radius-default); background: var(--surface-default); color: var(--text-accent); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; z-index: 5; font-size: 12px; }
+.UaSort { margin-left: 5px; min-width: 45px; height: 28px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; border: 1px solid var(--border-default); border-radius: var(--border-radius-default); background: var(--surface-default); color: var(--text-accent); cursor: pointer; }
+.UaSort .caret { width: 0; height: 0; border-top: 4px solid currentColor; border-right: 4px solid transparent; border-left: 4px solid transparent; }
+.UaJob .Left, .UaJob .Track { height: 27px; min-height: 27px; background: var(--surface-accent); color: var(--text-default); border-top: 2px solid var(--border-default); }
+.UaJob.is-heat .Left, .UaJob.is-heat .Track { height: 32px; }
+.UaJob.is-heat .UaJob-stats { margin-top: 5px; }
+.UaJob .Left { align-items: center; gap: 2px; padding-left: 2px; overflow: hidden; }
+.UaJob .Left > i { width: 17px; flex: 0 0 17px; text-align: center; }
+.UaJob-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 11px; font-weight: 500; letter-spacing: 0.33px; text-transform: uppercase; white-space: nowrap; }
+.UaJob-stats { position: sticky; left: var(--left-w); z-index: 2; display: flex; align-items: center; height: 27px; width: max-content; }
+.UaJob-meta { width: 130px; flex: 0 0 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 500; letter-spacing: 0.33px; text-transform: uppercase; color: var(--text-default); }
+.UaJob-meta:last-child { max-width: 240px; }
+.UaJob-info { margin: 0 4px 0 5px; color: var(--icon-accent); font-size: 12px; }
+.Sep .Left, .Sep .Track { height: 27px; min-height: 27px; background: var(--surface-subtle-dark); color: var(--text-accent); }
+.Sep .Left { align-items: center; padding-left: 40px; font-size: 11px; font-weight: 500; letter-spacing: 0.33px; text-transform: uppercase; }
+.URow .Left { align-items: center; padding: 0; }
+.UaClose:hover { background: var(--surface-subtle-light); }
+.UaBand { display: flex; align-items: stretch; height: 32px; flex: 0 0 32px; background: var(--surface-default); border-bottom: 1px solid var(--border-subtle); }
+.UaBand-label { width: var(--left-w); flex: 0 0 var(--left-w); display: flex; align-items: center; gap: 5px; padding: 2px 5px 0; border-right: 1px solid var(--border-subtle); }
+.SelAll { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-default); white-space: nowrap; }
+.UaDates { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.UaDates .Week { height: 32px; border-bottom: 0; }
+.PanelScroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.Zoom { position: absolute; right: 16px; bottom: 16px; z-index: 8; display: flex; gap: 5px; }
+.ZoomGroup { display: flex; }
+.Zoom .IconBtn { width: 35px; height: 28px; border: 1px solid var(--border-default); background: var(--surface-default); border-radius: 0; }
+.ZoomGroup .IconBtn:first-child { border-radius: 4px 0 0 4px; }
+.ZoomGroup .IconBtn:last-child { border-radius: 0 4px 4px 0; }
+.ZoomGroup .IconBtn + .IconBtn { border-left: 0; }
+.Zoom > .IconBtn { border-radius: var(--border-radius-default); }
+.Loading { padding: 28px 16px; color: var(--text-subtle); }
+.Menu { position: fixed; z-index: 40; min-width: 220px; padding: 4px 0; background: var(--surface-default); border: 1px solid var(--border-default); border-radius: var(--border-radius-default); box-shadow: var(--shadow-menu); }
+.Menu button { display: flex; width: 100%; gap: 8px; align-items: center; padding: 7px 12px; border: 0; background: transparent; color: var(--text-default); font-size: var(--font-size-medium); cursor: pointer; text-align: left; }
+.Menu button:hover:not(:disabled) { background: var(--surface-list-item-hover); }
+.Menu button:disabled { color: var(--text-disabled); cursor: default; }
+.Menu i { width: 14px; color: var(--icon-accent); text-align: center; }
+.SortMenu { min-width: 240px; }
+.MenuHd { padding: 8px 12px 4px; font-size: 11px; font-weight: var(--font-weight-semibold); letter-spacing: .04em; text-transform: uppercase; color: var(--text-subtle); }
+.MenuRule { height: 0; margin: 4px 0; border-top: 1px solid var(--border-subtle); }
+.SortMenu button { justify-content: space-between; }
+.SortMenu button i.fa-check { color: var(--text-default); }
+.Backdrop { position: fixed; inset: 0; background: var(--surface-overlay); z-index: 50; display: flex; align-items: center; justify-content: center; }
+.Modal { width: 800px; max-width: calc(100vw - 48px); min-height: 600px; background: var(--surface-default); border-radius: var(--border-radius-default); box-shadow: var(--shadow-toast); display: flex; flex-direction: column; }
+.Modal-header, .Modal-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 15px; }
+.Modal-header { border-bottom: 1px solid var(--border-default); }
+.Modal-footer { border-top: 1px solid var(--border-default); justify-content: flex-end; }
+.Modal h2 { margin: 0; font-size: 16px; font-weight: var(--font-weight-semibold); }
+.Modal-body { padding: 16px 0; flex: 1 1 auto; min-height: 450px; }
+.ResTabs { display: flex; width: calc(100% - 30px); margin: 0 15px 8px; }
+.ResTabs .btn { flex: 1 1 0; height: 35px; border-radius: 0; font-weight: var(--font-weight-semibold); }
+.ResTabs .btn:first-child { border-radius: 4px 0 0 4px; }
+.ResTabs .btn:last-child { border-radius: 0 4px 4px 0; }
+.ResTabs .btn + .btn { margin-left: -1px; }
+.ResTabs .btn.is-on { background: var(--surface-primary); border-color: var(--surface-primary); color: var(--text-inverse); z-index: 1; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 35px; padding: 0 12px; border: 1px solid var(--border-default); border-radius: var(--border-radius-default); background: var(--surface-default); color: var(--text-accent); font: inherit; font-size: var(--font-size-medium); cursor: pointer; }
+.btn:disabled, .Btn:disabled { opacity: .65; cursor: default; }
+.Modal-footer .Btn--primary:disabled { opacity: 1; background: #c5c8d6; border-color: #c5c8d6; color: #fff; }
+.FormGroup { margin: 0 0 14px; padding: 0 15px; }
+.FormGroup > label, .Readout label { display: block; margin: 0 0 4px; font-size: var(--font-size-medium); font-weight: var(--font-weight-semibold); color: var(--text-default); }
+.Req { color: var(--text-danger); }
+.TreeField { position: relative; display: flex; align-items: stretch; }
+.TreeField-box { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; height: 35px; border: 1px solid #ced4da; border-right: 0; border-radius: 4px 0 0 4px; background: #fff; }
+.TreeField-box input { flex: 1 1 auto; min-width: 0; height: 33px; border: 0; outline: none; padding: 0 10px; background: transparent; color: var(--text-default); font: inherit; font-size: var(--font-size-medium); }
+.TreeField-box input::placeholder { color: #767676; }
+.TreeField-clear { width: 28px; height: 33px; border: 0; background: transparent; color: #b0b3c4; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.TreeField-icon { width: 38px; flex: 0 0 38px; border: 0; border-radius: 0 4px 4px 0; background: #3d4260; color: #fff; cursor: pointer; }
+.TreeField-list { display: none; position: absolute; top: 36px; left: 0; right: 38px; z-index: 3; max-height: 180px; overflow: auto; background: #fff; border: 1px solid #ced4da; box-shadow: var(--shadow-menu); }
+.TreeField.is-open .TreeField-list { display: block; }
+.TreeField-list button { display: block; width: 100%; padding: 7px 10px; border: 0; background: transparent; text-align: left; font: inherit; font-size: var(--font-size-medium); cursor: pointer; }
+.TreeField-list button:hover { background: var(--surface-list-item-hover); }
+.Readouts { display: flex; justify-content: space-between; gap: 16px; margin: 0 15px 12px; }
+.Readout { min-width: 0; }
+.Readout div { font-size: var(--font-size-medium); color: var(--text-default); }
+.CheckRow { display: flex; align-items: center; gap: 8px; margin: 0 15px 14px; font-size: var(--font-size-medium); color: var(--text-default); }
+.AddSkill { height: 32px; padding: 0 10px; border-color: var(--border-primary); color: var(--text-primary); background: #fff; }
+.AddSkill:hover { background: var(--surface-primary-subtle); }
+.SkillTable { margin-top: 8px; border: 1px solid var(--border-subtle); border-radius: 4px; overflow: hidden; }
+.SkillTable-head, .SkillTable-row { display: grid; grid-template-columns: 1fr 180px 36px; }
+.SkillTable-head { background: #f3f4f8; color: var(--text-emphasis); font-size: var(--font-size-medium); font-weight: var(--font-weight-semibold); }
+.SkillTable-head span, .SkillTable-row span { padding: 8px 12px; }
+.SkillTable-head i { color: var(--text-primary); font-size: 12px; margin-left: 4px; }
+.SkillTable-body { min-height: 120px; }
+.SkillTable-empty { min-height: 120px; display: flex; align-items: center; justify-content: center; color: var(--text-default); font-size: var(--font-size-medium); }
+.SkillTable-row { border-top: 1px solid var(--border-subtle); font-size: var(--font-size-medium); }
+.Popover { position: absolute; z-index: 12; top: 40px; left: 8px; width: 240px; padding: 12px; background: var(--surface-default); border: 1px solid var(--border-default); border-radius: var(--border-radius-default); box-shadow: var(--shadow-menu); }
+.Popover label { display: flex; align-items: center; gap: 8px; font-size: var(--font-size-medium); }
+.Toast { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); z-index: 60; max-width: 460px; padding: 8px 12px; background: var(--text-default); color: var(--text-inverse); border-radius: var(--border-radius-default); font-weight: var(--font-weight-semibold); box-shadow: var(--shadow-toast); }
+.DsTooltipPortal { position: fixed; z-index: 2000; display: flex; justify-content: center; align-items: center; padding: 4px 8px; max-width: 280px; background: #222430; border-radius: 4px; color: #fff; font-family: var(--font-family); font-size: 14px; font-weight: 600; line-height: 16px; text-align: center; pointer-events: none; }
+.DsTooltipPortal[hidden] { display: none !important; }
+.DsTooltipPortal-arrow { position: fixed; z-index: 2000; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 5px solid #222430; pointer-events: none; }
+.DsTooltipPortal-arrow[hidden] { display: none !important; }
+.DsTooltipPortal-arrow.is-below { border-top: none; border-bottom: 5px solid #222430; }
+.Proto { flex: 0 0 auto; z-index: 30; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 14px; padding: 8px 16px; background: #1b1830; color: var(--text-inverse); font-size: var(--font-size-small); border-top: 2px solid var(--primary); }
+.Proto-decision { flex: 1 0 100%; margin: 0; text-align: center; color: #fff; font-size: 13px; font-weight: var(--font-weight-semibold); }
+.Proto-label { font-size: 11px; font-weight: var(--font-weight-semibold); letter-spacing: .04em; text-transform: uppercase; color: #c5c8d6; }
+.Proto-switch { display: inline-flex; align-items: center; padding: 3px; gap: 2px; border: 1px solid #6a708f; border-radius: 8px; background: #0e0c18; }
+.Proto-switch button { height: 28px; border: 0; border-radius: 6px; padding: 0 14px; background: transparent; color: #d7d9e6; font-weight: var(--font-weight-semibold); cursor: pointer; }
+.Proto-switch button:hover { color: #fff; }
+.Proto-switch button.is-on { background: var(--surface-default); color: var(--text-default); box-shadow: 0 1px 2px rgb(0 0 0 / 35%); }
+.Proto-guide { height: 28px; padding: 0 12px; border: 1px solid #6a708f; border-radius: 6px; background: transparent; color: #fff; font-weight: var(--font-weight-semibold); cursor: pointer; }
+.Proto-guide:hover { background: #2a2648; }
+.Guide { position: fixed; inset: 0; z-index: 80; pointer-events: none; }
+.Guide-spot { position: fixed; border: 2px solid var(--primary); border-radius: 8px; box-shadow: 0 0 0 9999px rgb(17 14 32 / 48%); pointer-events: none; }
+.Guide-card { position: fixed; width: 420px; max-width: calc(100vw - 24px); pointer-events: auto; background: var(--surface-default); color: var(--text-default); border-radius: 8px; box-shadow: var(--shadow-toast); padding: 16px; }
+.Guide-kicker { margin: 0 0 6px; font-size: 11px; font-weight: var(--font-weight-semibold); letter-spacing: .04em; text-transform: uppercase; color: var(--text-primary); }
+.Guide-card h2 { margin: 0 0 8px; font-size: 16px; font-weight: var(--font-weight-semibold); }
+.Guide-card p { margin: 0; font-size: 14px; line-height: 1.45; }
+.Guide-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="App">
+    <aside class="NavBar">
+        <div class="NavBar-logoWrapper"><img class="NavBar-dayshapeIcon" src="mocks/img/dayshapeLogo/dayshape-icon-colour.svg" alt="Dayshape" /></div>
+        <ul class="NavBar-mainMenuContent">
+            <li class="NavBar-li"><a class="NavBar-menuLink" title="Notifications"><i class="NavBar-menuIcon fa-regular fa-bell"></i></a></li>
+            <li class="NavBar-li"><a class="NavBar-menuLink" title="Search"><i class="NavBar-menuIcon fa-solid fa-magnifying-glass"></i></a></li>
+            <li class="NavBar-separator"><hr class="NavBar-hr" /></li>
+            <li class="NavBar-li"><a class="NavBar-menuLink" title="Dashboard"><i class="NavBar-menuIcon fa-solid fa-chart-line"></i></a></li>
+            <li class="NavBar-li"><a class="NavBar-menuLink" title="Schedule"><i class="NavBar-menuIcon fa-regular fa-calendar"></i></a></li>
+            <li class="NavBar-li is-active"><a class="NavBar-menuLink" title="Portfolios"><i class="NavBar-menuIcon fa-solid fa-folder-open"></i></a></li>
+            <li class="NavBar-li"><a class="NavBar-menuLink" title="Create"><i class="NavBar-menuIcon fa-solid fa-plus"></i></a></li>
+            <li class="NavBar-li"><a class="NavBar-menuLink" title="Reports"><i class="NavBar-menuIcon fa-regular fa-file-lines"></i></a></li>
+            <li class="NavBar-li"><a class="NavBar-menuLink" title="Referential data"><i class="NavBar-menuIcon fa-solid fa-folder-tree"></i></a></li>
+            <li class="NavBar-li"><a class="NavBar-menuLink" title="Configuration"><i class="NavBar-menuIcon fa-solid fa-wrench"></i></a></li>
+            <li class="NavBar-li"><a class="NavBar-menuLink" title="Profile"><i class="NavBar-menuIcon fa-regular fa-user"></i></a></li>
+            <li class="NavBar-separator"><hr class="NavBar-hr" /></li>
+            <li class="NavBar-li"><a class="NavBar-menuLink" title="Help"><i class="NavBar-menuIcon fa-regular fa-circle-question"></i></a></li>
+            <li class="NavBar-li"><a class="NavBar-menuLink" title="Log out"><i class="NavBar-menuIcon fa-solid fa-right-from-bracket"></i></a></li>
+        </ul>
+    </aside>
+    <div class="Main">
+        <div class="TopBar">
+            <div class="EntityIcon-badge"><i class="fa-solid fa-folder-open"></i></div>
+            <div class="TopBar-titleGroup">
+                <button class="TopBar-back" type="button" id="backBtn"><i class="fa-solid fa-arrow-left"></i> Portfolios</button>
+                <h1 class="TopBar-title">FY26 Audit portfolio</h1>
+            </div>
+            <div class="TopBar-spacer"></div>
+            <button class="Btn Btn--primary" type="button" id="editPortfolio"><i class="fa-solid fa-pen"></i> Edit</button>
+        </div>
+        <div class="Tab-navBar">
+            <button class="Tab-navItem" type="button" data-tab="performance"><span class="Tab-navItem-inner">Performance</span><span class="Tab-navItem-bar"></span></button>
+            <button class="Tab-navItem is-active" type="button" data-tab="team"><span class="Tab-navItem-inner">Team</span><span class="Tab-navItem-bar"></span></button>
+            <span class="Tab-viewOnly" title="This is currently a read-only view of assigned work within your portfolio for informational purpose only. If you need to make any edits, this can be done on the main Gantt or Engagement page in line with your permission set. Edits in this view will be permitted in a future release."><i class="fa-regular fa-eye"></i> Read only</span>
+        </div>
+        <div class="Stage">
+            <div class="Pane" id="pane-performance"><p class="PerfNote">Performance is unchanged in this comparison.</p></div>
+            <div class="Pane is-active" id="pane-team">
+                <div class="GanttWrap" id="ganttWrap"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="Proto" id="proto" role="region" aria-label="Review switcher">
+    <p class="Proto-decision">The decision is Inline list or Unassigned panel. Other controls are context, not a list of what will ship.</p>
+    <span class="Proto-label">Where unassigned sits</span>
+    <div class="Proto-switch" role="group" aria-label="Choose a presentation">
+        <button type="button" data-variant="inline" aria-pressed="false">Inline list</button>
+        <button type="button" data-variant="panel" aria-pressed="true">Unassigned panel</button>
+    </div>
+    <button type="button" class="Proto-guide" data-guide="replay">Show guide</button>
+</div>
+<div class="Guide" id="guide" hidden>
+    <div class="Guide-spot" id="guideSpot" hidden></div>
+    <div class="Guide-card" id="guideCard" role="dialog" aria-labelledby="guideTitle">
+        <p class="Guide-kicker" id="guideKicker"></p>
+        <h2 id="guideTitle"></h2>
+        <p id="guideBody"></p>
+        <div class="Guide-actions">
+            <button type="button" class="Btn Btn--sm" data-guide="skip">Skip</button>
+            <button type="button" class="Btn Btn--primary Btn--sm" id="guideNext" data-guide="next">Next</button>
+        </div>
+    </div>
+</div>
+<div id="toast" class="Toast" hidden></div>
+<div id="menu" class="Menu" hidden></div>
+<div id="sortMenu" class="Menu SortMenu" hidden></div>
+<div id="modal"></div>
+<script>
+const WEEK_COUNT = 16;
+const DAY_COUNT = WEEK_COUNT * 5;
+const TODAY_INDEX = 2;
+const HEAT = ["transparent", "var(--utilisation-level-1)", "var(--utilisation-level-2)", "var(--utilisation-level-3)", "var(--utilisation-level-4)", "var(--utilisation-level-5)"];
+const TYPE_COLOUR = { prepare: "var(--surface-booking-trait-1)", review: "var(--surface-booking-trait-3)", signoff: "var(--surface-eng-01)" };
+const TYPE_LABEL = { prepare: "Prepare", review: "Review", signoff: "Sign-off" };
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const ENGS = [
+    { id: "e1", name: "Smith & Co", code: "AUD-1042", fee: 186000, price: 420, scheduled: 64, clashed: 12 },
+    { id: "e2", name: "O'Brien LLP", code: "AUD-1108", fee: 142000, price: 380, scheduled: 48, clashed: 6 },
+    { id: "e3", name: "Northwind Tax", code: "TAX-2201", fee: 98000, price: 310, scheduled: 22, clashed: 0 },
+    { id: "e4", name: "Harbour & Grey", code: "TAX-2188", fee: 210000, price: 450, scheduled: 71, clashed: 18 },
+    { id: "e5", name: "Pelham Assurance", code: "ASR-0904", fee: 76000, price: 290, scheduled: 15, clashed: 0 },
+    { id: "e6", name: "Kent Family Office", code: "TAX-2310", fee: 54000, price: 260, scheduled: 40, clashed: 9 },
+    { id: "e7", name: "Brightline Retail", code: "AUD-1180", fee: 128000, price: 340, scheduled: 55, clashed: 4 },
+    { id: "e8", name: "Calder Mining", code: "AUD-1214", fee: 240000, price: 510, scheduled: 33, clashed: 2 },
+    { id: "e9", name: "Westbrook Health", code: "ASR-0944", fee: 88000, price: 300, scheduled: 27, clashed: 1 },
+    { id: "e10", name: "Lumen Media", code: "TAX-2402", fee: 67000, price: 275, scheduled: 19, clashed: 0 },
+    { id: "e11", name: "Oak & Piper", code: "AUD-1302", fee: 154000, price: 395, scheduled: 58, clashed: 11 },
+    { id: "e12", name: "Fenwick Group", code: "TAX-2511", fee: 112000, price: 330, scheduled: 36, clashed: 3 }
+];
+const PEOPLE = [
+    ["Craig Ballantyne", "SM"], ["Salem Allan", "SA"], ["Elizabeth Chen", "M"], ["Priya Shah", "SA"],
+    ["Owen Clarke", "A"], ["Hannah Brooks", "M"], ["Jonah Adeyemi", "SA"], ["Maya Okonkwo", "A"],
+    ["Felix Nguyen", "SM"], ["Rosa Bennett", "SA"], ["Idris Rahman", "M"], ["Clara Voss", "A"],
+    ["Helen Park", "SM"], ["Tom Gallagher", "SA"], ["Aisha Rahman", "M"], ["Leo Martins", "A"],
+    ["Nina Kovacs", "SA"], ["Samir Iqbal", "M"],
+    ["Amelia Frost", "SA"], ["Ben Okoye", "A"], ["Cara Singh", "M"], ["Daniel Weiss", "SA"],
+    ["Eva Moretti", "A"], ["Farah Qureshi", "SM"], ["George Hale", "SA"], ["Hana Ito", "A"],
+    ["Ivan Petrov", "M"], ["Jade Osei", "SA"], ["Karl Jensen", "A"], ["Lila Mensah", "SM"],
+    ["Marcus Reid", "SA"], ["Nadia Costa", "M"], ["Oscar Byrne", "A"], ["Paula Nwosu", "SA"],
+    ["Quinn Adler", "M"], ["Ravi Desai", "SA"], ["Sofia Berg", "A"], ["Theo Marsh", "SM"]
+].map(function (pair, i) { return { id: "p" + i, name: pair[0], grade: pair[1], bookings: [] }; });
+const ROLES = [
+    { label: "Senior", grade: "SA" },
+    { label: "Assistant", grade: "A" },
+    { label: "Manager", grade: "M" }
+];
+const GRADES = [
+    { code: "SM", name: "Senior manager" },
+    { code: "M", name: "Manager" },
+    { code: "SA", name: "Senior associate" },
+    { code: "A", name: "Assistant" }
+];
+const UNASSIGNABLE_GRADES = [
+    { code: "P", name: "Partner" },
+    { code: "OS", name: "Offshore associate" },
+    { code: "C", name: "Contractor" }
+];
+const UNITS = ["Internal Controls", "Audit", "Tax", "Advisory"];
+const LOCATIONS = ["Coventry", "Edinburgh", "London", "Glasgow", "Stockholm"];
+const SKILL_POOL = ["VAT", "Corporate tax", "Audit", "Accounts"];
+const WORKER_META = {
+    "Craig Ballantyne": { unit: "Audit", location: "Edinburgh" },
+    "Elsa Lindqvist": { unit: "Tax", location: "Stockholm" },
+    "Elizabeth Chen": { unit: "Audit", location: "London" },
+    "Priya Shah": { unit: "Tax", location: "Edinburgh" },
+    "Helen Park": { unit: "Advisory", location: "Glasgow" }
+};
+const NAMED = ["Craig Ballantyne", "Elsa Lindqvist", "Elizabeth Chen", "Priya Shah", "Helen Park"];
+
+const params = new URLSearchParams(location.search);
+const state = {
+    tab: "team",
+    variant: params.get("variant") === "inline" ? "inline" : "panel",
+    panel: params.get("panel") === "open" ? "open" : "closed",
+    groupBy: "engagement",
+    sortKey: "name",
+    sortDir: "asc",
+    query: "",
+    showAvailability: true,
+    pivot: params.get("pivot") === "1",
+    zoom: 1,
+    collapsed: {},
+    selected: {},
+    barIds: [],
+    openSections: {},
+    menuId: null,
+    sortOpen: false,
+    settingsOpen: false,
+    modal: null,
+    toast: "",
+    focusId: null,
+    requests: [],
+    seq: 1,
+    panelHeight: null
+};
+
+function weekStart(index) {
+    const d = new Date(2026, 10, 2);
+    d.setDate(d.getDate() + index * 7);
+    return d;
+}
+function esc(value) {
+    return String(value).replace(/[&<>"']/g, function (ch) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch];
+    });
+}
+function weekW() { return 112.6 * state.zoom; }
+function dayW() { return weekW() / 5; }
+function engById(id) { return ENGS.find(function (eng) { return eng.id === id; }); }
+function visibleRequests() {
+    return state.requests.filter(function (req) { return !req.removed && engById(req.engId); });
+}
+function requestLabel(req) { return req.kind === "person" ? req.label : req.label; }
+function matchesQuery(text) {
+    if (!state.query) return true;
+    return text.toLowerCase().indexOf(state.query.toLowerCase()) !== -1;
+}
+function heatForPerson(person) {
+    const levels = Array(WEEK_COUNT).fill(1);
+    person.bookings.forEach(function (booking) {
+        const week = Math.min(WEEK_COUNT - 1, Math.floor(booking.startDay / 5));
+        levels[week] = Math.min(5, levels[week] + 2);
+    });
+    return levels;
+}
+function barHtml(startDay, duration, label, type, barId) {
+    const left = startDay * dayW() + 2;
+    const width = Math.max(duration * dayW() - 4, 18);
+    const on = state.barIds.indexOf(barId) !== -1 ? " is-selected" : "";
+    return '<div class="Bar' + on + '" data-act="select-bar" data-bar="' + esc(barId) + '" style="left:' + left + 'px;width:' + width + 'px;background:' + TYPE_COLOUR[type] + '"><span class="Bar-content"><span class="Bar-name">' + esc(label) + '</span></span></div>';
+}
+function barsForRequest(req) {
+    if (req.empty || req.fullyAssigned || !req.duration) return "";
+    const eng = engById(req.engId);
+    const text = eng.code + " · " + req.hours + "h";
+    if (!req.split) return barHtml(req.startDay, req.duration, text, req.bookingType, "u:" + req.id);
+    let html = "";
+    let day = req.startDay;
+    let left = req.duration;
+    let chunk = 0;
+    const chunks = Math.max(1, Math.ceil(req.duration / 5));
+    const eachHours = Math.max(1, Math.round(req.hours / chunks));
+    while (left > 0) {
+        const span = Math.min(5, left);
+        html += barHtml(day, span, eng.code + " · " + eachHours + "h", req.bookingType, "u:" + req.id + ":" + chunk);
+        day += 5;
+        left -= span;
+        chunk += 1;
+        if (chunk > 12) break;
+    }
+    return html;
+}
+function dayDate(index) {
+    const date = weekStart(0);
+    date.setDate(date.getDate() + index);
+    return date;
+}
+function fmtWhen(index, time) {
+    const date = dayDate(index);
+    const short = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return time + " " + date.getDate() + " " + short[date.getMonth()];
+}
+function barContext(id) {
+    if (id.indexOf("u:") === 0) {
+        const parts = id.slice(2).split(":");
+        const req = findReq(parts[0]);
+        if (!req) return null;
+        const eng = engById(req.engId);
+        const chunk = parts[1] ? Number(parts[1]) : 0;
+        const span = req.split ? Math.min(5, req.duration - chunk * 5) : req.duration;
+        const chunks = Math.max(1, Math.ceil(req.duration / 5));
+        return {
+            title: eng.name,
+            code: eng.code,
+            resource: req.kind === "person" ? req.label : "Unassigned",
+            hours: req.split ? Math.max(1, Math.round(req.hours / chunks)) : req.hours,
+            price: eng.price,
+            scheduled: eng.scheduled,
+            start: req.startDay + chunk * 5,
+            end: req.startDay + chunk * 5 + Math.max(span, 1) - 1
+        };
+    }
+    const parts = id.split(":");
+    const person = PEOPLE.find(function (item) { return item.id === parts[0]; });
+    const booking = person && person.bookings[Number(parts[1])];
+    if (!booking) return null;
+    const eng = engById(booking.engId);
+    return {
+        title: eng.name,
+        code: eng.code,
+        resource: person.name,
+        hours: booking.duration * 8,
+        price: eng.price,
+        scheduled: eng.scheduled,
+        start: booking.startDay,
+        end: booking.startDay + Math.max(booking.duration, 1) - 1
+    };
+}
+function panelField(icon, label, value) {
+    const shown = value == null || value === "" ? "—" : value;
+    return '<div class="PfSelectionPanel-field"><i class="fa-solid ' + icon + '"></i><span class="PfSelectionPanel-fieldLabel">' + esc(label) + '</span><span class="PfSelectionPanel-fieldValue">' + esc(shown) + '</span></div>';
+}
+function panelSection(key, title, suffix, action) {
+    const open = !!state.openSections[key];
+    const icon = action === "pencil" ? "fa-pencil" : "fa-filter";
+    const button = action ? '<button type="button" class="Btn--iconSoft" data-act="panel-hold" title="' + esc(title) + ' actions" aria-label="' + esc(title) + ' actions"><i class="fa-solid ' + icon + '"></i></button>' : "";
+    return '<section class="PfSelectionPanel-section PfSelectionPanel-section--collapsed' + (open ? " is-open" : "") + '" data-act="panel-section" data-section="' + key + '">' +
+        '<h3 class="PfSelectionPanel-sectionTitle"><span>' + esc(title) + (suffix ? ' <span style="font-weight:400">(' + esc(suffix) + ')</span>' : '') + '</span>' + button + '</h3>' +
+        '<div class="PfSelectionPanel-fields">' + panelField("fa-circle-info", "Details", "—") + '</div></section>';
+}
+function selectionHtml() {
+    const contexts = state.barIds.map(barContext).filter(Boolean);
+    if (!contexts.length) return "";
+    const multi = contexts.length > 1;
+    const item = contexts[0];
+    const dash = multi ? "--" : null;
+    return '<aside class="PfSelectionPanel" aria-label="Booking details">' +
+        '<div class="PfSelectionPanel-head"><div class="PfSelectionPanel-headTop"><div>' +
+        '<h2 class="PfSelectionPanel-title">' + (multi ? contexts.length + " Selected Bookings" : esc(item.title)) + '</h2>' +
+        (multi ? "" : '<div class="PfSelectionPanel-code">' + esc(item.code) + '</div>') +
+        '</div><button type="button" class="PfSelectionPanel-close" data-act="panel-close" title="Close" aria-label="Close booking details"><i class="fa-solid fa-xmark"></i></button></div>' +
+        '<div class="PfSelectionPanel-actions">' +
+        '<button type="button" class="Btn--iconSoft" data-act="panel-hold" title="Clone" aria-label="Clone"><i class="fa-regular fa-clone"></i></button>' +
+        '<button type="button" class="Btn--iconSoft" data-act="panel-hold" title="Delete" aria-label="Delete"><i class="fa-regular fa-trash-can"></i></button>' +
+        '<button type="button" class="Btn--iconSoft" data-act="panel-jump" title="Jump to" aria-label="Jump to"><i class="fa-solid fa-crosshairs"></i></button>' +
+        '<button type="button" class="Btn--iconSoft" data-act="panel-hold" title="Swap or reassign" aria-label="Swap or reassign"><i class="fa-solid fa-retweet"></i></button>' +
+        '<button type="button" class="Btn--iconSoft" data-act="panel-hold" title="Audit history" aria-label="Audit history"><i class="fa-solid fa-clock-rotate-left"></i></button></div></div>' +
+        '<div class="PfSelectionPanel-body"><section class="PfSelectionPanel-section"><div class="PfSelectionPanel-schedule">' +
+        '<h3 class="PfSelectionPanel-scheduleTitle">Schedule</h3><div class="PfSelectionPanel-scheduleGrid">' +
+        '<input class="PfSelectionPanel-input" readonly aria-label="Start date" value="' + (dash || fmtWhen(item.start, "08:45AM")) + '" />' +
+        '<span class="PfSelectionPanel-scheduleIcon"><i class="fa-solid fa-lock"></i></span>' +
+        '<input class="PfSelectionPanel-input" readonly aria-label="End date" value="' + (dash || fmtWhen(item.end, "05:15PM")) + '" /></div>' +
+        '<div class="PfSelectionPanel-scheduleMeta"><i class="fa-solid fa-hourglass-half"></i><span class="PfSelectionPanel-input" style="width:52px">' + (dash || item.hours) + '</span><span>h</span><span class="PfSelectionPanel-input" style="width:52px">0</span><span>m</span></div>' +
+        '<div class="PfSelectionPanel-scheduleMeta"><i class="fa-solid fa-user"></i><span class="PfSelectionPanel-scheduleMetaValue">' + (multi ? "—" : esc(item.resource)) + '</span>' +
+        '<button type="button" class="Btn--iconSoft" data-act="panel-hold" title="Reassign" aria-label="Reassign"><i class="fa-solid fa-retweet"></i></button></div></div></section>' +
+        panelSection("requirements", "Resource Requirements", "", false) +
+        panelSection("types", "Booking Types", "Completion", "pencil") +
+        panelSection("state", "Booking State", "Definite", false) +
+        panelSection("engagement", "Engagement", multi ? String(contexts.length) : item.code, "filter") +
+        panelSection("economics", "Economics", "Recovery Rate " + (item.price || "") + ", Margin " + (item.scheduled || "") + "%", false) +
+        panelSection("scheduled", "Percentage Scheduled", (item.scheduled != null ? item.scheduled + "%" : ""), false) +
+        panelSection("location", "Location", "No location", false) +
+        panelSection("notes", "Notes", "", false) +
+        '</div></aside>';
+}
+function heatHtml(levels) {
+    if (!state.showAvailability || !levels) return "";
+    return '<div class="Heat">' + levels.map(function (level) {
+        return '<i style="width:' + weekW() + 'px;background:' + HEAT[level] + '"></i>';
+    }).join("") + '</div>';
+}
+function gridHtml() {
+    let html = '<div class="Grid">';
+    for (let w = 0; w < WEEK_COUNT; w++) {
+        html += '<i style="width:' + weekW() + 'px"><b></b><b></b><b></b><b></b><b></b></i>';
+    }
+    html += '</div>';
+    return html;
+}
+function todayHtml() {
+    return '<div class="Today" style="left:' + ((TODAY_INDEX + 0.5) * dayW()) + 'px"></div>';
+}
+function isoWeek(date) {
+    const utc = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    const day = utc.getUTCDay() || 7;
+    utc.setUTCDate(utc.getUTCDate() + 4 - day);
+    const yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
+    return Math.ceil((((utc - yearStart) / 86400000) + 1) / 7);
+}
+function timeHeadHtml() {
+    let months = "";
+    let weeks = "";
+    let run = null;
+    for (let w = 0; w < WEEK_COUNT; w++) {
+        const date = weekStart(w);
+        const key = date.getFullYear() + "-" + date.getMonth();
+        if (!run || run.key !== key) {
+            if (run) months += '<div class="Month" style="width:' + (run.n * weekW()) + 'px">' + MONTHS[run.month] + " " + run.year + "</div>";
+            run = { key: key, month: date.getMonth(), year: date.getFullYear(), n: 0 };
+        }
+        run.n += 1;
+        const number = String(isoWeek(date)).padStart(2, "0");
+        weeks += '<div class="Week' + (w === 0 ? " is-today" : "") + '" style="width:' + weekW() + 'px">' + number + "</div>";
+    }
+    if (run) months += '<div class="Month" style="width:' + (run.n * weekW()) + 'px">' + MONTHS[run.month] + " " + run.year + "</div>";
+    return '<div class="TimeHead"><div class="Months">' + months + '</div><div class="Weeks">' + weeks + "</div></div>";
+}
+function cornerHtml() {
+    const uaOn = !state.pivot && state.panel !== "closed";
+    const tasks = state.variant === "panel"
+        ? '<button class="ToolBtn ToolBtn--ua' + (uaOn ? " is-on" : "") + '" type="button" data-act="toggle-ua" aria-pressed="' + (uaOn ? "true" : "false") + '"' + (state.pivot ? ' disabled title="Available in Resource view"' : '') + '><i class="fa-solid fa-list-check"></i> Unassigned</button>'
+        : "";
+    const noJobs = ENGS.length === 0;
+    return '<div class="Corner"><div class="ActionRow"><button class="AddRes" type="button" data-act="add"' + (noJobs ? ' disabled title="This portfolio has no engagements"' : '') + '><i class="fa-solid fa-plus"></i> Add resource</button>' +
+        '<button class="ToolBtn ToolBtn--filter" type="button" data-act="filters" title="Filter" aria-label="Filter"><i class="fa-solid fa-filter"></i><i class="fa-solid fa-caret-down"></i></button>' +
+        '<button class="ToolBtn ToolBtn--settings" type="button" title="Settings" data-act="settings"><i class="fa-solid fa-gear"></i><i class="fa-solid fa-caret-down"></i></button>' + tasks +
+        '<button class="ToolBtn ToolBtn--view' + (state.pivot ? " is-on" : "") + '" type="button" data-act="pivot" title="' + (state.pivot ? "Pivot to Resource view" : "Pivot to Engagement view") + '" aria-label="' + (state.pivot ? "Pivot to Resource view" : "Pivot to Engagement view") + '"><i class="fa-solid fa-right-left"></i></button></div>' +
+        '<div class="IconRow"><div class="SearchGroup">' +
+        '<input class="SearchField" id="search" type="search" placeholder="Search Gantt..." aria-label="Search Gantt" value="' + esc(state.query) + '" />' +
+        '<button class="ToolBtn ToolBtn--clear" type="button" data-act="clear-search" title="Clear search" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>' +
+        '</div></div>' +
+        (state.settingsOpen ? '<div class="Popover"><label><input type="checkbox" id="availToggle"' + (state.showAvailability ? ' checked' : '') + ' /> Show availability</label></div>' : '') +
+        '</div>';
+}
+function headHtml() {
+    return '<div class="Head">' + cornerHtml() + timeHeadHtml() + '</div>';
+}
+function trackOpen() {
+    return '<div class="Track" style="width:' + (WEEK_COUNT * weekW()) + 'px">' + gridHtml() + todayHtml();
+}
+function workerRow(person, index, engId) {
+    const bookings = person.bookings.filter(function (booking) { return engById(booking.engId) && (!engId || booking.engId === engId); });
+    if (!bookings.length) return "";
+    const bars = bookings.map(function (booking) {
+        const bookingIndex = person.bookings.indexOf(booking);
+        const eng = engById(booking.engId);
+        return barHtml(booking.startDay, booking.duration, eng.code, booking.bookingType, person.id + ":" + bookingIndex);
+    }).join("");
+    const heat = state.showAvailability ? " is-heat" : "";
+    return '<div class="Row Person' + heat + (index % 2 ? ' is-alt' : '') + '"><div class="Left"><span>' + esc(person.name) + '</span></div>' +
+        trackOpen() + (state.showAvailability ? heatHtml(heatForPerson(person)) : "") + bars + '</div></div>';
+}
+function personRows() {
+    const people = PEOPLE.filter(function (person) {
+        const blob = person.name + " " + person.grade + " " + person.bookings.map(function (booking) {
+            const eng = engById(booking.engId);
+            return eng ? eng.name + " " + eng.code : "";
+        }).join(" ");
+        return matchesQuery(blob);
+    });
+    return people.map(function (person, index) { return workerRow(person, index); }).join("");
+}
+function separatorRow(label) {
+    return '<div class="Row Sep"><div class="Left"><span>' + esc(label) + '</span></div><div class="Track" style="width:' + (WEEK_COUNT * weekW()) + 'px"></div></div>';
+}
+function engagementHtml() {
+    let html = "";
+    let stripe = 0;
+    sortedEngs().forEach(function (eng) {
+        const people = PEOPLE.filter(function (person) {
+            return person.bookings.some(function (booking) { return booking.engId === eng.id; }) && matchesQuery(person.name + " " + eng.name + " " + eng.code);
+        });
+        const reqs = visibleRequests().filter(function (req) { return req.engId === eng.id; });
+        if (state.query && !people.length && !reqs.length) return;
+        const key = "eng:" + eng.id;
+        html += groupHeader(key, eng);
+        if (state.collapsed[key]) return;
+        if (people.length) {
+            html += separatorRow("Assigned");
+            people.forEach(function (person) {
+                const row = workerRow(person, stripe, eng.id);
+                if (row) { html += row; stripe += 1; }
+            });
+        }
+        const assignable = reqs.filter(function (req) { return !req.nonAssignable; });
+        const blocked = reqs.filter(function (req) { return req.nonAssignable; });
+        if (assignable.length) {
+            html += separatorRow("Unassigned");
+            assignable.forEach(function (req) {
+                const row = rowHtml(req, stripe);
+                if (row) { html += row; stripe += 1; }
+            });
+        }
+        if (blocked.length) {
+            html += separatorRow("Not available to assign");
+            blocked.forEach(function (req) {
+                const row = rowHtml(req, stripe);
+                if (row) { html += row; stripe += 1; }
+            });
+        }
+    });
+    return html || '<div class="Loading">No engagements match this search.</div>';
+}
+function sortValue(eng) {
+    if (state.sortKey === "price") return eng.price;
+    if (state.sortKey === "scheduled") return eng.scheduled;
+    if (state.sortKey === "clashed") return eng.clashed;
+    if (state.sortKey === "fee") return eng.fee;
+    if (state.sortKey === "earliest") {
+        const days = visibleRequests().filter(function (req) { return req.engId === eng.id && !req.empty; }).map(function (req) { return req.startDay; });
+        return days.length ? Math.min.apply(null, days) : 999;
+    }
+    return eng.name.toLowerCase();
+}
+function sortedEngs() {
+    const list = ENGS.slice();
+    list.sort(function (a, b) {
+        const av = sortValue(a);
+        const bv = sortValue(b);
+        const cmp = typeof av === "string" ? av.localeCompare(bv) : av - bv;
+        return state.sortDir === "asc" ? cmp : -cmp;
+    });
+    return list;
+}
+function rowHtml(req, index) {
+    const eng = engById(req.engId);
+    const show = matchesQuery(req.label + " " + req.grade + " " + eng.name + " " + eng.code + " " + (req.skills || []).join(" "));
+    if (!show) return "";
+    const nameAsEngagement = state.groupBy === "requirement" && !state.pivot;
+    const name = nameAsEngagement ? eng.name : req.label;
+    const pills = (req.skills || []).map(function (skill) { return '<span class="Pill">' + esc(skill) + '</span>'; }).join("");
+    const flags = (req.nonAssignable ? '<span class="Pill">Not assignable</span>' : '') +
+        (req.fullyAssigned ? '<span class="Pill Pill--assign">Assigned out</span>' : '') +
+        (req.empty ? '<span class="Meta">No hours yet</span>' : '');
+    const open = state.menuId === req.id ? ' is-open' : '';
+    const fresh = state.focusId === req.id ? ' is-new' : '';
+    const heat = !nameAsEngagement && state.showAvailability && req.heatmap ? " is-heat" : "";
+    return '<div class="Row URow' + heat + (index % 2 ? ' is-alt' : '') + open + fresh + '" data-id="' + req.id + '"><div class="Left">' +
+        '<label class="Chk"><input class="Check" type="checkbox" data-act="check" data-id="' + req.id + '"' + (state.selected[req.id] ? ' checked' : '') + ' aria-label="Select ' + esc(name) + '" /></label>' +
+        '<span class="RowLabel">' + esc(name) + '</span>' + pills + flags +
+        '<span class="Acts"><button class="IconBtn" type="button" title="Edit requirement" data-act="edit" data-id="' + req.id + '"><i class="fa-solid fa-pencil"></i></button>' +
+        '<button class="IconBtn" type="button" title="Requirement actions" data-act="menu" data-id="' + req.id + '"><i class="fa-solid fa-ellipsis"></i></button></span></div>' +
+        trackOpen() + (heat ? heatHtml(req.heatmap) : "") + barsForRequest(req) + '</div></div>';
+}
+function engHours(engId) {
+    return visibleRequests().filter(function (req) { return req.engId === engId; }).reduce(function (sum, req) { return sum + (req.hours || 0); }, 0);
+}
+function groupHeader(key, eng, heatmap) {
+    const collapsed = !!state.collapsed[key];
+    const name = eng.name ? eng.name : eng.label;
+    const heat = state.showAvailability && heatmap;
+    const stats = eng.code
+        ? '<div class="UaJob-stats"><span class="UaJob-meta">' + eng.scheduled + '% Scheduled</span><span class="UaJob-meta">' + eng.clashed + '% Clashed</span><i class="fa-solid fa-circle-info UaJob-info" title="Total hours"></i><span class="UaJob-meta">' + engHours(eng.id) + ' Total hours</span><span class="UaJob-meta">' + eng.price + ' Recovery rate</span><span class="UaJob-meta">' + esc(eng.code) + '</span></div>'
+        : "";
+    return '<div class="Row UaJob' + (heat ? " is-heat" : "") + '" data-act="toggle-group" data-key="' + esc(key) + '"><div class="Left"><i class="fa-solid fa-caret-' + (collapsed ? 'right' : 'down') + '"></i><span class="UaJob-name">' + esc(name) + '</span></div>' +
+        '<div class="Track" style="width:' + (WEEK_COUNT * weekW()) + 'px">' + (heat ? heatHtml(heatmap) : "") + stats + '</div></div>';
+}
+function groupedRows() {
+    const reqs = visibleRequests();
+    let html = "";
+    let stripe = 0;
+    if (state.groupBy === "engagement") {
+        sortedEngs().forEach(function (eng) {
+            const rows = reqs.filter(function (req) { return req.engId === eng.id; });
+            const visible = rows.map(function (req) { return rowHtml(req, 0); }).join("");
+            if (!visible && state.query) return;
+            const key = "eng:" + eng.id;
+            html += groupHeader(key, eng);
+            if (!state.collapsed[key]) {
+                rows.forEach(function (req) {
+                    const row = rowHtml(req, stripe);
+                    if (row) { html += row; stripe += 1; }
+                });
+            }
+        });
+    } else {
+        const groups = {};
+        reqs.forEach(function (req) {
+            const key = (req.kind === "person" ? "person:" : "role:") + req.label;
+            if (!groups[key]) groups[key] = { key: key, label: req.label, rows: [] };
+            groups[key].rows.push(req);
+        });
+        Object.keys(groups).sort(function (a, b) { return groups[a].label.localeCompare(groups[b].label); }).forEach(function (key) {
+            const group = groups[key];
+            group.rows.sort(function (a, b) { return engById(a.engId).name.localeCompare(engById(b.engId).name); });
+            const rendered = group.rows.map(function (req) { return rowHtml(req, 0); }).join("");
+            if (!rendered && state.query) return;
+            const heatmap = group.rows.reduce(function (found, req) { return found || req.heatmap || null; }, null);
+            html += groupHeader(key, { label: group.label }, heatmap);
+            if (!state.collapsed[key]) {
+                group.rows.forEach(function (req) {
+                    const row = rowHtml(req, stripe);
+                    if (row) { html += row; stripe += 1; }
+                });
+            }
+        });
+    }
+    return html || '<div class="Loading">No unassigned requirements match this search.</div>';
+}
+function weekStripHtml() {
+    let weeks = "";
+    for (let w = 0; w < WEEK_COUNT; w++) {
+        const number = String(isoWeek(weekStart(w))).padStart(2, "0");
+        weeks += '<div class="Week' + (w === 0 ? " is-today" : "") + '" style="width:' + weekW() + 'px">' + number + "</div>";
+    }
+    return '<div class="UaDates" id="uaDates"><div class="Weeks" style="width:' + (WEEK_COUNT * weekW()) + 'px">' + weeks + "</div></div>";
+}
+function groupByHtml() {
+    function button(key, label) {
+        const on = state.groupBy === key;
+        return '<button class="Btn' + (on ? " is-active" : "") + '" type="button" data-act="group" data-group="' + key + '" aria-pressed="' + (on ? "true" : "false") + '">' + label + '</button>';
+    }
+    return '<div class="GroupBy BtnGroup" role="group" aria-label="Group unassigned work">' +
+        button("engagement", "Engagement") + button("requirement", "Requirement") + '</div>';
+}
+function unitRow() {
+    return '<div class="Row Unit"><div class="Left"><i class="fa-solid fa-caret-down"></i><span>Unassigned</span>' +
+        groupByHtml() +
+        '<button class="GBtn" type="button" data-act="sort-menu" title="Sort rows"><i class="fa-solid fa-arrow-down-short-wide"></i></button>' +
+        '<button class="GBtn" type="button" data-act="refresh" title="Refresh"><i class="fa-solid fa-rotate"></i></button></div>' +
+        '<div class="Track" style="width:' + (WEEK_COUNT * weekW()) + 'px"></div></div>';
+}
+function zoomHtml() {
+    const caret = state.variant === "panel" && state.panel !== "closed"
+        ? '<button class="IconBtn" type="button" data-act="collapse" title="' + (state.panel === "collapsed" ? "Expand unassigned panel" : "Collapse unassigned panel") + '"><i class="fa-solid fa-caret-' + (state.panel === "collapsed" ? "up" : "down") + '"></i></button>'
+        : "";
+    return '<div class="Zoom"><div class="ZoomGroup">' +
+        '<button class="IconBtn" type="button" data-act="zoom" data-zoom="-1" title="Zoom out"><i class="fa-solid fa-minus"></i></button>' +
+        '<button class="IconBtn" type="button" data-act="zoom" data-zoom="0" title="Reset zoom"><i class="fa-solid fa-magnifying-glass"></i></button>' +
+        '<button class="IconBtn" type="button" data-act="zoom" data-zoom="1" title="Zoom in"><i class="fa-solid fa-plus"></i></button>' +
+        '<button class="IconBtn" type="button" data-act="today" title="Go to today"><i class="fa-solid fa-calendar-day"></i></button>' +
+        '</div>' + caret + '</div>';
+}
+function render() {
+    const wrap = document.getElementById("ganttWrap");
+    const main = document.getElementById("mainScroll");
+    const panel = document.getElementById("panelScroll");
+    const scrollLeft = main ? main.scrollLeft : (state.scrollLeft || 0);
+    const scrollTop = main ? main.scrollTop : 0;
+    const panelTop = panel ? panel.scrollTop : 0;
+    document.querySelectorAll(".Tab-navItem").forEach(function (button) {
+        button.classList.toggle("is-active", button.dataset.tab === state.tab);
+    });
+    document.getElementById("pane-team").classList.toggle("is-active", state.tab === "team");
+    document.getElementById("pane-performance").classList.toggle("is-active", state.tab === "performance");
+    document.querySelectorAll("#proto [data-variant]").forEach(function (button) {
+        const on = button.dataset.variant === state.variant;
+        button.classList.toggle("is-on", on);
+        button.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (state.tab !== "team") {
+        fillSortMenu();
+        if (!guideBusy) paintGuide();
+        return;
+    }
+    const visible = visibleRequests();
+    const allOn = visible.length > 0 && visible.every(function (req) { return state.selected[req.id]; });
+    let panelHtml = "";
+    if (!state.pivot && state.variant === "panel" && state.panel !== "closed") {
+        const heightStyle = state.panel !== "collapsed" && state.panelHeight ? ' style="height:' + state.panelHeight + '%"' : "";
+        panelHtml = '<section class="UaPanel' + (state.panel === "collapsed" ? " is-collapsed" : "") + '"' + heightStyle + ' aria-label="Unassigned panel">' +
+            '<div class="UaResize" title="Drag to resize the unassigned panel"><span class="UaGrip"></span><button class="UaClose" type="button" data-act="close-panel" title="Close unassigned panel"><i class="fa-solid fa-xmark"></i></button></div>' +
+            '<div class="UaBand"><div class="UaBand-label"><label class="SelAll" data-act="select-all"><input type="checkbox"' + (allOn ? " checked" : "") + ' /> Select All</label>' +
+            groupByHtml() +
+            '<button class="UaSort" type="button" data-act="sort-menu" title="Sort rows"><i class="fa-solid fa-arrow-down-short-wide"></i><span class="caret"></span></button></div>' +
+            (state.panel === "loading" ? "" : weekStripHtml()) + '</div>' +
+            (state.panel === "loading"
+                ? '<div class="Loading">Loading unassigned work for this portfolio…</div>'
+                : '<div class="PanelScroll" id="panelScroll"><div class="Sheet">' + groupedRows() + '</div></div>') +
+            '</section>';
+    }
+    const inline = !state.pivot && state.variant === "inline" ? unitRow() + groupedRows() : "";
+    const rows = state.pivot ? engagementHtml() : personRows() + inline;
+    wrap.innerHTML = '<div class="Scroll" id="mainScroll"><div class="Sheet">' + headHtml() + rows + '</div></div>' + panelHtml + selectionHtml() + zoomHtml();
+    const nextMain = document.getElementById("mainScroll");
+    const nextPanel = document.getElementById("panelScroll");
+    if (nextMain) {
+        nextMain.scrollLeft = scrollLeft;
+        nextMain.scrollTop = scrollTop;
+        nextMain.addEventListener("scroll", syncFromMain);
+    }
+    if (nextPanel) {
+        nextPanel.scrollLeft = scrollLeft;
+        nextPanel.scrollTop = panelTop;
+        nextPanel.addEventListener("scroll", syncFromPanel);
+    }
+    const search = document.getElementById("search");
+    if (search) {
+        search.addEventListener("input", function () {
+            const caret = search.selectionStart;
+            state.query = search.value;
+            render();
+            const again = document.getElementById("search");
+            if (again) {
+                again.focus();
+                const pos = Math.min(caret == null ? again.value.length : caret, again.value.length);
+                again.setSelectionRange(pos, pos);
+            }
+        });
+    }
+    const avail = document.getElementById("availToggle");
+    if (avail) avail.addEventListener("change", function () { state.showAvailability = avail.checked; render(); });
+    syncDates();
+    positionMenu();
+    fillSortMenu();
+    bindPanelResize();
+    if (!guideBusy) paintGuide();
+}
+function bindPanelResize() {
+    const handle = document.querySelector(".UaResize");
+    const panel = document.querySelector(".UaPanel");
+    const wrap = document.getElementById("ganttWrap");
+    if (!handle || !panel || !wrap || state.panel !== "open") return;
+    handle.addEventListener("mousedown", function (event) {
+        if (event.button !== 0 || event.target.closest(".UaClose")) return;
+        event.preventDefault();
+        const startY = event.clientY;
+        const startH = panel.getBoundingClientRect().height;
+        const bounds = wrap.getBoundingClientRect();
+        function move(moveEvent) {
+            const next = Math.min(bounds.height * 0.8, Math.max(140, startH + (startY - moveEvent.clientY)));
+            panel.style.height = next + "px";
+        }
+        function up() {
+            document.removeEventListener("mousemove", move);
+            document.removeEventListener("mouseup", up);
+            document.body.style.cursor = "";
+            const height = panel.getBoundingClientRect().height;
+            const wrapHeight = wrap.getBoundingClientRect().height || 1;
+            state.panelHeight = Math.round((height / wrapHeight) * 1000) / 10;
+            panel.style.height = state.panelHeight + "%";
+        }
+        document.body.style.cursor = "row-resize";
+        document.addEventListener("mousemove", move);
+        document.addEventListener("mouseup", up);
+    });
+}
+let syncing = false;
+function syncFromMain() {
+    if (syncing) return;
+    const panel = document.getElementById("panelScroll");
+    const main = document.getElementById("mainScroll");
+    if (!panel || !main) return;
+    syncing = true;
+    panel.scrollLeft = main.scrollLeft;
+    syncDates();
+    syncing = false;
+}
+function syncFromPanel() {
+    if (syncing) return;
+    const panel = document.getElementById("panelScroll");
+    const main = document.getElementById("mainScroll");
+    if (!panel || !main) return;
+    syncing = true;
+    main.scrollLeft = panel.scrollLeft;
+    syncDates();
+    syncing = false;
+}
+function syncDates() {
+    const dates = document.getElementById("uaDates");
+    const panel = document.getElementById("panelScroll");
+    if (dates && panel) dates.scrollLeft = panel.scrollLeft;
+}
+function toast(message) {
+    const el = document.getElementById("toast");
+    el.textContent = message;
+    el.hidden = false;
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(function () { el.hidden = true; }, 2400);
+}
+function findReq(id) { return state.requests.find(function (req) { return req.id === id; }); }
+function revealRequirement(id) {
+    state.focusId = id;
+    const req = findReq(id);
+    if (req) {
+        state.collapsed["eng:" + req.engId] = false;
+        state.collapsed[(req.kind === "person" ? "person:" : "role:") + req.label] = false;
+    }
+    function scroll() {
+        requestAnimationFrame(function () {
+            const row = document.querySelector('[data-id="' + id + '"]');
+            if (row) row.scrollIntoView({ block: "center", inline: "nearest" });
+        });
+    }
+    const usePanel = !state.pivot && state.variant === "panel";
+    if (usePanel && state.panel === "closed") {
+        state.panel = "loading";
+        render();
+        setTimeout(function () {
+            state.panel = "open";
+            render();
+            scroll();
+        }, 700);
+        return;
+    }
+    if (usePanel && (state.panel === "collapsed" || state.panel === "loading")) state.panel = "open";
+    render();
+    scroll();
+}
+function weekOptions(startDay) {
+    let html = "";
+    for (let w = 0; w < WEEK_COUNT; w++) {
+        const date = weekStart(w);
+        const end = new Date(date);
+        end.setDate(date.getDate() + 4);
+        const value = w * 5;
+        html += '<option value="' + value + '"' + (Math.floor(startDay / 5) === w ? " selected" : "") + ">" + date.getDate() + " " + MONTHS[date.getMonth()] + " – " + end.getDate() + " " + MONTHS[end.getMonth()] + "</option>";
+    }
+    return html;
+}
+function portfolioEngId(id) {
+    return ENGS.some(function (eng) { return eng.id === id; }) ? id : "";
+}
+function blankDraft() {
+    return {
+        id: null, engId: ENGS.length === 1 ? ENGS[0].id : "", resourceType: "flexible", worker: "", projectRole: "", gradePick: "",
+        unit: "Internal Controls", location: "Coventry", continuity: false, hours: 0, startDay: 0, duration: 0, bookingType: "review",
+        skills: [], heatmap: null, kind: "role", label: "", grade: "", nonAssignable: false, empty: true
+    };
+}
+function asDraft(existing) {
+    const draft = existing.resourceType
+        ? Object.assign(blankDraft(), existing, { skills: (existing.skills || []).slice() })
+        : Object.assign(blankDraft(), existing, {
+            resourceType: existing.nonAssignable ? "unassignable" : existing.kind === "person" ? "specific" : "flexible",
+            worker: existing.kind === "person" ? existing.label : "",
+            projectRole: !existing.nonAssignable && existing.kind !== "person" ? existing.label : "",
+            gradePick: existing.grade || "",
+            unit: existing.unit || "",
+            location: existing.location || "",
+            continuity: !!existing.continuity,
+            skills: (existing.skills || []).slice()
+        });
+    draft.engId = portfolioEngId(draft.engId) || (ENGS.length === 1 ? ENGS[0].id : "");
+    return draft;
+}
+function optionList(items, selected, placeholder) {
+    const head = '<option value="">' + esc(placeholder) + '</option>';
+    return head + items.map(function (item) {
+        const value = item.code || item;
+        const label = item.name || item;
+        return '<option value="' + esc(value) + '"' + (value === selected ? " selected" : "") + '>' + esc(label) + '</option>';
+    }).join("");
+}
+function treeField(id, icon, items, selected, ariaLabel) {
+    const options = items.map(function (item) {
+        return { value: item.code || item, label: item.name || item };
+    });
+    const current = options.find(function (item) { return item.value === selected; });
+    const buttons = options.map(function (item) {
+        return '<button type="button" data-act="pick-field" data-target="' + id + '" data-value="' + esc(item.value) + '">' + esc(item.label) + '</button>';
+    }).join("");
+    return '<div class="TreeField"><div class="TreeField-box">' +
+        '<input class="TreeField-filter" type="text" placeholder="Filter..." value="' + esc(current ? current.label : "") + '" autocomplete="off" aria-label="' + esc(ariaLabel || "Filter") + '" />' +
+        '<button type="button" class="TreeField-clear" data-act="clear-field" data-target="' + id + '" aria-label="Clear"><i class="fa-solid fa-xmark"></i></button></div>' +
+        '<button type="button" class="TreeField-icon" data-act="open-field" tabindex="-1" aria-hidden="true"><i class="fa-solid ' + icon + '"></i></button>' +
+        '<input type="hidden" id="' + id + '" value="' + esc(selected || "") + '" />' +
+        '<div class="TreeField-list">' + buttons + '</div></div>';
+}
+function skillBlock(req) {
+    const rows = (req.skills || []).map(function (skill) {
+        return '<div class="SkillTable-row"><span>' + esc(skill) + '</span><span>Required</span><span></span></div>';
+    }).join("");
+    return '<div class="FormGroup"><label>Required Skills</label>' +
+        '<button class="Btn AddSkill" type="button" data-act="add-skill"><i class="fa-solid fa-plus"></i> Add Resource Skills</button>' +
+        '<div class="SkillTable"><div class="SkillTable-head"><span>Name</span><span>Requirement Type <i class="fa-regular fa-circle-question" title="Requirement type"></i></span><span></span></div>' +
+        '<div class="SkillTable-body">' + (rows || '<div class="SkillTable-empty">No Skills</div>') + '</div></div></div>';
+}
+function fieldKey(id) {
+    return { "f-job": "engId", "f-worker": "worker", "f-role": "projectRole", "f-grade": "gradePick", "f-unit": "unit", "f-loc": "location" }[id];
+}
+function jobField(req) {
+    const items = ENGS.map(function (eng) { return { code: eng.id, name: eng.name + " (" + eng.code + ")" }; });
+    return '<div class="FormGroup"><label>Engagement <span class="Req">*</span></label>' +
+        treeField("f-job", "fa-briefcase", items, portfolioEngId(req.engId), "Engagement") + '</div>';
+}
+function modalValid(req) {
+    if (!portfolioEngId(req.engId)) return false;
+    if (req.resourceType === "specific") return !!req.worker;
+    if (req.resourceType === "unassignable") return !!req.gradePick;
+    return !!(req.gradePick && req.unit && req.location);
+}
+function openModal(existing) {
+    state.modal = existing ? asDraft(existing) : blankDraft();
+    const req = state.modal;
+    const type = req.resourceType;
+    function tab(value, label) {
+        return '<button class="btn' + (type === value ? " is-on" : "") + '" type="button" data-act="resource-type" data-type="' + value + '">' + label + '</button>';
+    }
+    let body = "";
+    if (type === "specific") {
+        const worker = WORKER_META[req.worker];
+        const person = PEOPLE.find(function (item) { return item.name === req.worker; });
+        const gradeName = person ? (GRADES.find(function (grade) { return grade.code === person.grade; }) || {}).name || person.grade : (worker ? "" : "");
+        body = jobField(req) + '<div class="FormGroup"><label>Resource Name <span class="Req">*</span></label>' +
+            treeField("f-worker", "fa-user", NAMED, req.worker) + '</div>' +
+            (req.worker ? '<div class="Readouts"><div class="Readout"><label>Grade</label><div>' + esc(gradeName || req.worker) + '</div></div>' +
+                '<div class="Readout"><label>Business Unit</label><div>' + esc((worker && worker.unit) || "Audit") + '</div></div>' +
+                '<div class="Readout"><label>Location</label><div>' + esc((worker && worker.location) || "Edinburgh") + '</div></div></div>' : '') +
+            '<label class="CheckRow"><input id="f-continuity" type="checkbox"' + (req.continuity ? " checked" : "") + ' /> Continuity</label>' +
+            '<div class="FormGroup"><label>Engagement Role</label>' + treeField("f-role", "fa-id-card", ROLES.map(function (role) { return role.label; }), req.projectRole) + '</div>' +
+            skillBlock(req);
+    } else if (type === "unassignable") {
+        body = jobField(req) + '<div class="FormGroup"><label>Grade <span class="Req">*</span></label>' +
+            treeField("f-grade", "fa-graduation-cap", UNASSIGNABLE_GRADES, req.gradePick) + '</div>' +
+            '<div class="FormGroup"><label>Engagement Role</label>' + treeField("f-role", "fa-id-card", ROLES.map(function (role) { return role.label; }), req.projectRole) + '</div>';
+    } else {
+        body = jobField(req) + '<div class="FormGroup"><label>Engagement Role</label>' +
+            treeField("f-role", "fa-id-card", ROLES.map(function (role) { return role.label; }), req.projectRole) + '</div>' +
+            '<div class="FormGroup"><label>Grade <span class="Req">*</span></label>' + treeField("f-grade", "fa-graduation-cap", GRADES, req.gradePick) + '</div>' +
+            '<div class="FormGroup"><label>Business Unit <span class="Req">*</span></label>' + treeField("f-unit", "fa-building", UNITS, req.unit) + '</div>' +
+            '<div class="FormGroup"><label>Location <span class="Req">*</span></label>' + treeField("f-loc", "fa-location-dot", LOCATIONS, req.location) + '</div>' +
+            skillBlock(req);
+    }
+    document.getElementById("modal").innerHTML = '<div class="Backdrop" data-act="close-modal"><div class="Modal" role="dialog" aria-modal="true" aria-labelledby="resTitle">' +
+        '<div class="Modal-header"><h2 id="resTitle">' + (req.id ? "Edit Resource Requirement" : "Add Resource Requirement") + '</h2>' +
+        '<button class="IconBtn" type="button" data-act="close-modal" title="Close without saving"><i class="fa-solid fa-xmark"></i></button></div>' +
+        '<div class="Modal-body"><div class="ResTabs" role="group" aria-label="Resource type">' +
+        tab("specific", "Specific") + tab("flexible", "Flexible") + tab("unassignable", "Unassignable") +
+        '</div>' + body + '</div>' +
+        '<div class="Modal-footer"><button class="Btn" type="button" data-act="close-modal" title="Close without saving">Cancel</button>' +
+        '<button class="Btn Btn--primary" type="button" data-act="save-req" title="Click to save"' + (modalValid(req) ? "" : " disabled") + '>Submit</button></div></div></div>';
+    const continuity = document.getElementById("f-continuity");
+    if (continuity) continuity.addEventListener("change", function () { readDraft(); openModal(state.modal); });
+    document.querySelectorAll(".TreeField-filter").forEach(function (input) {
+        const field = input.closest(".TreeField");
+        input.addEventListener("focus", function () { field.classList.add("is-open"); });
+        input.addEventListener("input", function () {
+            const query = input.value.toLowerCase();
+            field.classList.add("is-open");
+            field.querySelectorAll(".TreeField-list button").forEach(function (button) {
+                button.hidden = button.textContent.toLowerCase().indexOf(query) === -1;
+            });
+        });
+    });
+}
+function saveModal() {
+    readDraft();
+    const draft = state.modal;
+    if (!modalValid(draft)) return;
+    const hours = draft.id ? draft.hours : 0;
+    let kind = "role";
+    let label = draft.projectRole;
+    let grade = draft.gradePick;
+    let nonAssignable = false;
+    let heatmap = null;
+    if (draft.resourceType === "specific") {
+        kind = "person";
+        label = draft.worker;
+        const person = PEOPLE.find(function (item) { return item.name === label; });
+        grade = person ? person.grade : "Named";
+        heatmap = heatForNamed(label);
+    } else if (draft.resourceType === "unassignable") {
+        const picked = UNASSIGNABLE_GRADES.find(function (item) { return item.code === draft.gradePick; });
+        label = picked ? picked.name : draft.gradePick;
+        grade = draft.gradePick;
+        nonAssignable = true;
+    } else {
+        const role = ROLES.find(function (item) { return item.label === draft.projectRole; });
+        const picked = GRADES.find(function (item) { return item.code === draft.gradePick; });
+        label = draft.projectRole || (picked ? picked.name : "Flexible");
+        grade = draft.gradePick || (role ? role.grade : "");
+    }
+    const next = {
+        id: draft.id || ("r" + state.seq++),
+        engId: draft.engId,
+        kind: kind,
+        label: label,
+        grade: grade,
+        hours: hours,
+        startDay: draft.startDay || 0,
+        duration: hours ? (draft.duration || Math.max(5, Math.min(25, Math.round(hours / 8)))) : 0,
+        bookingType: draft.bookingType || "review",
+        skills: draft.skills || [],
+        nonAssignable: nonAssignable,
+        empty: hours === 0,
+        fullyAssigned: false,
+        split: !!draft.split,
+        heatmap: heatmap,
+        removed: false,
+        unit: draft.unit || "",
+        location: draft.location || "",
+        continuity: !!draft.continuity,
+        projectRole: draft.projectRole || ""
+    };
+    if (draft.id) {
+        const index = state.requests.findIndex(function (req) { return req.id === draft.id; });
+        state.requests[index] = next;
+    } else {
+        state.requests.unshift(next);
+    }
+    state.modal = null;
+    document.getElementById("modal").innerHTML = "";
+    const eng = engById(next.engId);
+    revealRequirement(next.id);
+    toast(draft.id ? "Requirement updated." : "Requirement added on " + eng.name + ". Empty rows stay until you delete them.");
+}
+function heatForNamed(name) {
+    if (name === "Elsa Lindqvist") return [1, 2, 5, 5, 4, 3, 2, 1, 1, 2, 4, 5, 3, 2, 1, 1];
+    const person = PEOPLE.find(function (item) { return item.name === name; });
+    if (person) return heatForPerson(person);
+    return [1, 1, 2, 2, 3, 1, 1, 2, 2, 1, 1, 3, 2, 1, 1, 1];
+}
+function positionMenu() {
+    const menu = document.getElementById("menu");
+    if (!state.menuId) { menu.hidden = true; return; }
+    const anchor = document.querySelector('[data-act="menu"][data-id="' + state.menuId + '"]');
+    if (!anchor) { menu.hidden = true; state.menuId = null; return; }
+    const req = findReq(state.menuId);
+    menu.innerHTML = [
+        item("edit", "fa-pencil", "Edit requirement", false),
+        item("skills", "fa-tag", req.skills && req.skills.length ? "Remove skills" : "Add skills", false),
+        item("clone", "fa-copy", "Clone", false),
+        item("split", "fa-scissors", "Split hours", req.empty),
+        item("type", "fa-rotate", "Booking type: " + TYPE_LABEL[req.bookingType], req.empty),
+        item("delete", "fa-trash", "Delete", false)
+    ].join("");
+    menu.hidden = false;
+    const rect = anchor.getBoundingClientRect();
+    menu.style.top = Math.min(rect.bottom + 4, window.innerHeight - menu.offsetHeight - 8) + "px";
+    menu.style.left = Math.min(rect.left, window.innerWidth - menu.offsetWidth - 8) + "px";
+}
+function item(act, icon, label, disabled) {
+    return '<button type="button" data-act="' + act + '" data-id="' + state.menuId + '"' + (disabled ? " disabled" : "") + '><i class="fa-solid ' + icon + '"></i>' + label + '</button>';
+}
+function fillSortMenu() {
+    const menu = document.getElementById("sortMenu");
+    if (!state.sortOpen) { menu.hidden = true; return; }
+    const anchor = document.querySelector("[data-act='sort-menu']");
+    if (!anchor) { menu.hidden = true; state.sortOpen = false; return; }
+    const sorts = [
+        ["name", "Engagement name"], ["price", "Price"], ["scheduled", "Percentage scheduled"],
+        ["clashed", "Percentage clashed"], ["earliest", "Earliest booking"], ["fee", "Total fee"]
+    ];
+    function row(act, extra, label, on) {
+        return '<button type="button" data-act="' + act + '" ' + extra + '>' + label + (on ? '<i class="fa-solid fa-check"></i>' : '<i></i>') + '</button>';
+    }
+    menu.innerHTML = '<div class="MenuHd">Sort by</div>' +
+        sorts.map(function (pair) { return row("sort-key", 'data-key="' + pair[0] + '"', pair[1], state.sortKey === pair[0]); }).join("") +
+        '<div class="MenuRule"></div><div class="MenuHd">In order</div>' +
+        row("sort-dir", 'data-dir="asc"', "Ascending", state.sortDir === "asc") +
+        row("sort-dir", 'data-dir="desc"', "Descending", state.sortDir === "desc") +
+        '<div class="MenuRule"></div><button type="button" data-act="refresh"><i class="fa-solid fa-rotate"></i>Refresh</button>';
+    menu.hidden = false;
+    const rect = anchor.getBoundingClientRect();
+    menu.style.top = Math.min(rect.bottom + 4, window.innerHeight - 320) + "px";
+    menu.style.left = Math.min(rect.left, window.innerWidth - 260) + "px";
+}
+function onAction(event) {
+    const target = event.target.closest("[data-act]");
+    if (!target) {
+        if (event.target.closest("#guide, [data-guide]")) return;
+        if (event.target.closest(".Popover")) return;
+        if (event.target.closest(".Menu")) return;
+        if (event.target.closest(".PfSelectionPanel")) return;
+        if (event.target.closest(".Track") && state.barIds.length) {
+            state.barIds = [];
+            render();
+            return;
+        }
+        const settings = state.settingsOpen;
+        state.menuId = null;
+        state.settingsOpen = false;
+        state.sortOpen = false;
+        if (settings) render();
+        else { positionMenu(); fillSortMenu(); }
+        return;
+    }
+    const act = target.dataset.act;
+    const id = target.dataset.id;
+    if (act === "menu") {
+        event.stopPropagation();
+        state.menuId = state.menuId === id ? null : id;
+        render();
+        return;
+    }
+    if (act === "check") {
+        state.selected[id] = target.checked;
+        return;
+    }
+    if (act === "filters") { toast("Portfolio filters are unchanged in this comparison."); return; }
+    if (act === "clear-search") {
+        state.query = "";
+        render();
+        const field = document.getElementById("search");
+        if (field) field.focus();
+        return;
+    }
+    if (act === "pivot") {
+        state.pivot = !state.pivot;
+        state.settingsOpen = false;
+        render();
+        return;
+    }
+    if (act === "settings") {
+        state.settingsOpen = !state.settingsOpen;
+        state.sortOpen = false;
+        render();
+        return;
+    }
+    if (act === "select-bar") {
+        const id = target.dataset.bar;
+        const additive = event.ctrlKey || event.metaKey;
+        const ids = state.barIds.slice();
+        const index = ids.indexOf(id);
+        if (additive) {
+            if (index === -1) ids.push(id);
+            else ids.splice(index, 1);
+        } else if (index !== -1 && ids.length === 1) {
+            ids.length = 0;
+        } else {
+            ids.splice(0, ids.length, id);
+        }
+        state.barIds = ids;
+        state.menuId = null;
+        render();
+        return;
+    }
+    if (act === "panel-close") { state.barIds = []; render(); return; }
+    if (act === "panel-section") {
+        const key = target.dataset.section;
+        state.openSections[key] = !state.openSections[key];
+        target.classList.toggle("is-open");
+        return;
+    }
+    if (act === "panel-jump") {
+        const bar = document.querySelector(".Bar.is-selected");
+        if (bar) bar.scrollIntoView({ inline: "center", block: "nearest" });
+        return;
+    }
+    if (act === "panel-hold") return;
+    if (act === "add") {
+        if (!ENGS.length) return;
+        state.sortOpen = false;
+        openModal(null);
+        return;
+    }
+    if (act === "toggle-ua") {
+        if (state.pivot) return;
+        if (state.panel === "closed") {
+            state.panel = "loading";
+            render();
+            setTimeout(function () { state.panel = "open"; render(); }, 700);
+        } else {
+            state.panel = "closed";
+            render();
+        }
+        return;
+    }
+    if (act === "sort-menu") {
+        state.sortOpen = !state.sortOpen;
+        state.menuId = null;
+        render();
+        return;
+    }
+    if (act === "select-all") {
+        const input = target.querySelector("input") || target;
+        visibleRequests().forEach(function (req) { state.selected[req.id] = !!input.checked; });
+        render();
+        return;
+    }
+    if (act === "sort-key") { state.sortKey = target.dataset.key; state.sortOpen = false; render(); return; }
+    if (act === "sort-dir") {
+        state.sortDir = target.dataset.dir || (state.sortDir === "asc" ? "desc" : "asc");
+        state.sortOpen = false;
+        render();
+        return;
+    }
+    if (act === "group") { state.groupBy = target.dataset.group; state.sortOpen = false; render(); return; }
+    if (act === "toggle-group") {
+        const key = target.dataset.key;
+        state.collapsed[key] = !state.collapsed[key];
+        render();
+        return;
+    }
+    if (act === "zoom") {
+        const dir = Number(target.dataset.zoom);
+        state.zoom = dir === 0 ? 1 : Math.max(0.75, Math.min(1.5, state.zoom + dir * 0.25));
+        render();
+        return;
+    }
+    if (act === "today") {
+        render();
+        const main = document.getElementById("mainScroll");
+        if (main) main.scrollLeft = 0;
+        return;
+    }
+    if (act === "collapse") {
+        state.panel = state.panel === "collapsed" ? "open" : "collapsed";
+        render();
+        return;
+    }
+    if (act === "close-panel") { state.panel = "closed"; render(); return; }
+    if (act === "refresh") {
+        const before = state.requests.length;
+        state.requests.forEach(function (req) { if (req.fullyAssigned) req.removed = true; });
+        const removed = before - state.requests.filter(function (req) { return !req.removed; }).length;
+        toast(removed ? "Refreshed. " + removed + " fully assigned requirement" + (removed === 1 ? "" : "s") + " removed. Empty rows stay until you delete them." : "Refreshed. Empty rows stay until you delete them.");
+        render();
+        return;
+    }
+    if (act === "close-modal") {
+        if (event.target.closest(".Modal") && !event.target.closest("button[data-act='close-modal']")) return;
+        state.modal = null;
+        document.getElementById("modal").innerHTML = "";
+        return;
+    }
+    if (act === "pick-field" || act === "clear-field") {
+        readDraft();
+        const key = fieldKey(target.dataset.target);
+        if (key) state.modal[key] = act === "pick-field" ? target.dataset.value : "";
+        openModal(state.modal);
+        return;
+    }
+    if (act === "open-field") {
+        const field = target.closest(".TreeField");
+        if (!field) return;
+        field.classList.add("is-open");
+        const input = field.querySelector(".TreeField-filter");
+        if (input) input.focus();
+        return;
+    }
+    if (act === "resource-type") {
+        readDraft();
+        state.modal.resourceType = target.dataset.type;
+        openModal(state.modal);
+        return;
+    }
+    if (act === "add-skill") {
+        readDraft();
+        const next = SKILL_POOL.find(function (skill) { return (state.modal.skills || []).indexOf(skill) === -1; });
+        if (next) state.modal.skills = (state.modal.skills || []).concat(next);
+        openModal(state.modal);
+        return;
+    }
+    if (act === "save-req") { saveModal(); return; }
+    if (act === "edit") { state.menuId = null; openModal(findReq(id)); return; }
+    const req = findReq(id);
+    if (!req) return;
+    if (act === "skills") {
+        req.skills = req.skills && req.skills.length ? [] : ["VAT", "Corporate tax"];
+    } else if (act === "clone") {
+        const copy = Object.assign({}, req, { id: "r" + state.seq++, skills: (req.skills || []).slice(), fullyAssigned: false, removed: false });
+        state.requests.unshift(copy);
+        state.focusId = copy.id;
+    } else if (act === "split") {
+        req.split = !req.split;
+    } else if (act === "type") {
+        req.bookingType = req.bookingType === "prepare" ? "review" : req.bookingType === "review" ? "signoff" : "prepare";
+    } else if (act === "assign") {
+        req.fullyAssigned = true;
+        toast("Bookings assigned. Refresh the unassigned list to remove this row.");
+    } else if (act === "move") {
+        req.startDay = Math.min(DAY_COUNT - req.duration, req.startDay + 5);
+    } else if (act === "delete") {
+        req.removed = true;
+    }
+    state.menuId = null;
+    render();
+}
+function readDraft() {
+    if (!state.modal || !document.querySelector(".Modal")) return;
+    function keep(key, id) {
+        const field = document.getElementById(id);
+        if (field) state.modal[key] = field.value;
+    }
+    keep("worker", "f-worker");
+    keep("projectRole", "f-role");
+    keep("gradePick", "f-grade");
+    keep("unit", "f-unit");
+    keep("location", "f-loc");
+    const continuity = document.getElementById("f-continuity");
+    if (continuity) state.modal.continuity = continuity.checked;
+}
+document.body.addEventListener("click", onAction);
+document.getElementById("editPortfolio").addEventListener("click", function () { toast("Edit portfolio is unchanged in this comparison."); });
+document.getElementById("backBtn").addEventListener("click", function () { toast("Back to the portfolio list is unchanged in this comparison."); });
+document.querySelectorAll(".Tab-navItem").forEach(function (button) {
+    button.addEventListener("click", function () { state.tab = button.dataset.tab; render(); });
+});
+function setVariant(variant) {
+    state.variant = variant;
+    const url = new URL(location.href);
+    url.searchParams.set("variant", variant);
+    history.replaceState(null, "", url);
+}
+document.getElementById("proto").addEventListener("click", function (event) {
+    const button = event.target.closest("[data-variant]");
+    if (!button) return;
+    setVariant(button.dataset.variant);
+    render();
+});
+document.addEventListener("keydown", function (event) {
+    if (event.target.closest("input, select, textarea")) return;
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        setVariant(state.variant === "inline" ? "panel" : "inline");
+        render();
+    }
+    if (event.key === "Escape") {
+        state.menuId = null;
+        state.modal = null;
+        document.getElementById("modal").innerHTML = "";
+        render();
+    }
+});
+
+function seed() {
+    PEOPLE.forEach(function (person, index) {
+        person.bookings = [
+            { engId: ENGS[index % ENGS.length].id, startDay: (index * 3) % 40, duration: 8, bookingType: "prepare" },
+            { engId: ENGS[(index + 4) % ENGS.length].id, startDay: 25 + (index % 12), duration: 6, bookingType: index % 3 === 0 ? "review" : "prepare" }
+        ];
+    });
+    ENGS.forEach(function (eng, index) {
+        ROLES.forEach(function (role, roleIndex) {
+            if (eng.id === "e5" && role.label === "Senior") return;
+            if (eng.id === "e8" && role.label === "Senior") return;
+            state.requests.push({
+                id: "r" + state.seq++,
+                engId: eng.id,
+                kind: "role",
+                label: role.label,
+                grade: role.grade,
+                hours: 40 + roleIndex * 20 + (index % 3) * 8,
+                startDay: 5 + index * 2 + roleIndex * 6,
+                duration: 10,
+                bookingType: "review",
+                skills: [],
+                nonAssignable: false,
+                empty: false,
+                fullyAssigned: false,
+                split: false,
+                heatmap: null,
+                removed: false
+            });
+        });
+    });
+    function named(engId, label, hours, start, extra) {
+        state.requests.push(Object.assign({
+            id: "r" + state.seq++,
+            engId: engId,
+            kind: "person",
+            label: label,
+            grade: "Named",
+            hours: hours,
+            startDay: start,
+            duration: 10,
+            bookingType: "review",
+            skills: [],
+            nonAssignable: false,
+            empty: false,
+            fullyAssigned: false,
+            split: false,
+            heatmap: heatForNamed(label),
+            removed: false
+        }, extra || {}));
+    }
+    named("e1", "Craig Ballantyne", 80, 8);
+    named("e2", "Craig Ballantyne", 40, 18);
+    named("e4", "Craig Ballantyne", 60, 4);
+    named("e3", "Elsa Lindqvist", 120, 10);
+    state.requests.push({
+        id: "r" + state.seq++, engId: "e5", kind: "role", label: "Partner", grade: "P", hours: 0, startDay: 0, duration: 0,
+        bookingType: "review", skills: [], nonAssignable: true, empty: true, fullyAssigned: false, split: false, heatmap: null, removed: false
+    });
+    state.requests.push({
+        id: "r" + state.seq++, engId: "e7", kind: "role", label: "Offshore associate", grade: "OS", hours: 160, startDay: 12, duration: 20,
+        bookingType: "prepare", skills: [], nonAssignable: true, empty: false, fullyAssigned: false, split: false, heatmap: null, removed: false
+    });
+    state.requests.push({
+        id: "r" + state.seq++, engId: "e8", kind: "role", label: "Senior", grade: "SA", hours: 400, startDay: 6, duration: 25,
+        bookingType: "review", skills: [], nonAssignable: false, empty: false, fullyAssigned: false, split: false, heatmap: null, removed: false
+    });
+}
+function rowSelector(pred) {
+    const req = state.requests.find(function (item) { return !item.removed && pred(item); });
+    return req ? '[data-id="' + req.id + '"]' : ".URow";
+}
+function scrollTo(selector) {
+    const el = document.querySelector(selector);
+    if (el) el.scrollIntoView({ block: "center", inline: "nearest" });
+}
+function showPanel() {
+    state.pivot = false;
+    setVariant("panel");
+    if (state.panel === "closed" || state.panel === "collapsed") state.panel = "open";
+}
+const GUIDE = [
+    {
+        title: "The only decision is where unassigned work sits",
+        body: "Choose Inline list or Unassigned panel. That is the feedback we need. The buttons and actions around it are current Dayshape behaviour, shown so the two placements can be compared. Seeing a control here does not mean it will be available."
+    },
+    {
+        title: "This switch is the decision",
+        body: "Inline list keeps unassigned work in the team scroll. Unassigned panel docks it at the bottom. The people and the requirements stay the same. Please judge that placement. The later steps are context, not a build list.",
+        target: ".Proto-switch"
+    },
+    {
+        title: "Engagement view is future, not this choice",
+        body: "This is the same pivot button as the portfolio Team gantt. On the aggregated gantt it opens a load dialog. Here it switches straight to Engagement view, with no modal. Unassigned work then sits under each engagement: Assigned, then Unassigned, then Not available to assign. The Unassigned button is disabled here, because that panel is for Resource view. It will be added later, and it is not the Inline or panel decision.",
+        target: "[data-act='pivot']",
+        prepare: function () { state.pivot = true; }
+    },
+    {
+        title: "Unassigned stays hidden until you ask",
+        body: "The portfolio opens without unassigned work. Unassigned sits after Filter and Settings, the same slot as the main Gantt, with a label so it is easy to find. It shows unassigned work for every engagement. There is no picker. Inline list has no button: switching to it shows the rows in the scroll.",
+        target: "[data-act='toggle-ua']",
+        prepare: function () { state.pivot = false; setVariant("panel"); state.panel = "closed"; }
+    },
+    {
+        title: "Close unloads. Collapse keeps the data.",
+        body: "The X closes the panel and drops the unassigned data, which is the performance escape. The caret beside zoom only collapses it, so reopening is instant. Inline list has neither, because those rows are part of the team scroll. Zoom itself is unchanged.",
+        target: ".Zoom",
+        prepare: showPanel
+    },
+    {
+        title: "Adding a resource reveals the work",
+        body: "Add resource is available without turning on Edit. Choose the engagement from this portfolio. One engagement is already selected. Several can be filtered. Submit opens the panel, or the engagement in Engagement view, and scrolls to the new row. An empty requirement stays until you delete it.",
+        target: "[data-act='add']"
+    },
+    {
+        title: "Give the panel as much room as it needs",
+        body: "Drag this bar. With a long portfolio the panel can cover most of the team, or shrink to a strip. Inline list cannot do this: the unassigned rows take whatever height they need in the scroll.",
+        target: ".UaResize",
+        prepare: showPanel
+    },
+    {
+        title: "Feel the scroll before you choose",
+        body: "There are extra people so this is a long team. Scroll. On Inline list you pass all of them before you reach unassigned work. On the panel, that work stays on screen while the team moves.",
+        target: "[data-variant='inline']",
+        prepare: function () { state.pivot = false; state.groupBy = "engagement"; setVariant("inline"); }
+    },
+    {
+        title: "Grouping sits beside sort",
+        body: "Engagement or Requirement is its own control, separate from Sort. Sort keeps the main Gantt options: name, price, scheduled, clashed, earliest booking, and fee. This is grouped by requirement. The header stays Craig Ballantyne. Each row under him is the engagement name. His heatmap is on that header once. Grouping by engagement nests the requests under each engagement instead, and the heatmap returns to the named row.",
+        target: "[data-group='requirement']",
+        prepare: function () { state.groupBy = "requirement"; showPanel(); },
+        after: function () { scrollTo('[data-key="person:Craig Ballantyne"]'); }
+    },
+    {
+        title: "Curate on hover. Allocate only with permission.",
+        body: "Hover a requirement to see edit, skills, clone, split, booking type, and delete. These are the current demand actions, shown so the row does not look empty. They are not a promise that each one ships. Assign and move are not included.",
+        target: function () { return rowSelector(function (req) { return req.hours === 400; }); },
+        prepare: function () { state.groupBy = "engagement"; showPanel(); },
+        after: function () { scrollTo(rowSelector(function (req) { return req.hours === 400; })); }
+    },
+    {
+        title: "An empty requirement stays. A finished one leaves on refresh.",
+        body: "A requirement with no hours yet stays until you delete it, including after Refresh in the sort menu. Once its bookings are all assigned, the row stays until Refresh, then it goes.",
+        target: "[data-act='sort-menu']",
+        prepare: showPanel
+    },
+    {
+        title: "Not assignable grades stay visible",
+        body: "Partner, offshore, and contractor requirements stay on the portfolio, with a Not assignable tag. The Schedule unassigned panel hides them, because nobody allocates them. Both presentations here keep them. Offshore is a block of time. Partner is an empty row.",
+        target: function () { return rowSelector(function (req) { return req.grade === "OS"; }); },
+        prepare: function () { state.groupBy = "engagement"; showPanel(); },
+        after: function () { scrollTo(rowSelector(function (req) { return req.grade === "OS"; })); }
+    },
+    {
+        title: "Availability follows a named request",
+        body: "Show availability, in Settings, applies to the team and to named requests. Grouped by engagement, the heatmap stays on the named row. Elsa Lindqvist is not on the team, and her request still has one. Grouped by requirement, Craig's heatmap is on his header once, not repeated on each engagement underneath.",
+        target: function () { return rowSelector(function (req) { return req.label === "Elsa Lindqvist"; }); },
+        prepare: function () { state.showAvailability = true; state.groupBy = "engagement"; showPanel(); },
+        after: function () { scrollTo(rowSelector(function (req) { return req.label === "Elsa Lindqvist"; })); }
+    },
+    {
+        title: "A booking opens the same detail",
+        body: "Click a bar, on the team or on an unassigned request. The side panel is the portfolio booking detail, not a new editor. Requirement changes stay on the row you hovered.",
+        target: ".Person [data-act='select-bar']",
+        prepare: function () { state.pivot = false; state.groupBy = "engagement"; }
+    }
+];
+let guideOn = params.get("guide") !== "0";
+let guideStep = 0;
+let guideBusy = false;
+function paintGuide() {
+    const root = document.getElementById("guide");
+    if (!root) return;
+    if (!guideOn || !GUIDE[guideStep]) {
+        root.hidden = true;
+        return;
+    }
+    const step = GUIDE[guideStep];
+    root.hidden = false;
+    document.getElementById("guideKicker").textContent = "Where unassigned sits · " + (guideStep + 1) + " of " + GUIDE.length;
+    document.getElementById("guideTitle").textContent = step.title;
+    document.getElementById("guideBody").textContent = step.body;
+    document.getElementById("guideNext").textContent = guideStep === GUIDE.length - 1 ? "Done" : "Next";
+    if (step.after) step.after();
+    const selector = typeof step.target === "function" ? step.target() : step.target;
+    placeGuide(selector ? document.querySelector(selector) : null);
+}
+function placeGuide(target) {
+    const card = document.getElementById("guideCard");
+    const spot = document.getElementById("guideSpot");
+    if (!target) {
+        spot.hidden = true;
+        card.style.top = "50%";
+        card.style.left = "50%";
+        card.style.transform = "translate(-50%, -50%)";
+        return;
+    }
+    const rect = target.getBoundingClientRect();
+    spot.hidden = false;
+    spot.style.top = (rect.top - 4) + "px";
+    spot.style.left = (rect.left - 4) + "px";
+    spot.style.width = (rect.width + 8) + "px";
+    spot.style.height = (rect.height + 8) + "px";
+    card.style.transform = "none";
+    const width = card.offsetWidth || 360;
+    const height = card.offsetHeight || 180;
+    let top = rect.bottom + 12;
+    if (top + height > window.innerHeight - 8) top = rect.top - height - 12;
+    if (top < 8) top = 8;
+    let left = Math.min(Math.max(8, rect.left), window.innerWidth - width - 8);
+    card.style.top = top + "px";
+    card.style.left = left + "px";
+}
+function startGuide(step) {
+    guideOn = true;
+    guideStep = step;
+    const current = GUIDE[guideStep];
+    if (current && current.prepare) {
+        guideBusy = true;
+        current.prepare();
+        render();
+        guideBusy = false;
+    }
+    paintGuide();
+}
+document.addEventListener("click", function (event) {
+    const button = event.target.closest("[data-guide]");
+    if (!button) return;
+    event.stopPropagation();
+    if (button.dataset.guide === "skip") {
+        guideOn = false;
+        paintGuide();
+    } else if (button.dataset.guide === "replay") {
+        startGuide(0);
+    } else if (guideStep >= GUIDE.length - 1) {
+        guideOn = false;
+        paintGuide();
+    } else {
+        startGuide(guideStep + 1);
+    }
+});
+(function initActionTooltips() {
+    let portal = null;
+    let arrow = null;
+    let active = null;
+    function hide() {
+        if (active) {
+            const stored = active.getAttribute("data-tip");
+            if (stored != null) active.setAttribute("title", stored);
+            active.removeAttribute("data-tip");
+        }
+        if (portal) portal.hidden = true;
+        if (arrow) arrow.hidden = true;
+        active = null;
+    }
+    function label(button) {
+        const titled = button.getAttribute("data-tip") || button.getAttribute("title") || "";
+        if (button.disabled && titled) return titled;
+        const copy = button.cloneNode(true);
+        copy.querySelectorAll("i, svg").forEach(function (icon) { icon.remove(); });
+        if (copy.textContent.replace(/\s+/g, " ").trim()) return "";
+        return titled || button.getAttribute("aria-label") || "";
+    }
+    function show(button) {
+        const text = label(button);
+        if (!text) return hide();
+        if (!portal) {
+            portal = document.createElement("div");
+            portal.className = "DsTooltipPortal";
+            portal.setAttribute("role", "tooltip");
+            portal.hidden = true;
+            arrow = document.createElement("div");
+            arrow.className = "DsTooltipPortal-arrow";
+            arrow.hidden = true;
+            arrow.setAttribute("aria-hidden", "true");
+            document.body.appendChild(portal);
+            document.body.appendChild(arrow);
+        }
+        if (active && active !== button) hide();
+        active = button;
+        if (button.hasAttribute("title")) {
+            button.setAttribute("data-tip", button.getAttribute("title"));
+            button.removeAttribute("title");
+        }
+        portal.textContent = text;
+        portal.hidden = false;
+        const rect = button.getBoundingClientRect();
+        const tip = portal.getBoundingClientRect();
+        let left = rect.left + rect.width / 2 - tip.width / 2;
+        left = Math.max(8, Math.min(left, window.innerWidth - tip.width - 8));
+        let top = rect.top - tip.height - 8;
+        let below = false;
+        if (top < 8) {
+            top = rect.bottom + 8;
+            below = true;
+        }
+        portal.style.left = left + "px";
+        portal.style.top = top + "px";
+        arrow.classList.toggle("is-below", below);
+        arrow.style.left = (rect.left + rect.width / 2 - 5) + "px";
+        arrow.style.top = (below ? rect.bottom + 3 : rect.top - 8) + "px";
+        arrow.hidden = false;
+    }
+    document.addEventListener("mouseover", function (event) {
+        const button = event.target.closest("button");
+        if (button) show(button);
+    });
+    document.addEventListener("mouseout", function (event) {
+        const button = event.target.closest("button");
+        if (!button || button !== active) return;
+        const next = event.relatedTarget;
+        if (next && button.contains(next)) return;
+        hide();
+    });
+    document.addEventListener("focusin", function (event) {
+        const button = event.target.closest("button");
+        if (button) show(button);
+    });
+    document.addEventListener("focusout", function (event) {
+        const button = event.target.closest("button");
+        if (button && button === active) hide();
+    });
+    window.addEventListener("scroll", hide, true);
+})();
+seed();
+render();
+if (params.get("scroll") === "ua") {
+    requestAnimationFrame(function () {
+        const target = document.querySelector(".Unit, .UaPanel");
+        if (target) target.scrollIntoView();
+    });
+}
+</script>
+</body>
+</html>

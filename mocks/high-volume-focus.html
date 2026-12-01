@@ -698,7 +698,7 @@ ul.clean li { margin: 0 0 6px; }
 <body>
 <header class="app-header">
   <div class="app-brand"><span class="app-mark">H</span><span>High Volume</span></div>
-  <div class="app-header-meta">Updated 9 November 2026, with the Kanban UAT</div>
+  <div class="app-header-meta">Updated 23 November 2026 — Arron’s Kanban UAT action list</div>
 </header>
 <div class="app-shell">
   <nav class="app-nav" aria-label="High Volume">
@@ -1500,6 +1500,53 @@ ul.clean li { margin: 0 0 6px; }
       <h3>Getting in</h3>
       <p>The Tax App setting has to be on, and the user has to be linked to a worker. Steven Cote hit an error as a sysadmin before that setting was on. If the error page loads, refresh does nothing. Go back and open the link that ends in /kanban. Alpha is Matt’s word for this build. It is not a release name.</p>
     </article>
+
+    <article class="panel" id="arron-uat">
+      <span class="tag is-now">Arron</span>
+      <h2>Your list from this UAT</h2>
+      <p class="lede" style="margin:0 0 12px">Only the items tagged to you, or called out as design improvements in the notes. Bugs for Steven and open product debates sit underneath so you can ignore them.</p>
+      <div class="grid-2">
+        <div>
+          <h3>Design / prototype — do these</h3>
+          <ol>
+            <li><strong>Filters global.</strong> Stop filtering To do only. Search and filters apply across columns. Persist the filter between visits.</li>
+            <li><strong>Hide empty filters.</strong> Do not show Engagement type, phase, or similar if nothing on the board can match. Explain what Engagement type is, or drop the label until it is clear.</li>
+            <li><strong>Due this week vs viewed week.</strong> Decide and show whether “due this week” means calendar this week or the week on screen. Right now it feels wrong when you are looking at next week.</li>
+            <li><strong>Due date / No deadline.</strong> Say what due date is (booking end today?). Do not offer No deadline if that concept does not exist yet — or mark it as not live.</li>
+            <li><strong>Complete hours.</strong> Number input. Default to the estimate / task length. Other or nudge up/down from there. No hard-coded 30 min–8 h chips. Do not invent a timesheet.</li>
+            <li><strong>Complete optional.</strong> Make “ask how long it took” configurable so some customers can turn the question off.</li>
+            <li><strong>Undo, not Save.</strong> No save button. Undo after a move — toast action and/or an audit strip in the sidebar.</li>
+            <li><strong>On hold from In progress.</strong> Defer / on-hold path must work from In progress, not only To do → On hold. Copy should say on hold splits the booking. Help with done vs remaining hours (do not leave 0 / 0). Hours fields: zeros as placeholders, not values to delete.</li>
+            <li><strong>Bring forward.</strong> Prototype a way to pull work back from a later week on the board (not only via the main Gantt). Pair with undo.</li>
+            <li><strong>Own schedule link.</strong> Gantt link/button like job editor, so people can see leave without leaving the mental model.</li>
+            <li><strong>Capacity colour.</strong> Unavailable time follows the customer unavailability colour (usually dark grey), not yellow.</li>
+            <li><strong>Sidebar selected icon.</strong> Fix the bold / selected state — fine at rest, wrong when current.</li>
+            <li><strong>To job → link symbol.</strong> Use the normal link control, not the words “To job”.</li>
+            <li><strong>Card context.</strong> Tooltip or open sidebar for Manager / Partner / Location.</li>
+            <li><strong>Glossary audit.</strong> Rename “Task phase” (not a task; phase of the engagement). Sweep the whole Kanban glossary for Dayshape defaults before it sticks.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>Clarify in writing (short answers)</h3>
+          <ul>
+            <li><strong>Due date source</strong> — booking end, engagement end, or something else? How can “no deadline” exist?</li>
+            <li><strong>Engagement type filter</strong> — what field, and why is it here?</li>
+            <li><strong>Overdue</strong> — James: engagement end? Moving a week out did not hit the overdue filter. Align with whoever has this “in hand”.</li>
+            <li><strong>Client on the card</strong> — linked entity or free text? Look up and document.</li>
+            <li><strong>Create booking + resource requirement</strong> — document reuse rules (match Gantt). How bad is accidental double-create? Show existing later-week bookings before create.</li>
+            <li><strong>Week start</strong> — board should follow environment reporting week (Mon–Sun vs Sun–Sat). Confirm with eng.</li>
+          </ul>
+          <h3>Not your build</h3>
+          <ul>
+            <li><strong>Steven Mayo:</strong> Non-chargeable filter does nothing. On hold green toast then card snaps back (intermittent). Defer freeze. Done → To do → defer leaves a broken booking.</li>
+            <li><strong>Further discussion (not a mock ticket yet):</strong> SignalR / live refresh vs admin-heavy vs tax tool; timesheet + workflow + board triple entry; empty weeks vs skipping; week range cap; status after reassignment (notes already lean “reset to To do”).</li>
+            <li><strong>Matt / data:</strong> Cypress set made judging harder — not design.</li>
+          </ul>
+          <p class="muted">Source: Hannah, James, Boney UAT notes (week of 26 Oct), with inline owners as tagged. Update this list when a design call closes an item.</p>
+        </div>
+      </div>
+    </article>
+
     <div class="BtnGroup" role="group" aria-label="Filter UAT notes">
       <button type="button" data-research="all" aria-pressed="true">All</button>
       <button type="button" data-research="broken" aria-pressed="false">Broken moves</button>

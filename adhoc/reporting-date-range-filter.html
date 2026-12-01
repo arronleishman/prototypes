@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Reporting Date Range Filter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<style>
+:root {
+    --primary: #4f3fa0;
+    --primary-emphasis: #403577;
+    --primary-accent: #dedaf4;
+    --surface-primary: #4f3fa0;
+    --surface-accent: #e2e3e9;
+    --surface-default: #fff;
+    --surface-subtle-light: #f8f8f8;
+    --surface-subtle-dark: #f1f1f4;
+    --surface-primary-subtle: #f0effb;
+    --surface-info-subtle: #edf0f8;
+    --surface-danger: #a3003c;
+    --surface-danger-subtle: #feecf2;
+    --text-default: #222430;
+    --text-accent: #4c5172;
+    --text-emphasis: #3d425c;
+    --surface-emphasis: #4c5172;
+    --text-subtle: #6a708f;
+    --text-primary: #4f3fa0;
+    --text-disabled: #989bb6;
+    --text-inverse: #fff;
+    --text-danger: #a3003c;
+    --text-info-dark: #293b6b;
+    --icon-subtle: #6a708f;
+    --icon-default: #222430;
+    --border-subtle: #e2e3e9;
+    --border-default: #babfd1;
+    --border-primary: #4f3fa0;
+    --border-info-subtle: #dae0f1;
+    --deep-black: #27233d;
+    --neutral-deep-grey-14: #dad8e5;
+    --neutral-grey-d3: #898da4;
+    --font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --font-size-medium: 0.875rem;
+    --font-size-small: 0.75rem;
+    --font-weight-regular: 400;
+    --font-weight-semibold: 600;
+    --padding-sm: 0.75rem;
+    --padding-md: 1rem;
+    --border-radius-default: 4px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font-family: var(--font-family); font-size: var(--font-size-medium); color: var(--text-default); background: var(--surface-default); }
+button, input, select { font-family: inherit; }
+[hidden] { display: none !important; }
+a { color: inherit; text-decoration: none; }
+
+.App { display: flex; min-height: 100vh; height: 100%; }
+.NavBar { width: 48px; flex: 0 0 48px; background-color: var(--deep-black); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow: clip; }
+.NavBar-logoWrapper { height: 42px; margin: 5px 5px 24px; display: flex; align-items: center; justify-content: center; }
+.NavBar-dayshapeIcon { background-color: #fff; border-radius: 2px; height: 38px; width: 38px; object-fit: cover; }
+.NavBar-mainMenuContent { list-style: none; padding: 0; margin: 0; overflow-y: auto; flex: 1 1 auto; }
+.NavBar-li { min-height: 42px; border-left: solid 3px transparent; }
+.NavBar-li:hover, .NavBar-li.is-active { border-left: solid 3px var(--text-inverse); }
+.NavBar-menuLink { height: 40px; padding: 12px 10px; color: var(--text-inverse); display: flex; align-items: center; cursor: pointer; }
+.NavBar-menuIcon { width: 1.25rem; text-align: center; font-size: 1.1rem; }
+.NavBar-li:hover .NavBar-menuIcon, .NavBar-li.is-active .NavBar-menuIcon { font-weight: 900; }
+.NavBar-hr { border: 0; border-top: solid 1px var(--neutral-grey-d3); margin: 12px 8px; opacity: .6; }
+.NavBar-menuBottom { display: flex; flex-direction: column; align-items: flex-end; padding-bottom: 12px; }
+.NavBar-expandButton { background-color: var(--neutral-deep-grey-14); height: 31px; width: 40px; display: flex; align-items: center; justify-content: center; border-radius: 5px 0 0 5px; border: 0; cursor: pointer; color: var(--deep-black); }
+
+.Main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; min-height: 0; background: var(--surface-default); }
+.ReportBar { display: flex; align-items: center; gap: 16px; padding: 12px 16px; min-height: 64px; border-bottom: 1px solid var(--border-subtle); flex-shrink: 0; }
+.ReportBar-title { margin: 0; font-size: 16px; font-weight: var(--font-weight-semibold); line-height: 24px; color: var(--text-default); white-space: nowrap; }
+.ReportBar-crumb { font-weight: var(--font-weight-regular); color: var(--text-accent); }
+.ReportBar-sep { margin: 0 6px; color: var(--text-subtle); font-weight: var(--font-weight-regular); }
+.ReportBar-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+.Btn { font-size: var(--font-size-medium); font-weight: var(--font-weight-semibold); border-radius: var(--border-radius-default); border: 1px solid var(--border-default); padding: 7px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; line-height: 1.2; background: #fff; color: var(--text-accent); white-space: nowrap; min-height: 35px; }
+.Btn:hover { background: var(--surface-subtle-dark); }
+.Btn--primary { background: var(--surface-primary); color: #fff; border-color: var(--surface-primary); }
+.Btn--primary:hover { background: var(--primary-emphasis); }
+.Btn--outline { background: var(--surface-default); color: var(--text-accent); border-color: var(--border-default); }
+.Btn--outline:hover { background: var(--surface-subtle-dark); color: var(--text-emphasis); }
+.Btn:disabled, .Btn[disabled] { opacity: .55; cursor: not-allowed; }
+.Btn--primary:disabled:hover, .Btn--primary[disabled]:hover { background: var(--surface-primary); }
+.Btn .caret { font-size: 11px; }
+.BtnGroup { display: flex; width: 100%; }
+.BtnGroup > button { position: relative; flex: 1 1 auto; height: 35px; margin: 0 0 0 -1px; padding: 7px 10px; border: 1px solid var(--surface-emphasis); border-radius: 0; background: var(--surface-default); color: var(--surface-emphasis); font-size: var(--font-size-medium); font-weight: var(--font-weight-semibold); line-height: 1.2; cursor: pointer; white-space: nowrap; }
+.BtnGroup > button:first-child { margin-left: 0; border-radius: var(--border-radius-default) 0 0 var(--border-radius-default); }
+.BtnGroup > button:last-child { border-radius: 0 var(--border-radius-default) var(--border-radius-default) 0; }
+.BtnGroup > button:hover, .BtnGroup > button.is-active { z-index: 1; color: var(--text-inverse); background: var(--surface-emphasis); border-color: var(--surface-emphasis); }
+.BtnGroup > button:focus-visible { z-index: 1; outline: none; box-shadow: 0 0 0 3px rgba(76, 81, 114, 0.35); }
+
+.ReportBody { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 16px 20px 20px; gap: 16px; }
+.Field { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.FieldLabel { font-size: var(--font-size-medium); font-weight: var(--font-weight-semibold); color: var(--text-default); }
+.TextInput { border: 1px solid var(--border-default); border-radius: var(--border-radius-default); padding: 0 12px; min-height: 35px; height: 35px; font-size: var(--font-size-medium); color: var(--text-default); background: var(--surface-default); width: 280px; }
+.TextInput:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-accent); }
+.TextInput[readonly] { background: var(--surface-subtle-dark); color: var(--text-emphasis); }
+.TextInput.is-invalid { border-color: var(--surface-danger); box-shadow: 0 0 0 3px var(--surface-danger-subtle); }
+.FieldHint { margin: 0; font-size: var(--font-size-small); color: var(--text-subtle); line-height: 1.4; }
+.FieldHint.is-error { color: var(--text-danger); }
+
+.ReportTabs { display: flex; align-items: flex-end; gap: 8px; }
+.Tab-navItem { display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 0; background: none; border: none; cursor: pointer; }
+.Tab-navItem-inner { display: flex; align-items: center; height: 35px; padding: 4px 8px; border: 2px solid transparent; border-radius: 4px 4px 0 0; font-weight: var(--font-weight-semibold); font-size: 14px; line-height: 21px; color: var(--text-accent); }
+.Tab-navItem-bar { height: 2px; width: 100%; border-radius: 8px; background: transparent; }
+.Tab-navItem:hover .Tab-navItem-inner, .Tab-navItem.is-active .Tab-navItem-inner { color: var(--text-primary); }
+.Tab-navItem.is-active .Tab-navItem-bar, .Tab-navItem:hover .Tab-navItem-bar { background: var(--surface-primary); }
+
+.FiltersRow { display: flex; align-items: stretch; gap: 16px; flex: 1 1 auto; min-height: 0; }
+.FilterMenuCard { flex: 0 0 300px; width: 300px; height: 100%; border: 1px dashed var(--border-default); border-radius: var(--border-radius-default); display: flex; flex-direction: column; overflow: hidden; background: var(--surface-default); box-shadow: 2px 0 2px var(--surface-subtle-dark); min-height: 0; }
+.FilterMenuCard-header, .DatesCard-header { display: flex; align-items: center; min-height: 46px; padding: 0 var(--padding-md); background: var(--surface-subtle-dark); font-size: 1rem; font-weight: var(--font-weight-regular); text-transform: uppercase; color: var(--text-emphasis); flex-shrink: 0; }
+.FilterMenuCard-searchWrap { margin: 12px 8px; }
+.input-group { display: flex; width: 100%; }
+.input-group-text { display: flex; align-items: center; justify-content: center; padding: 0 12px; min-height: 35px; background: var(--surface-subtle-dark); border: 1px solid var(--border-default); border-right: 0; border-radius: var(--border-radius-default) 0 0 var(--border-radius-default); color: var(--icon-subtle); }
+.form-control { flex: 1 1 auto; min-width: 0; min-height: 35px; padding: 8px 12px; font-size: var(--font-size-medium); color: var(--text-default); background: #fff; border: 1px solid var(--border-default); border-radius: 0 var(--border-radius-default) var(--border-radius-default) 0; }
+.form-control::placeholder { color: var(--text-subtle); }
+.form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-accent); }
+.FilterMenuCard-list { overflow-y: auto; flex: 1 1 auto; }
+.FMG-section { border-top: 1px solid var(--border-subtle); }
+.FMG-section:last-child { border-bottom: 1px solid var(--border-subtle); }
+.FMG-sectionHead { display: flex; align-items: baseline; width: 100%; border: none; background: transparent; padding: 12px 0.5rem; cursor: pointer; text-align: left; color: var(--text-accent); text-transform: uppercase; }
+.FMG-sectionHead:hover:not(:disabled) { background: var(--border-subtle); }
+.FMG-sectionHead:disabled { color: var(--text-disabled); cursor: not-allowed; }
+.FMG-sectionHead .chev { font-size: 1rem; width: 14px; transition: transform .2s; flex-shrink: 0; padding-top: 3px; }
+.FMG-section--expanded .FMG-sectionHead .chev { transform: rotate(90deg); }
+.FMG-sectionTitle { margin: 0 0 0 5px; font-size: var(--font-size-small); font-weight: var(--font-weight-regular); line-height: 1.3; }
+.alert { padding: 10px 12px; margin: 8px; border-radius: var(--border-radius-default); font-size: var(--font-size-small); line-height: 1.45; color: var(--text-info-dark); background: var(--surface-info-subtle); border: 1px solid var(--border-info-subtle); }
+.FMG-list { list-style: none; margin: 0; padding: 0; }
+.FMG-filterBtn { display: block; width: 100%; border: none; background: transparent; text-align: left; padding: 4px 12px; font-size: var(--font-size-medium); color: var(--text-default); cursor: pointer; }
+.FMG-filterBtn:hover { background: var(--border-subtle); }
+
+.ActiveFilters { display: flex; gap: 16px; min-width: 0; min-height: 0; overflow: auto hidden; }
+.DatesCard, .FilterCard { width: 400px; flex: 0 0 400px; border: 1px solid var(--border-default); border-radius: var(--border-radius-default); background: var(--surface-default); display: flex; flex-direction: column; min-height: 0; box-shadow: 3px 3px var(--surface-subtle-light); }
+.DatesCard { height: auto; max-height: 100%; align-self: flex-start; }
+.FilterCard { height: 100%; }
+.DatesCard-body, .FilterCard-body { padding: 16px; overflow: auto; }
+.DatesCard-body { display: flex; flex-direction: column; gap: 16px; }
+.DatesCard-desc, .FilterCard-desc { margin: 0; font-size: var(--font-size-medium); color: var(--text-default); line-height: 1.45; }
+.DatesCard .Field { width: 100%; align-items: stretch; gap: 4px; }
+#commonPane, #rollingPane, #customPane { width: 100%; }
+#customPane { display: flex; flex-direction: column; gap: 12px; }
+#customPane[hidden] { display: none !important; }
+.DatesCard .TextInput, .DatesCard .Select { width: 100%; }
+.PeriodGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.PeriodBtn { display: inline-flex; align-items: center; justify-content: center; height: 35px; padding: 0 12px; border: 1px solid var(--border-default); border-radius: var(--border-radius-default); background: var(--surface-default); color: var(--text-accent); font-family: var(--font-family); font-size: 14px; font-weight: var(--font-weight-regular); line-height: 21px; cursor: pointer; white-space: nowrap; }
+.PeriodBtn:hover { background: var(--surface-subtle-dark); }
+.PeriodBtn.is-active { background: var(--surface-emphasis); border-color: var(--surface-emphasis); color: var(--text-inverse); }
+.MoreToggle { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: 8px; padding: 0; border: none; background: none; color: var(--text-primary); font-size: var(--font-size-medium); font-weight: var(--font-weight-semibold); cursor: pointer; }
+.MoreToggle .chev { font-size: 11px; transition: transform .15s; }
+.MoreToggle.is-open .chev { transform: rotate(90deg); }
+#morePeriods { display: flex; flex-direction: column; gap: 16px; margin-top: 8px; }
+#morePeriods[hidden] { display: none !important; }
+.PeriodGroup { display: flex; flex-direction: column; gap: 8px; }
+.PeriodGroupLabel { margin: 0; font-size: var(--font-size-small); font-weight: var(--font-weight-semibold); color: var(--text-subtle); }
+.RollingRow { display: flex; align-items: center; gap: 8px; width: 100%; }
+.RollingRow .Select { flex: 1 1 auto; width: auto; }
+.RollingRow .TextInput { width: 64px; flex: 0 0 64px; text-align: center; }
+.DateField { position: relative; }
+.DateField .TextInput { width: 100%; padding-right: 36px; }
+.DateField-btn { position: absolute; top: 1px; right: 1px; width: 33px; height: 33px; border: none; background: transparent; color: var(--icon-subtle); cursor: pointer; border-radius: var(--border-radius-default); }
+.DateField-btn:hover { color: var(--text-default); background: var(--surface-subtle-dark); }
+.Calendar { position: fixed; z-index: 30; width: 252px; padding: 8px; background: var(--surface-default); border: 1px solid var(--border-default); border-radius: var(--border-radius-default); box-shadow: 0 8px 24px rgba(34, 36, 48, .16); }
+.Calendar-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-weight: var(--font-weight-semibold); }
+.Calendar-nav { width: 28px; height: 28px; border: none; background: none; color: var(--icon-accent); cursor: pointer; border-radius: var(--border-radius-default); }
+.Calendar-nav:hover { background: var(--surface-subtle-dark); }
+.Calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.Calendar-dow { text-align: center; font-size: 11px; color: var(--text-subtle); padding: 4px 0; }
+.Calendar-day { height: 30px; border: none; background: none; border-radius: var(--border-radius-default); cursor: pointer; color: var(--text-default); font-size: var(--font-size-small); }
+.Calendar-day:hover { background: var(--surface-subtle-dark); }
+.Calendar-day.is-selected { background: var(--surface-primary); color: var(--text-inverse); }
+.Resolved { display: flex; flex-direction: column; gap: 2px; margin: 0; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
+.Resolved.is-stale .Resolved-range { color: var(--text-subtle); }
+.Resolved-range { margin: 0; font-size: 16px; font-weight: var(--font-weight-semibold); line-height: 24px; color: var(--text-default); }
+.Resolved-why, .Resolved-meta { margin: 0; font-size: var(--font-size-small); line-height: 1.4; color: var(--text-subtle); }
+.Select { position: relative; width: 100%; }
+.Select-input { width: 100%; height: 35px; appearance: none; padding: 0 32px 0 12px; border: 1px solid var(--border-default); border-radius: var(--border-radius-default); background: #fff; font-size: var(--font-size-medium); color: var(--text-default); }
+.Select-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-accent); }
+.Select-chev { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--icon-subtle); font-size: 11px; pointer-events: none; }
+.FilterCard-header { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 8px 0 16px; background: var(--surface-subtle-dark); border-bottom: 1px solid var(--border-default); text-transform: uppercase; font-size: 1rem; color: var(--text-emphasis); }
+.FilterCard-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--font-weight-semibold); }
+.FilterCard-close { border: none; background: none; color: var(--icon-subtle); cursor: pointer; padding: 6px 8px; border-radius: var(--border-radius-default); }
+.FilterCard-close:hover { color: var(--text-default); background: rgba(0,0,0,.05); }
+.FilterCard-tools { display: flex; align-items: center; gap: 8px; padding: 8px 12px; }
+.FilterCard-tools--links { padding-top: 0; }
+.Modal-search { display: flex; align-items: center; flex: 1; border: 1px solid var(--border-default); border-radius: var(--border-radius-default); padding: 0 8px; gap: 8px; height: 32px; background: #fff; }
+.Modal-search input { border: none; outline: none; flex: 1; min-width: 0; font-size: var(--font-size-medium); background: transparent; }
+.LinkBtn { border: none; background: none; color: var(--text-primary); font-weight: var(--font-weight-semibold); font-size: var(--font-size-small); cursor: pointer; padding: 4px 6px; border-radius: var(--border-radius-default); }
+.LinkBtn:hover { background: var(--surface-primary-subtle); }
+.FilterValRow { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; cursor: pointer; }
+.FilterValRow:hover { background: var(--surface-subtle-dark); }
+.FilterValRow input { width: 16px; height: 16px; accent-color: var(--primary); margin: 0; }
+.FilterValRow .val { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.FilterValRow.is-selected .val { font-weight: var(--font-weight-semibold); }
+.FilterValRow .count { color: #505467; font-size: 12px; }
+.ColumnsPane { color: var(--text-subtle); padding: 8px 0; }
+</style>
+</head>
+<body>
+<div class="App">
+    <aside class="NavBar">
+        <div class="NavBar-logoWrapper"><img class="NavBar-dayshapeIcon" src="../mocks/img/dayshapeLogo/dayshape-icon-colour.svg" alt="Dayshape" /></div>
+        <ul class="NavBar-mainMenuContent">
+            <li class="NavBar-li"><a class="NavBar-menuLink" title="Notifications"><i class="NavBar-menuIcon fa-regular fa-bell"></i></a></li>
+            <li class="NavBar-li"><a class="NavBar-menuLink" title="Search"><i class="NavBar-menuIcon fa-solid fa-magnifying-glass"></i></a></li>
+            <li class="NavBar-separator"><hr class="NavBar-hr" /></li>
+            <li class="NavBar-li"><a class="NavBar-menuLink" title="Dashboard"><i class="NavBar-menuIcon fa-solid fa-chart-line"></i></a></li>
+            <li class="NavBar-li"><a class="NavBar-menuLink" title="Schedule"><i class="NavBar-menuIcon fa-regular fa-calendar"></i></a></li>
+            <li class="NavBar-li is-active"><a class="NavBar-menuLink" title="Reports"><i class="NavBar-menuIcon fa-regular fa-file-lines"></i></a></li>
+            <li class="NavBar-li"><a class="NavBar-menuLink" title="Create"><i class="NavBar-menuIcon fa-solid fa-plus"></i></a></li>
+            <li class="NavBar-li"><a class="NavBar-menuLink" title="Portfolios"><i class="NavBar-menuIcon fa-solid fa-folder-open"></i></a></li>
+            <li class="NavBar-li"><a class="NavBar-menuLink" title="Referential data"><i class="NavBar-menuIcon fa-solid fa-folder-tree"></i></a></li>
+            <li class="NavBar-li"><a class="NavBar-menuLink" title="Configuration"><i class="NavBar-menuIcon fa-solid fa-wrench"></i></a></li>
+            <li class="NavBar-li"><a class="NavBar-menuLink" title="Profile"><i class="NavBar-menuIcon fa-regular fa-user"></i></a></li>
+            <li class="NavBar-separator"><hr class="NavBar-hr" /></li>
+            <li class="NavBar-li"><a class="NavBar-menuLink" title="Help"><i class="NavBar-menuIcon fa-regular fa-circle-question"></i></a></li>
+            <li class="NavBar-li"><a class="NavBar-menuLink" title="Log out"><i class="NavBar-menuIcon fa-solid fa-right-from-bracket"></i></a></li>
+        </ul>
+        <div class="NavBar-menuBottom"><button class="NavBar-expandButton" type="button" title="Expand"><i class="fa-regular fa-circle-right"></i></button></div>
+    </aside>
+
+    <div class="Main">
+        <header class="ReportBar">
+            <button class="Btn Btn--outline" type="button"><i class="fa-solid fa-arrow-left"></i> Select Another Report</button>
+            <h1 class="ReportBar-title"><span class="ReportBar-crumb">Engagements and Bookings</span><span class="ReportBar-sep">&gt;</span>Engagement Listing</h1>
+            <div class="ReportBar-actions">
+                <button class="Btn Btn--outline" type="button">Save and Share <i class="fa-solid fa-caret-down caret"></i></button>
+                <button class="Btn Btn--outline" id="downloadResultsBtn" type="button" onclick="useAppliedRange('export')">Download Results</button>
+                <button class="Btn Btn--primary" id="viewResultsBtn" type="button" onclick="useAppliedRange('view')">View Results</button>
+            </div>
+        </header>
+
+        <div class="ReportBody">
+            <div class="Field">
+                <label class="FieldLabel" for="timezone">Timezone</label>
+                <input id="timezone" class="TextInput" type="text" readonly value="System default - Europe/London" />
+            </div>
+
+            <div class="ReportTabs" role="tablist">
+                <button class="Tab-navItem is-active" type="button" role="tab" data-tab="filters" aria-selected="true" onclick="switchReportTab('filters')"><span class="Tab-navItem-inner">Filters</span><span class="Tab-navItem-bar"></span></button>
+                <button class="Tab-navItem" type="button" role="tab" data-tab="columns" aria-selected="false" onclick="switchReportTab('columns')"><span class="Tab-navItem-inner">Columns</span><span class="Tab-navItem-bar"></span></button>
+            </div>
+
+            <div class="FiltersRow" id="filtersPane">
+                <div class="FilterMenuCard">
+                    <div class="FilterMenuCard-header">Add filter</div>
+                    <div class="FilterMenuCard-searchWrap">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-filter"></i></span>
+                            <input type="search" id="filterSearchInput" class="form-control" placeholder="Filter available filters" aria-label="Filter available filters" oninput="onFilterSearch(this.value)" />
+                        </div>
+                    </div>
+                    <div class="FilterMenuCard-list" id="modalFilterList"></div>
+                </div>
+                <div class="ActiveFilters" id="activeFilters">
+                    <div class="DatesCard">
+                        <div class="DatesCard-header">Dates</div>
+                        <div class="DatesCard-body">
+                            <p class="DatesCard-desc">Filter to Engagements with Bookings, or other costs, within the selected range. Engagements without these use the Engagement's creation date.</p>
+                            <div class="Field">
+                                <span class="FieldLabel" id="rangeTypeLabel">Range type</span>
+                                <div class="BtnGroup" role="radiogroup" aria-labelledby="rangeTypeLabel">
+                                    <button type="button" data-mode="common" class="is-active" onclick="setRangeMode('common')">Common</button>
+                                    <button type="button" data-mode="custom" onclick="setRangeMode('custom')">Custom</button>
+                                </div>
+                            </div>
+                            <div id="commonPane">
+                                <div class="Field PeriodBlock">
+                                    <span class="FieldLabel">Common period</span>
+                                    <div class="PeriodGrid" role="radiogroup" aria-label="Common period">
+                                        <button type="button" class="PeriodBtn" data-period="today" onclick="setPeriod('today')">Today</button>
+                                        <button type="button" class="PeriodBtn" data-period="thisWeek" onclick="setPeriod('thisWeek')">This week</button>
+                                        <button type="button" class="PeriodBtn" data-period="lastWeek" onclick="setPeriod('lastWeek')">Last week</button>
+                                        <button type="button" class="PeriodBtn is-active" data-period="thisMonth" onclick="setPeriod('thisMonth')">This month</button>
+                                        <button type="button" class="PeriodBtn" data-period="lastMonth" onclick="setPeriod('lastMonth')">Last month</button>
+                                    </div>
+                                    <button type="button" class="MoreToggle" id="moreToggle" aria-expanded="false" aria-controls="morePeriods" onclick="toggleMore()"><i class="fa-solid fa-chevron-right chev" aria-hidden="true"></i><span id="moreToggleLabel">More periods</span></button>
+                                    <div id="morePeriods" hidden>
+                                        <div class="PeriodGroup">
+                                            <p class="PeriodGroupLabel">Days</p>
+                                            <div class="PeriodGrid" role="radiogroup" aria-label="Other days">
+                                                <button type="button" class="PeriodBtn" data-period="yesterday" onclick="setPeriod('yesterday')">Yesterday</button>
+                                                <button type="button" class="PeriodBtn" data-period="tomorrow" onclick="setPeriod('tomorrow')">Tomorrow</button>
+                                            </div>
+                                        </div>
+                                        <div class="PeriodGroup">
+                                            <p class="PeriodGroupLabel">Quarters and years</p>
+                                            <div class="PeriodGrid" role="radiogroup" aria-label="Quarters and years">
+                                                <button type="button" class="PeriodBtn" data-period="thisQuarter" onclick="setPeriod('thisQuarter')">This quarter</button>
+                                                <button type="button" class="PeriodBtn" data-period="lastQuarter" onclick="setPeriod('lastQuarter')">Last quarter</button>
+                                                <button type="button" class="PeriodBtn" data-period="thisYear" onclick="setPeriod('thisYear')">This year to date</button>
+                                                <button type="button" class="PeriodBtn" data-period="lastYear" onclick="setPeriod('lastYear')">Last year</button>
+                                            </div>
+                                        </div>
+                                        <div class="PeriodGroup">
+                                            <p class="PeriodGroupLabel">Forward-looking</p>
+                                            <div class="PeriodGrid" role="radiogroup" aria-label="Forward-looking periods">
+                                                <button type="button" class="PeriodBtn" data-period="nextWeek" onclick="setPeriod('nextWeek')">Next week</button>
+                                                <button type="button" class="PeriodBtn" data-period="nextMonth" onclick="setPeriod('nextMonth')">Next month</button>
+                                                <button type="button" class="PeriodBtn" data-period="nextQuarter" onclick="setPeriod('nextQuarter')">Next quarter</button>
+                                                <button type="button" class="PeriodBtn" data-period="nextYear" onclick="setPeriod('nextYear')">Next year</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="customPane">
+                                <div class="Field">
+                                    <label class="FieldLabel" for="startDate">Start Date</label>
+                                    <div class="DateField">
+                                        <input id="startDate" class="TextInput" type="text" value="02/11/2020" oninput="onCustomDateInput()" aria-describedby="dateHint" />
+                                        <button type="button" class="DateField-btn" data-cal-btn="start" aria-label="Choose start date" onclick="toggleCalendar('start', event)"><i class="fa-regular fa-calendar"></i></button>
+                                        <div class="Calendar" id="calendar-start" hidden></div>
+                                    </div>
+                                </div>
+                                <div class="Field">
+                                    <label class="FieldLabel" for="endDate">End Date</label>
+                                    <div class="DateField">
+                                        <input id="endDate" class="TextInput" type="text" value="02/05/2021" oninput="onCustomDateInput()" aria-describedby="dateHint" />
+                                        <button type="button" class="DateField-btn" data-cal-btn="end" aria-label="Choose end date" onclick="toggleCalendar('end', event)"><i class="fa-regular fa-calendar"></i></button>
+                                        <div class="Calendar" id="calendar-end" hidden></div>
+                                    </div>
+                                    <p class="FieldHint is-error" id="dateHint" hidden></p>
+                                </div>
+                                <div id="rollingPane" hidden>
+                                    <div class="Field">
+                                        <span class="FieldLabel" id="rollingLabel">Rolling period</span>
+                                        <p class="FieldHint">Fills the start and end dates above.</p>
+                                        <div class="RollingRow" role="group" aria-labelledby="rollingLabel">
+                                            <div class="Select">
+                                                <select id="rollDir" class="Select-input" aria-label="Direction" onchange="onRollChange()">
+                                                    <option value="last">Last</option>
+                                                    <option value="next">Next</option>
+                                                </select>
+                                                <i class="fa-solid fa-chevron-down Select-chev" aria-hidden="true"></i>
+                                            </div>
+                                            <input id="nInput" class="TextInput" type="text" inputmode="numeric" value="7" aria-label="Number" aria-describedby="nHint" oninput="onNInput(this.value)" />
+                                            <div class="Select">
+                                                <select id="rollUnit" class="Select-input" aria-label="Unit" onchange="onRollChange()">
+                                                    <option value="days">days</option>
+                                                    <option value="weeks">weeks</option>
+                                                </select>
+                                                <i class="fa-solid fa-chevron-down Select-chev" aria-hidden="true"></i>
+                                            </div>
+                                        </div>
+                                        <p class="FieldHint is-error" id="nHint" hidden>Enter a positive whole number.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="Resolved" id="resolved" aria-live="polite">
+                                <p class="Resolved-range" id="resolvedRange"></p>
+                                <p class="Resolved-why" id="resolvedWhy"></p>
+                                <p class="Resolved-meta" id="resolvedMeta"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="ColumnsPane" id="columnsPane" hidden>Column choices for this report are unchanged.</div>
+        </div>
+    </div>
+</div>
+<script>
+const TZ = "Europe/London";
+const FILTER_GROUPS = [
+    { label: "Engagement Properties", filters: ["Engagement Name / Code / Client Name","Engagement Functional Unit","Engagement Rate Type","Engagement Geographical Unit","Engagement State","Engagement Priority","Engagement Partner / Engagement Manager","Engagement Client","Percentage Scheduled","Delivery Centre Utilisation","Engagement Remote Link Status","Engagement Successors","Engagement Recurrence","Engagement Claim Status","Budget Status","Engagement Creation Date","Engagement Period End Date"] },
+    { label: "Engagement Group Properties", filters: ["Parent Engagement Group Name / Code","Parent Engagement Group Status","Top Engagement Group Name / Code"] },
+    { label: "Assigned Resource Properties", filters: ["Assigned Resource Name / HR Id / Email","Assigned Resource Grade","Assigned Resource Trait","Assigned Resource Functional Unit","Assigned Resource Geographical Unit"] },
+    { label: "Requested Resource Properties", filters: ["Specific Requested Resource","Requested Resource Grade","Requested Resource Trait","Requested Resource Functional Unit","Requested Resource Geographical Unit"] },
+    { label: "Booking Properties", filters: ["Booking Traits","Booking Skills","Booking State","Booking Assignment Status"] }
+];
+const modalState = { expandedGroups: {}, filterSearch: "", openFilters: [] };
+
+function htmlEsc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function utcDate(y, m, d) { return new Date(Date.UTC(y, m - 1, d)); }
+function addDays(date, n) { const d = new Date(date); d.setUTCDate(d.getUTCDate() + n); return d; }
+function formatUk(dt) {
+    return String(dt.getUTCDate()).padStart(2, "0") + "/" + String(dt.getUTCMonth() + 1).padStart(2, "0") + "/" + dt.getUTCFullYear();
+}
+function parseUk(s) {
+    const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(s || "").trim());
+    if (!m) return null;
+    const d = +m[1], mo = +m[2], y = +m[3];
+    const dt = utcDate(y, mo, d);
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+    return dt;
+}
+function londonToday() {
+    if (window.__today) return window.__today;
+    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+    const get = t => +parts.find(p => p.type === t).value;
+    return utcDate(get("year"), get("month"), get("day"));
+}
+function weekStartsOn() {
+    try {
+        const info = new Intl.Locale("en-GB").weekInfo;
+        if (info && info.firstDay) return info.firstDay === 7 ? 0 : info.firstDay;
+    } catch (e) {}
+    return 1;
+}
+function startOfWeek(date) {
+    const first = weekStartsOn();
+    const day = date.getUTCDay();
+    const diff = (day - first + 7) % 7;
+    return addDays(date, -diff);
+}
+function startOfMonth(date) { return utcDate(date.getUTCFullYear(), date.getUTCMonth() + 1, 1); }
+function endOfMonth(date) { return addDays(utcDate(date.getUTCFullYear(), date.getUTCMonth() + 2, 1), -1); }
+function shiftMonth(date, n) { return utcDate(date.getUTCFullYear(), date.getUTCMonth() + 1 + n, 1); }
+function startOfQuarter(date) {
+    const q = Math.floor(date.getUTCMonth() / 3);
+    return utcDate(date.getUTCFullYear(), q * 3 + 1, 1);
+}
+function endOfQuarter(date) { return addDays(shiftMonth(startOfQuarter(date), 3), -1); }
+function shiftQuarter(date, n) { return shiftMonth(startOfQuarter(date), n * 3); }
+
+function positiveWhole(value) {
+    const s = String(value ?? "").trim();
+    return /^\d+$/.test(s) && Number(s) > 0;
+}
+function resolveRange(period, nValue, today) {
+    const n = positiveWhole(nValue) ? +String(nValue).trim() : null;
+    const weekStart = startOfWeek(today);
+    switch (period) {
+        case "today": return [today, today];
+        case "yesterday": return [addDays(today, -1), addDays(today, -1)];
+        case "thisWeek": return [weekStart, today];
+        case "lastWeek": return [addDays(weekStart, -7), addDays(weekStart, -1)];
+        case "thisMonth": return [startOfMonth(today), today];
+        case "lastMonth": { const s = shiftMonth(today, -1); return [s, endOfMonth(s)]; }
+        case "thisQuarter": return [startOfQuarter(today), today];
+        case "lastQuarter": { const s = shiftQuarter(today, -1); return [s, endOfQuarter(s)]; }
+        case "thisYear": return [utcDate(today.getUTCFullYear(), 1, 1), today];
+        case "lastYear": return [utcDate(today.getUTCFullYear() - 1, 1, 1), utcDate(today.getUTCFullYear() - 1, 12, 31)];
+        case "lastNDays": return n ? [addDays(today, -(n - 1)), today] : null;
+        case "lastNWeeks": return n ? [addDays(today, -(n * 7 - 1)), today] : null;
+        case "tomorrow": return [addDays(today, 1), addDays(today, 1)];
+        case "nextWeek": return [addDays(weekStart, 7), addDays(weekStart, 13)];
+        case "nextMonth": { const s = shiftMonth(today, 1); return [s, endOfMonth(s)]; }
+        case "nextQuarter": { const s = shiftQuarter(today, 1); return [s, endOfQuarter(s)]; }
+        case "nextYear": return [utcDate(today.getUTCFullYear() + 1, 1, 1), utcDate(today.getUTCFullYear() + 1, 12, 31)];
+        case "nextNDays": return n ? [addDays(today, 1), addDays(today, n)] : null;
+        case "nextNWeeks": return n ? [addDays(today, 1), addDays(today, n * 7)] : null;
+        default: return null;
+    }
+}
+function needsN(period) { return /N(Days|Weeks)$/.test(period); }
+
+const MORE_PERIODS = new Set(["yesterday","thisQuarter","lastQuarter","thisYear","lastYear","tomorrow","nextWeek","nextMonth","nextQuarter","nextYear"]);
+const WHY = {
+    today: "The current calendar day",
+    yesterday: "The complete previous calendar day",
+    thisWeek: "The current week through today",
+    lastWeek: "The complete previous week",
+    thisMonth: "The current calendar month through today",
+    lastMonth: "The complete previous calendar month",
+    thisQuarter: "The current quarter through today",
+    lastQuarter: "The complete previous quarter",
+    thisYear: "The current calendar year through today",
+    lastYear: "The complete previous calendar year",
+    tomorrow: "The complete next calendar day",
+    nextWeek: "The complete next week",
+    nextMonth: "The complete next calendar month",
+    nextQuarter: "The complete next quarter",
+    nextYear: "The complete next calendar year"
+};
+const dateState = {
+    tab: "common",
+    mode: "common",
+    period: "thisMonth",
+    commonPeriod: "thisMonth",
+    rollDir: "last",
+    rollUnit: "days",
+    n: "7",
+    moreOpen: false,
+    customStart: "02/11/2020",
+    customEnd: "02/05/2021"
+};
+let appliedRange = { start: "", end: "", valid: true };
+let lastResolved = null;
+let calendarMonth = null;
+
+function formatLong(dt) {
+    return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(dt);
+}
+function weekStartName() {
+    return ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][weekStartsOn()];
+}
+function rollingPeriod() {
+    const dir = dateState.rollDir === "next" ? "next" : "last";
+    const unit = dateState.rollUnit === "weeks" ? "Weeks" : "Days";
+    return dir + "N" + unit;
+}
+function whyFor(period, n) {
+    if (period === "lastNDays") return n + " calendar day" + (n === 1 ? "" : "s") + ", including today";
+    if (period === "lastNWeeks") return (n * 7) + " calendar days, including today";
+    if (period === "nextNDays") return n + " calendar day" + (n === 1 ? "" : "s") + ", starting tomorrow";
+    if (period === "nextNWeeks") return (n * 7) + " calendar days, starting tomorrow";
+    return WHY[period] || "";
+}
+function metaFor(period) {
+    const tz = "Calculated using Europe/London";
+    if (period === "thisWeek" || period === "lastWeek" || period === "nextWeek") return tz + " · Week starts " + weekStartName();
+    if (/Quarter/.test(period)) return tz + " · Calendar quarters";
+    return tz;
+}
+function setRangeButtons() {
+    document.getElementById("downloadResultsBtn").disabled = !appliedRange.valid;
+    document.getElementById("viewResultsBtn").disabled = !appliedRange.valid;
+}
+function showResolved(start, end, why, meta, stale) {
+    const box = document.getElementById("resolved");
+    box.hidden = false;
+    box.classList.toggle("is-stale", !!stale);
+    document.getElementById("resolvedRange").textContent = formatLong(start) + " – " + formatLong(end);
+    document.getElementById("resolvedWhy").textContent = stale ? "Last valid range, not applied." : why;
+    document.getElementById("resolvedMeta").textContent = meta;
+}
+function syncChrome() {
+    document.querySelectorAll("[data-mode]").forEach(btn => btn.classList.toggle("is-active", btn.dataset.mode === dateState.tab));
+    document.querySelectorAll("[data-period]").forEach(btn => btn.classList.toggle("is-active", dateState.mode === "common" && btn.dataset.period === dateState.period));
+    document.getElementById("commonPane").hidden = dateState.tab !== "common";
+    document.getElementById("rollingPane").hidden = dateState.tab !== "custom";
+    const more = document.getElementById("morePeriods");
+    const toggle = document.getElementById("moreToggle");
+    more.hidden = !dateState.moreOpen;
+    toggle.classList.toggle("is-open", dateState.moreOpen);
+    toggle.setAttribute("aria-expanded", dateState.moreOpen ? "true" : "false");
+    const moreLabel = MORE_PERIODS.has(dateState.period) ? document.querySelector(`[data-period="${dateState.period}"]`)?.textContent : "";
+    document.getElementById("moreToggleLabel").textContent = moreLabel && !dateState.moreOpen ? "More periods · " + moreLabel : "More periods";
+}
+function setRangeMode(mode) {
+    dateState.tab = mode;
+    if (mode === "common") {
+        dateState.mode = "common";
+        dateState.period = dateState.commonPeriod || "thisMonth";
+    }
+    applyDatePeriod();
+}
+function setPeriod(period) {
+    dateState.mode = "common";
+    dateState.period = period;
+    dateState.commonPeriod = period;
+    if (MORE_PERIODS.has(period)) dateState.moreOpen = true;
+    applyDatePeriod();
+}
+function toggleMore() {
+    dateState.moreOpen = !dateState.moreOpen;
+    syncChrome();
+}
+function onRollChange() {
+    dateState.tab = "custom";
+    dateState.rollDir = document.getElementById("rollDir").value;
+    dateState.rollUnit = document.getElementById("rollUnit").value;
+    dateState.mode = "rolling";
+    dateState.period = rollingPeriod();
+    applyDatePeriod();
+}
+function onNInput(value) {
+    dateState.tab = "custom";
+    const digits = String(value).replace(/\D/g, "");
+    const input = document.getElementById("nInput");
+    if (input.value !== digits) input.value = digits;
+    dateState.n = digits;
+    dateState.mode = "rolling";
+    dateState.period = rollingPeriod();
+    applyDatePeriod();
+}
+function onCustomDateInput() {
+    dateState.tab = "custom";
+    dateState.customStart = document.getElementById("startDate").value;
+    dateState.customEnd = document.getElementById("endDate").value;
+    dateState.mode = "custom";
+    dateState.period = "custom";
+    applyDatePeriod();
+}
+function applyDatePeriod() {
+    const period = dateState.period;
+    const nInput = document.getElementById("nInput");
+    const nHint = document.getElementById("nHint");
+    const start = document.getElementById("startDate");
+    const end = document.getElementById("endDate");
+    const dateHint = document.getElementById("dateHint");
+    nInput.classList.remove("is-invalid");
+    nHint.hidden = true;
+    start.classList.remove("is-invalid");
+    end.classList.remove("is-invalid");
+    dateHint.hidden = true;
+    syncChrome();
+
+    if (dateState.mode === "rolling" && !positiveWhole(dateState.n)) {
+        nInput.classList.add("is-invalid");
+        nHint.hidden = false;
+        appliedRange = { start: "", end: "", valid: false };
+        if (lastResolved) showResolved(lastResolved.start, lastResolved.end, lastResolved.why, lastResolved.meta, true);
+        else document.getElementById("resolved").hidden = true;
+        setRangeButtons();
+        return;
+    }
+    if (dateState.mode === "custom") {
+        start.value = dateState.customStart;
+        end.value = dateState.customEnd;
+        const a = parseUk(dateState.customStart);
+        const b = parseUk(dateState.customEnd);
+        if (!a || !b || a > b) {
+            start.classList.toggle("is-invalid", !a);
+            end.classList.toggle("is-invalid", !b || (a && b && a > b));
+            dateHint.textContent = !a || !b ? "Enter a start and end date as dd/mm/yyyy." : "End date must be on or after the start date.";
+            dateHint.hidden = false;
+            appliedRange = { start: "", end: "", valid: false };
+            if (lastResolved) showResolved(lastResolved.start, lastResolved.end, lastResolved.why, lastResolved.meta, true);
+            else document.getElementById("resolved").hidden = true;
+            setRangeButtons();
+            return;
+        }
+        const why = "The dates entered above";
+        const meta = metaFor("custom");
+        lastResolved = { start: a, end: b, why, meta };
+        showResolved(a, b, why, meta, false);
+        appliedRange = { start: formatUk(a), end: formatUk(b), valid: true };
+        setRangeButtons();
+        return;
+    }
+    const n = positiveWhole(dateState.n) ? Number(String(dateState.n).trim()) : null;
+    const range = resolveRange(period, dateState.n, londonToday());
+    const why = whyFor(period, n);
+    const meta = metaFor(period);
+    lastResolved = { start: range[0], end: range[1], why, meta };
+    dateState.customStart = formatUk(range[0]);
+    dateState.customEnd = formatUk(range[1]);
+    start.value = dateState.customStart;
+    end.value = dateState.customEnd;
+    showResolved(range[0], range[1], why, meta, false);
+    appliedRange = { start: formatUk(range[0]), end: formatUk(range[1]), valid: true };
+    setRangeButtons();
+}
+function useAppliedRange() {
+    applyDatePeriod();
+    if (!appliedRange.valid) {
+        const bad = document.querySelector(".is-invalid");
+        if (bad) bad.focus();
+    }
+}
+
+function renderCalendar(which) {
+    const pop = document.getElementById("calendar-" + which);
+    const selected = parseUk(document.getElementById(which === "start" ? "startDate" : "endDate").value);
+    const label = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(calendarMonth);
+    const names = ["Su","Mo","Tu","We","Th","Fr","Sa"];
+    const first = weekStartsOn();
+    const heads = Array.from({ length: 7 }, (_, i) => names[(first + i) % 7]).map(d => `<span class="Calendar-dow">${d}</span>`).join("");
+    const offset = (calendarMonth.getUTCDay() - first + 7) % 7;
+    const count = endOfMonth(calendarMonth).getUTCDate();
+    let days = "";
+    for (let i = 0; i < offset; i++) days += "<span></span>";
+    for (let d = 1; d <= count; d++) {
+        const dt = utcDate(calendarMonth.getUTCFullYear(), calendarMonth.getUTCMonth() + 1, d);
+        const on = selected && formatUk(selected) === formatUk(dt);
+        days += `<button type="button" class="Calendar-day${on ? " is-selected" : ""}" data-date="${formatUk(dt)}">${d}</button>`;
+    }
+    pop.innerHTML = `<div class="Calendar-head"><button type="button" class="Calendar-nav" data-cal-nav="-1" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button><span>${label}</span><button type="button" class="Calendar-nav" data-cal-nav="1" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button></div><div class="Calendar-grid">${heads}${days}</div>`;
+    pop.dataset.which = which;
+}
+function placeCalendar(which) {
+    const pop = document.getElementById("calendar-" + which);
+    const btn = document.querySelector(`[data-cal-btn="${which}"]`);
+    const r = btn.getBoundingClientRect();
+    pop.hidden = false;
+    pop.style.top = (r.bottom + 4) + "px";
+    pop.style.left = Math.min(r.left, window.innerWidth - 260) + "px";
+}
+function toggleCalendar(which, event) {
+    event.stopPropagation();
+    const pop = document.getElementById("calendar-" + which);
+    const other = which === "start" ? "end" : "start";
+    document.getElementById("calendar-" + other).hidden = true;
+    if (!pop.hidden) { pop.hidden = true; return; }
+    const parsed = parseUk(document.getElementById(which === "start" ? "startDate" : "endDate").value) || londonToday();
+    calendarMonth = startOfMonth(parsed);
+    renderCalendar(which);
+    placeCalendar(which);
+}
+document.addEventListener("click", e => {
+    const pop = e.target.closest(".Calendar");
+    if (e.target.closest(".DateField-btn")) return;
+    if (pop) {
+        const nav = e.target.closest("[data-cal-nav]");
+        if (nav) {
+            calendarMonth = shiftMonth(calendarMonth, Number(nav.dataset.calNav));
+            renderCalendar(pop.dataset.which);
+            return;
+        }
+        const day = e.target.closest("[data-date]");
+        if (day) {
+            const input = document.getElementById(pop.dataset.which === "start" ? "startDate" : "endDate");
+            input.value = day.dataset.date;
+            pop.hidden = true;
+            onCustomDateInput();
+        }
+        return;
+    }
+    document.querySelectorAll(".Calendar").forEach(el => { el.hidden = true; });
+});
+
+function switchReportTab(tab) {
+    document.querySelectorAll(".Tab-navItem").forEach(b => {
+        const on = b.dataset.tab === tab;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    document.getElementById("filtersPane").hidden = tab !== "filters";
+    document.getElementById("columnsPane").hidden = tab !== "columns";
+}
+
+function renderFilterList() {
+    const q = modalState.filterSearch.trim().toLowerCase();
+    const open = new Set(modalState.openFilters);
+    const html = FILTER_GROUPS.map(g => {
+        const available = g.filters.filter(label => !open.has(label) && (!q || label.toLowerCase().includes(q)));
+        const expanded = q ? available.length > 0 : modalState.expandedGroups[g.label] === true;
+        const disabled = available.length === 0;
+        const body = available.map(label => `<li><button type="button" class="FMG-filterBtn" data-filter="${htmlEsc(label)}">${htmlEsc(label)}</button></li>`).join("");
+        return `<div class="FMG-section${expanded ? " FMG-section--expanded" : ""}">
+            <button type="button" class="FMG-sectionHead" data-group-label="${htmlEsc(g.label)}" ${disabled ? "disabled" : ""}>
+                <i class="fa-solid fa-chevron-right chev"></i><span class="FMG-sectionTitle">${htmlEsc(g.label)}</span>
+            </button>
+            <div class="FMG-sectionBody"${expanded ? "" : " hidden"}>${body ? `<ul class="FMG-list">${body}</ul>` : ""}</div>
+        </div>`;
+    }).join("");
+    const list = document.getElementById("modalFilterList");
+    const any = FILTER_GROUPS.some(g => g.filters.some(label => !open.has(label) && (!q || label.toLowerCase().includes(q))));
+    list.innerHTML = q && !any ? `<div class="alert">No filters match your search.</div>` : html;
+}
+function onFilterSearch(v) { modalState.filterSearch = v; renderFilterList(); }
+function renderOpenFilters() {
+    const host = document.getElementById("activeFilters");
+    host.querySelectorAll(".FilterCard").forEach(el => el.remove());
+    modalState.openFilters.forEach(label => {
+        const card = document.createElement("div");
+        card.className = "FilterCard";
+        card.innerHTML = `<div class="FilterCard-header"><span class="FilterCard-title">${htmlEsc(label)}</span><button type="button" class="FilterCard-close" data-close="${htmlEsc(label)}" title="Close filter"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="FilterCard-tools"><div class="Modal-search"><i class="fa-solid fa-magnifying-glass" style="color:var(--icon-subtle)"></i><input placeholder="Search values" aria-label="Search values" /></div></div>
+            <div class="FilterCard-tools FilterCard-tools--links"><button class="LinkBtn" type="button">Select all</button><button class="LinkBtn" type="button">Clear</button></div>
+            <div class="FilterCard-body"><p class="FilterCard-desc">Choose the values to include for this filter.</p></div>`;
+        host.appendChild(card);
+    });
+}
+document.getElementById("modalFilterList").addEventListener("click", e => {
+    const head = e.target.closest(".FMG-sectionHead:not(:disabled)");
+    if (head) {
+        const label = head.dataset.groupLabel;
+        modalState.expandedGroups[label] = modalState.expandedGroups[label] !== true;
+        renderFilterList();
+        return;
+    }
+    const btn = e.target.closest(".FMG-filterBtn");
+    if (btn && !modalState.openFilters.includes(btn.dataset.filter)) {
+        modalState.openFilters.push(btn.dataset.filter);
+        renderFilterList();
+        renderOpenFilters();
+    }
+});
+document.getElementById("activeFilters").addEventListener("click", e => {
+    const close = e.target.closest("[data-close]");
+    if (!close) return;
+    modalState.openFilters = modalState.openFilters.filter(label => label !== close.dataset.close);
+    renderFilterList();
+    renderOpenFilters();
+});
+
+renderFilterList();
+applyDatePeriod();
+</script>
+</body>
+</html>
