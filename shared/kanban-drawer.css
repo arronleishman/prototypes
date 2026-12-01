@@ -1,0 +1,3533 @@
+/* Practitioner Kanban drawer, scoped so it can live in the portfolio page. */
+#pfSidebar {
+  --primary: #4f3fa0;
+  --primary-emphasis: #403577;
+  --primary-subtle: #f0effb;
+  --primary-accent: #dedaf4;
+  --surface-primary: #4f3fa0;
+  --surface-default: #fff;
+  --surface-subtle-light: #f8f8f8;
+  --surface-subtle-dark: #f1f1f4;
+  --surface-list-item-hover: #f1f1f4;
+  --surface-list-item-selected-light: #f0effb;
+  --surface-list-item-selected-dark: #4f3fa0;
+  --surface-emphasis: #4c5172;
+  --surface-strong: #3d425c;
+  --surface-success: #078138;
+  --surface-success-subtle: #e1faeb;
+  --surface-danger: #a3003c;
+  --surface-danger-subtle: #feecf2;
+  --surface-danger-subtle-accent: #fdd9e6; /* magenta-200 — On Hold drop hover fill / default stroke */
+  --surface-warning: #fff0e0;
+  --surface-warning-accent: #ffd9ad;
+  --surface-warning-subtle: #fff0e0;
+  --surface-info-subtle: #edf0f8;
+  --surface-primary-subtle: #f0effb;
+  --surface-primary-accent: #dedaf4;
+  --surface-primary-focus: #9b8bf0;
+  --surface-success-accent: #c9efd8;
+  --surface-disabled-light: #f1f1f4;
+  --surface-container-default: rgba(152, 155, 182, 0.15);
+  --warning: #e27209;
+  --surface-eng-01: #0295b2;
+  --text-default: #222430;
+  --text-accent: #4c5172;
+  --text-emphasis: #3d425c;
+  --text-subtle: #6a708f;
+  --text-primary: #4f3fa0;
+  --text-inverse: #fff;
+  --text-success: #078138;
+  --text-danger: #a3003c;
+  --text-info: #4462b2;
+  --text-warning: #b65800;
+  --text-warning-strong: #804003;
+  --text-danger-strong: #6a042a;
+  --text-disabled: #989bb6;
+  --text-link: #7059e8;
+  --text-success-dark: #055c28;
+  --text-active-dark: #026a7e;
+  --icon-subtle: #6a708f;
+  --icon-default: #222430;
+  --border-section: #e2e3e9;
+  --border-active-subtle: #9ad5e2;
+  --surface-active-subtle: #e1f6fa;
+  --icon-accent: #4c5172;
+  --icon-danger: #a3003c;
+  --icon-success: #078138;
+  --icon-inverse: #fff;
+  --border-subtle: #e2e3e9;
+  --border-default: #babfd1;
+  --border-primary: #4f3fa0;
+  --border-primary-focus: #9b8bf0;
+  --border-warning-subtle: #ffd9ad;
+  --border-warning: #fba645;
+  --border-danger: #a3003c;
+  --border-danger-subtle: #f787b0; /* magenta-400 — capacity / general danger stroke (drop zones use magenta-200) */
+  --border-success: #078138;
+  --border-success-subtle: #c9efd8;
+  --border-disabled: #f1f1f4;
+  --border-sm: 2px;
+  --border-xs: 1px;
+  --deep-black: #27233d;
+  --neutral-deep-grey-14: #dad8e5;
+  --neutral-grey-d3: #898da4;
+  --warning-subtle: #ffd9ad;
+  --dayshape-orange: #ff593b;
+  --font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-size-medium: 0.875rem;
+  --font-size-small: 0.75rem;
+  --font-size-extra-small: 0.6875rem;
+  --font-size-h1: 1.5rem;
+  --font-size-h3: 1rem;
+  --font-weight-regular: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --padding-xxs: 0.25rem;
+  --padding-xs: 0.5rem;
+  --padding-sm: 0.75rem;
+  --padding-md: 1rem;
+  --padding-lg: 1.5rem;
+  --border-radius-default: 4px;
+  --border-radius-lg: 8px;
+  --border-radius-circle: 100px;
+  --kanban-drop-secondary-height: 180px;
+  --kanban-drop-gap: 8px;
+  --kanban-drop-pad: 8px;
+  /* Gantt aggregation phase colours (gantt-resource-breakdown) */
+  /* Figma Stories drawer base (4931:43471) phase badge accents */
+  --phase-preparation: #2f6fed;
+  --phase-first-review: #2f9e5b;
+  --phase-second-review: #7b4fc4;
+  /* Traits / schedule types — distinct from phase blues/greens/purples */
+  --trait-0: #0f766e;
+  --trait-1: #c2410c;
+  --trait-2: #a21caf;
+  --trait-3: #ca8a04;
+}
+#pfSidebar .Drawer-backdrop {
+  position: fixed; inset: 0; background: var(--surface-overlay, rgba(0,0,0,.5));
+  z-index: 1000; opacity: 0; pointer-events: none; transition: opacity .2s ease;
+}
+#pfSidebar .Drawer-backdrop.is-open { opacity: 1; pointer-events: auto; }
+#pfSidebar .Drawer {
+  /* Figma Stories drawer base 4931:43471 — 400px; body pad 16 → details list 368 */
+  position: fixed; top: 0; right: 0; bottom: 0; width: 400px; max-width: 100vw;
+  background: var(--surface-default);
+  box-shadow: -6px 0 16px rgba(0,0,0,.06);
+  z-index: 1001; display: flex; flex-direction: column;
+  overflow: hidden;
+  transform: translateX(100%); transition: transform .28s cubic-bezier(.32,.72,0,1);
+}
+#pfSidebar .Drawer.is-open { transform: translateX(0); }
+#pfSidebar .Drawer-scrollWrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+#pfSidebar .Drawer-scroll {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  /* Hide native bar — custom overlay sits above content (z-index) */
+  scrollbar-width: none;
+}
+#pfSidebar .Drawer-scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+#pfSidebar .Drawer-scrollbar {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  bottom: 4px;
+  width: 8px;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+#pfSidebar .Drawer-scrollWrap.is-scrollable:hover .Drawer-scrollbar, #pfSidebar .Drawer-scrollWrap.is-scrolling .Drawer-scrollbar, #pfSidebar .Drawer-scrollWrap.is-dragging .Drawer-scrollbar {
+  opacity: 1;
+}
+#pfSidebar .Drawer-scrollbarThumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  min-height: 24px;
+  border-radius: 8px;
+  background: rgba(106, 112, 143, 0.45);
+  pointer-events: auto;
+  cursor: default;
+}
+#pfSidebar .Drawer-header {
+  /* Figma Siedebar title — pad 16, gap 8 */
+  flex-shrink: 0;
+  position: relative;
+  isolation: isolate;
+  background: #ffffff;
+  z-index: 5;
+  box-sizing: border-box;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+  gap: 8px;
+  width: 100%;
+  border-bottom: 1px solid #e2e3e9;
+  transition: box-shadow 0.18s ease;
+}
+/* One rule under the header — don’t stack with the next section/card edge */
+#pfSidebar .Drawer-scroll > .Drawer-section:first-child {
+  border-top: none;
+}
+#pfSidebar .Drawer-header:has(+ .Drawer-scrollWrap .Drawer-section--alerts:first-child) {
+  border-bottom: none;
+}
+#pfSidebar .Drawer-header.is-scrolled {
+  box-shadow: 0 4px 12px rgba(34, 36, 48, 0.08);
+}
+/* Entrance stagger when drawer opens */
+@keyframes Drawer-fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+#pfSidebar .Drawer.is-entering > .Drawer-header, #pfSidebar .Drawer-scroll.is-entering > .Drawer-section {
+  animation: Drawer-fadeUp 0.28s cubic-bezier(.32,.72,0,1) both;
+}
+#pfSidebar .Drawer.is-entering > .Drawer-header { animation-delay: 0ms; }
+#pfSidebar .Drawer-scroll.is-entering > .Drawer-section { animation-delay: 45ms; }
+#pfSidebar .Drawer-scroll.is-entering > .Drawer-section ~ .Drawer-section { animation-delay: 90ms; }
+#pfSidebar .Drawer-scroll.is-entering > .Drawer-section ~ .Drawer-section ~ .Drawer-section { animation-delay: 135ms; }
+@media (prefers-reduced-motion: reduce) {
+#pfSidebar .Drawer.is-entering > .Drawer-header, #pfSidebar .Drawer-scroll.is-entering > .Drawer-section {
+    animation: none;
+  }
+#pfSidebar .Drawer-animPanel { transition: none; }
+}
+#pfSidebar .Drawer-headerTop {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: flex-start;
+  align-self: stretch;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  z-index: 0;
+}
+#pfSidebar .Drawer-headerMain {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+#pfSidebar .Drawer-headerStatusRow {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  align-self: stretch;
+  gap: 8px;
+  width: 100%;
+  min-height: 28px;
+  padding: 0;
+  z-index: 1;
+}
+#pfSidebar .Drawer-headerStatusRow .StatusMenu {
+  flex: none;
+}
+#pfSidebar .Drawer-headerSignal {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  min-height: 22px;
+  border-radius: 4px;
+  border: 1px solid #c9efd8;
+  background: #e1faeb;
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 14px;
+  color: #07602b;
+  white-space: nowrap;
+}
+#pfSidebar .Drawer-headerSignal--warn {
+  background: #fff0e0;
+  border-color: #ffd9ad;
+  color: #804003;
+}
+#pfSidebar .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--padding-xxs);
+  min-height: 22px;
+  padding: var(--padding-xxs);
+  box-sizing: border-box;
+  border: var(--border-xs) solid transparent;
+  border-radius: var(--border-radius-default);
+  font-family: var(--font-family);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  line-height: 14px;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+#pfSidebar .badge-secondary {
+  background-color: var(--surface-subtle-dark);
+  color: var(--text-subtle);
+  border-color: var(--border-subtle);
+}
+#pfSidebar .Drawer-traitRow {
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 8px;
+  min-width: 0; max-width: 100%; overflow: hidden;
+}
+#pfSidebar .Drawer-traitRow .badge.tax:not(.card-overflow), #pfSidebar .Drawer-traitRow .Drawer-phaseBadge.tax:not(.card-overflow) {
+  flex: 0 0 auto;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#pfSidebar .Drawer-traitRow .card-overflow {
+  position: relative;
+  flex: 0 0 auto;
+  cursor: help;
+}
+#pfSidebar .card-overflow[hidden] { display: none !important; }
+#pfSidebar .card-overflow-tip { display: none !important; }
+#pfSidebar .CardOverflowTip {
+  position: fixed;
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 72px;
+  max-width: 280px;
+  padding: 8px 10px;
+  border-radius: var(--border-radius-default);
+  background: var(--text-default);
+  color: var(--text-inverse);
+  font-family: var(--font-family);
+  font-size: var(--font-size-extra-small);
+  font-weight: var(--font-weight-regular);
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(34, 36, 48, 0.2);
+}
+#pfSidebar .CardOverflowTip::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-bottom-color: var(--text-default);
+}
+#pfSidebar .CardOverflowTip.is-above::before {
+  bottom: auto;
+  top: 100%;
+  border-bottom-color: transparent;
+  border-top-color: var(--text-default);
+}
+#pfSidebar .CardOverflowTip-line {
+  display: block;
+  width: 100%;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+#pfSidebar .CardOverflowTip-line.is-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+#pfSidebar .Drawer-traitRow .tax.is-overflow-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  pointer-events: none;
+}
+#pfSidebar .Drawer-titleRow { display: flex; gap: 12px; align-items: flex-start; width: 100%; }
+#pfSidebar .Drawer-titleBlock { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+#pfSidebar .Drawer-title {
+  max-width: 100%;
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: 16px;
+  font-weight: var(--font-weight-bold);
+  line-height: 22px;
+  color: var(--text-default);
+  text-align: left;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+#pfSidebar .Drawer-subtitleRow {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+#pfSidebar .Drawer-company {
+  margin: 0; font-size: var(--font-size-medium); font-weight: var(--font-weight-regular);
+  color: var(--text-link-color, #7059e8); line-height: 21px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+/* Figma Priority Indicator — 20×20 subtle surface, chevrons-up #A3003C */
+#pfSidebar .PriorityIndicator {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  box-sizing: border-box;
+  background: var(--surface-subtle-light);
+  border-radius: var(--border-radius-default);
+}
+#pfSidebar .PriorityIndicator img {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+#pfSidebar .Drawer-close {
+  flex-shrink: 0; width: 28px; height: 28px; border-radius: var(--border-radius-default);
+  background: transparent; border: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--icon-accent); padding: 0;
+}
+#pfSidebar .Drawer-close i { font-size: 14px; line-height: 1; }
+#pfSidebar .Drawer-close:hover { background: var(--surface-container-default); }
+#pfSidebar .Drawer-headerBadges { display: none; }
+#pfSidebar .Drawer-priorityCorner {
+  position: absolute; left: 4px; top: 4px; width: 11px; height: 12px; z-index: 3; pointer-events: none;
+}
+#pfSidebar .Drawer-section {
+  border-top: var(--border-xs) solid var(--border-subtle);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--surface-default);
+}
+#pfSidebar .Drawer-section h3 {
+  margin: 0; font-size: 14px; font-weight: 700; color: #3d425c;
+  line-height: 21px;
+}
+#pfSidebar .Drawer-section--alerts {
+  gap: 8px;
+  padding: 16px;
+}
+/* Figma Gantt Sidebar section header — Booking Details / Milestones */
+/* Match Gantt .Panel-sectionHead — chevron left of title */
+#pfSidebar .Drawer-sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  max-height: 44px;
+  margin: 0;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 0;
+  background: #f8f8f8;
+  cursor: pointer;
+  font-family: var(--font-family);
+  text-align: left;
+  color: #222430;
+}
+#pfSidebar .Drawer-sectionHeader:hover {
+  background: #f3f3f6;
+}
+#pfSidebar .Drawer-sectionHeader:focus-visible {
+  outline: 0;
+  box-shadow: inset 0 0 0 2px rgba(79, 63, 160, 0.35);
+}
+/* Booking Details — always open, not collapsible (Arron + Callum) */
+#pfSidebar .Drawer-sectionHeader--static {
+  cursor: default;
+}
+#pfSidebar .Drawer-sectionHeader--static:hover {
+  background: #f8f8f8;
+}
+#pfSidebar .Drawer-sectionHeader--static:focus-visible {
+  box-shadow: none;
+}
+#pfSidebar .Drawer-sectionHeader-label {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  gap: 0;
+}
+#pfSidebar .Drawer-sectionHeader-title {
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+  color: #222430;
+}
+#pfSidebar .Drawer-sectionHeader-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  color: #989bb6;
+  transition: transform 0.16s ease, color 0.12s ease;
+  transform: rotate(-90deg);
+}
+#pfSidebar .Drawer-sectionHeader:hover .Drawer-sectionHeader-chevron {
+  color: #6a708f;
+}
+#pfSidebar .Drawer-sectionHeader-chevron i {
+  font-size: 11px;
+  line-height: 1;
+}
+#pfSidebar .Drawer-sectionHeader[aria-expanded="true"] .Drawer-sectionHeader-chevron {
+  transform: rotate(0deg);
+  color: #6a708f;
+}
+#pfSidebar .Drawer-section > .Drawer-animPanel.is-open {
+  margin-top: 0;
+  padding: 12px;
+}
+/* Booking Details list owns its own 12px pad */
+#pfSidebar .Drawer-section--details > .Drawer-animPanel.is-open {
+  padding: 0;
+}
+#pfSidebar .Drawer-sectionHeading {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+}
+#pfSidebar .Drawer-sectionHeading h3 { font-size: 14px; font-weight: 700; color: #3d425c; }
+#pfSidebar .Drawer-collapseBtn {
+  display: inline-flex; align-items: center; gap: 0; border: none; background: none;
+  padding: 0; cursor: pointer; color: inherit; font: inherit;
+}
+#pfSidebar .Drawer-collapseBtn .chevron {
+  width: 20px; height: 21px; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--icon-subtle); transition: transform .15s ease;
+}
+#pfSidebar .Drawer-collapseBtn[aria-expanded="true"] .chevron { transform: rotate(90deg); }
+#pfSidebar .Drawer-collapsePanel[hidden] { display: none !important; }
+#pfSidebar .Drawer-animPanel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 0fr;
+  justify-items: stretch;
+  align-self: stretch;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  transition: grid-template-rows 0.22s ease, margin-top 0.22s ease;
+  overflow: hidden;
+  margin-top: 0;
+}
+#pfSidebar .Drawer-animPanel.is-open {
+  grid-template-rows: 1fr;
+  margin-top: 8px;
+  overflow: visible;
+}
+#pfSidebar .Drawer-animPanel.is-open > .Drawer-animPanelInner {
+  overflow: visible;
+}
+#pfSidebar .Drawer-animPanelInner {
+  overflow: hidden;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+/* Scheduled booking card — pad 12 / gap 8, no row borders */
+#pfSidebar .Drawer-detailsList {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+  flex-grow: 0;
+  padding: 12px;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  background: #ffffff;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+}
+#pfSidebar .Drawer-detailRow {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  align-self: stretch;
+  flex-grow: 0;
+  gap: 8px;
+  width: 100%;
+  height: 35px;
+  min-height: 35px;
+  padding: 0;
+  background: transparent;
+  border-bottom: none;
+}
+#pfSidebar .Drawer-detailRow--schedule {
+  height: 35px;
+  min-height: 35px;
+  padding: 0;
+}
+#pfSidebar .Drawer-detailValue--schedule {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  flex: 1 1 auto;
+  flex-grow: 1;
+  gap: 4px;
+  min-width: 0;
+  width: auto;
+  height: 35px;
+}
+#pfSidebar .Drawer-scheduleRange {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  flex: 1 1 auto;
+  flex-grow: 1;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  height: 35px;
+  padding: 0;
+}
+#pfSidebar .Drawer-scheduleInput {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  flex: 1 1 0;
+  flex-grow: 1;
+  min-width: 0;
+  width: 0;
+  height: 35px;
+  min-height: 35px;
+  margin: 0;
+  padding: 8px 12px;
+  gap: 4px;
+  border: 1px solid #babfd1;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #3d425c;
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+#pfSidebar .Drawer-scheduleInput:hover:not(:disabled) {
+  border-color: #989bb6;
+}
+#pfSidebar .Drawer-scheduleInput:focus, #pfSidebar .Drawer-scheduleInput.is-open {
+  outline: none;
+  border-color: var(--border-primary);
+  box-shadow: 0 0 0 1px rgba(79, 63, 160, 0.12);
+}
+#pfSidebar .Drawer-scheduleInput:disabled {
+  background: #f1f1f4;
+  border-color: #e2e3e9;
+  color: #989bb6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+#pfSidebar .Drawer-scheduleDash { display: none; }
+#pfSidebar .Drawer-scheduleLock {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 24px;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #4c5172;
+  font-size: 14px;
+  cursor: pointer;
+}
+#pfSidebar .Drawer-scheduleLock:hover { background: #f1f1f4; color: #3d425c; }
+#pfSidebar .Drawer-scheduleLock.is-locked { color: #3d425c; }
+#pfSidebar .Drawer-scheduleLock i { font-size: 14px; line-height: 14px; }
+#pfSidebar .Drawer-resourceInput {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+  height: 35px;
+  min-height: 35px;
+  max-height: 35px;
+  padding: 0 12px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #babfd1;
+  border-radius: 4px;
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 19px;
+  color: #3d425c;
+}
+#pfSidebar .Drawer-detailValue:has(.Drawer-resourceInput) {
+  flex-wrap: nowrap;
+  height: 35px;
+  min-height: 35px;
+  max-height: 35px;
+  align-self: center;
+}
+#pfSidebar .Drawer-scheduleEmpty {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: #6a708f;
+  line-height: 16px;
+}
+#pfSidebar .Drawer-scheduleRead {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Dayshape datetime popover — calendar + hour/min + AM/PM (product SoT screenshot) */
+#pfSidebar .DtPick {
+  position: fixed;
+  z-index: 4000;
+  box-sizing: border-box;
+  width: 280px;
+  padding: 12px 12px 14px;
+  background: #ffffff;
+  border: 1px solid #e2e3e9;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(34, 36, 48, 0.16);
+  font-family: var(--font-family);
+  color: #222430;
+}
+#pfSidebar .DtPick::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: var(--dt-caret-x, 24px);
+  width: 12px;
+  height: 12px;
+  background: #ffffff;
+  border-left: 1px solid #e2e3e9;
+  border-top: 1px solid #e2e3e9;
+  transform: rotate(45deg);
+}
+#pfSidebar .DtPick-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+#pfSidebar .DtPick-title {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  color: #3d425c;
+  text-align: center;
+}
+#pfSidebar .DtPick-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #6a708f;
+  font-size: 12px;
+  cursor: pointer;
+}
+#pfSidebar .DtPick-nav:hover {
+  background: #f1f1f4;
+  color: #3d425c;
+}
+#pfSidebar .DtPick-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px 0;
+  margin-bottom: 4px;
+}
+#pfSidebar .DtPick-dow {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: #989bb6;
+  text-transform: uppercase;
+}
+#pfSidebar .DtPick-day {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  margin: 0 auto;
+  padding: 0;
+  border: none;
+  border-radius: 100px;
+  background: transparent;
+  color: #222430;
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+}
+#pfSidebar .DtPick-day:hover:not(.is-selected) {
+  background: #f1f1f4;
+}
+#pfSidebar .DtPick-day.is-weekend {
+  color: #989bb6;
+}
+#pfSidebar .DtPick-day.is-outside {
+  color: #babfd1;
+}
+#pfSidebar .DtPick-day.is-selected {
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 600;
+}
+#pfSidebar .DtPick-day.is-selected.is-weekend {
+  color: #ffffff;
+}
+#pfSidebar .DtPick-foot {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e3e9;
+}
+#pfSidebar .DtPick-summary {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: #3d425c;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+#pfSidebar .DtPick-summary span {
+  color: #989bb6;
+  font-weight: 600;
+}
+#pfSidebar .DtPick-timeRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#pfSidebar .DtPick-clock {
+  flex: none;
+  width: 16px;
+  color: #6a708f;
+  font-size: 14px;
+  text-align: center;
+}
+#pfSidebar .DtPick-timeSelect {
+  box-sizing: border-box;
+  height: 32px;
+  min-width: 52px;
+  padding: 0 24px 0 10px;
+  border: 1px solid #e2e3e9;
+  border-radius: 4px;
+  background: #f1f1f4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236a708f' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 8px center;
+  color: #3d425c;
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 32px;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+#pfSidebar .DtPick-timeSelect:focus {
+  outline: none;
+  border-color: var(--border-primary);
+  background-color: #ffffff;
+}
+#pfSidebar .DtPick-colon {
+  flex: none;
+  color: #6a708f;
+  font-size: 14px;
+  font-weight: 600;
+}
+#pfSidebar .DtPick-ampm {
+  display: inline-flex;
+  flex: none;
+  margin-left: auto;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #f1f1f4;
+}
+#pfSidebar .DtPick-ampm button {
+  box-sizing: border-box;
+  min-width: 40px;
+  height: 32px;
+  margin: 0;
+  padding: 0 10px;
+  border: none;
+  background: transparent;
+  color: #3d425c;
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+#pfSidebar .DtPick-ampm button.is-active {
+  background: var(--primary);
+  color: #ffffff;
+}
+#pfSidebar .DtPick-ampm button:not(.is-active):hover {
+  background: #e2e3e9;
+}
+#pfSidebar .Drawer-detailValue--effort {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex: 1 1 auto;
+  flex-grow: 1;
+  gap: 8px;
+  min-width: 0;
+  height: 35px;
+  padding: 0;
+}
+#pfSidebar .Drawer-effortFields {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  flex: 1 1 auto;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  height: 35px;
+  padding: 0;
+}
+#pfSidebar .Drawer-effortGroup {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  height: 35px;
+  padding: 0;
+  background: #ffffff;
+  border-radius: 4px;
+}
+#pfSidebar .Drawer-effortGroup input {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  flex-grow: 1;
+  align-items: center;
+  min-width: 0;
+  width: 0;
+  height: 35px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid #babfd1;
+  border-right: none;
+  border-radius: 4px 0 0 4px;
+  background: #ffffff;
+  color: #3d425c;
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+#pfSidebar .Drawer-effortGroup input:disabled, #pfSidebar .Drawer-effortGroup input[readonly] {
+  background: #f1f1f4;
+  color: #989bb6;
+  border-color: #e2e3e9;
+  cursor: not-allowed;
+  opacity: 1;
+}
+#pfSidebar .Drawer-effortFields.is-disabled .Drawer-effortGroup .unit {
+  background: #e2e3e9;
+  border-color: #e2e3e9;
+  color: #989bb6;
+}
+#pfSidebar .Drawer-effortGroup input::-webkit-outer-spin-button, #pfSidebar .Drawer-effortGroup input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+#pfSidebar .Drawer-effortGroup input:focus {
+  outline: none;
+  border-color: var(--border-primary);
+  z-index: 1;
+}
+#pfSidebar .Drawer-effortGroup .unit {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  flex-grow: 0;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  min-width: 35px;
+  height: 35px;
+  padding: 0 12px;
+  border-width: 1px 1px 1px 0;
+  border-style: solid;
+  border-color: #babfd1;
+  border-radius: 0 4px 4px 0;
+  background: #f1f1f4;
+  color: #3d425c;
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  flex-shrink: 0;
+}
+#pfSidebar .Drawer-detailLabel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  color: #4c5172;
+  cursor: default;
+  outline: none;
+  background: transparent;
+  line-height: 0;
+}
+#pfSidebar .Drawer-detailLabel:hover, #pfSidebar .Drawer-detailLabel:focus-visible {
+  background: transparent;
+  color: #4c5172;
+}
+#pfSidebar .Drawer-detailLabel:focus-visible {
+  box-shadow: none;
+}
+#pfSidebar .Drawer-detailLabel i, #pfSidebar .Drawer-detailIcon {
+  width: 14px;
+  height: 14px;
+  text-align: center;
+  color: #4c5172;
+  flex-shrink: 0;
+  font-size: 14px;
+  line-height: 14px;
+}
+#pfSidebar .Drawer-detailRow--effort {
+  height: 35px;
+  min-height: 35px;
+}
+#pfSidebar .Drawer-detailIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  line-height: 0;
+}
+#pfSidebar .Drawer-detailIcon img {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+#pfSidebar .Drawer-detailIcon--user {
+  width: 14px;
+  height: 15px;
+}
+#pfSidebar .Drawer-detailIcon--user img {
+  width: 12px;
+  height: 15px;
+}
+#pfSidebar .Drawer-detailIcon--flipY img {
+  transform: scaleY(-1);
+}
+#pfSidebar .Drawer-scheduleLock-img, #pfSidebar .Panel-lock .Drawer-scheduleLock-img {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+#pfSidebar .Drawer-detailValue {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex: 1 1 auto;
+  flex-grow: 1;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: #222430;
+  line-height: 16px;
+}
+#pfSidebar .Drawer-detailValue.is-warn {
+  color: #e27209;
+  font-weight: var(--font-weight-semibold);
+}
+#pfSidebar .Drawer-detailValue.is-danger {
+  color: var(--text-danger);
+  font-weight: var(--font-weight-semibold);
+}
+#pfSidebar .Drawer-detailValue .Drawer-detailBadge {
+  align-self: center;
+}
+#pfSidebar .Drawer-detailAssignee {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+#pfSidebar .Drawer-detailAssigneeName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 400;
+  color: #3d425c;
+  line-height: 19px;
+}
+#pfSidebar .Drawer-resourceInput .StaffAvatar {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+#pfSidebar .Drawer-resourceInput .StaffAvatar-initials {
+  font-size: 9px;
+  line-height: 12px;
+}
+#pfSidebar .Drawer-detailBadge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 3px 6px;
+  box-sizing: border-box;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 14px;
+  color: #6a708f;
+  white-space: nowrap;
+}
+#pfSidebar .Drawer-detailBadge--warn {
+  background: transparent;
+  border-color: #ffd9ad;
+  color: #804003;
+}
+#pfSidebar .Drawer-detailBadge--success {
+  background: transparent;
+  border-color: #c9efd8;
+  color: #07602b;
+}
+#pfSidebar .Drawer-detailBadge--danger {
+  background: transparent;
+  border-color: var(--border-danger-subtle);
+  color: var(--text-danger);
+}
+#pfSidebar .Drawer-detailBadge--warning {
+  background: var(--surface-warning);
+  border-color: var(--border-warning-subtle);
+  color: var(--text-warning);
+}
+#pfSidebar .Drawer-timelineToggle {
+  align-self: flex-start;
+  margin-top: 4px;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+#pfSidebar .Drawer-timelineToggle:hover { text-decoration: underline; }
+#pfSidebar .Drawer-effortStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+#pfSidebar .Drawer-effortStat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+/* Drawer status cards — match TaskDrawer (High priority + On Hold) */
+#pfSidebar .StatusCard {
+  border-radius: 4px; width: 100%; overflow: hidden; position: relative;
+  box-sizing: border-box;
+}
+#pfSidebar .StatusCard-frame {
+  position: absolute; inset: 0; border-radius: 4px; pointer-events: none;
+  border: 1px solid transparent;
+}
+#pfSidebar .StatusCard-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px; min-height: 44px; box-sizing: border-box;
+}
+#pfSidebar .StatusCard-head > i {
+  width: 14px; height: 14px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px; line-height: 1;
+}
+#pfSidebar .StatusCard-head p {
+  margin: 0; flex: 1 0 0; font-size: 14px; font-weight: 600; line-height: 21px;
+}
+#pfSidebar .StatusCard-body {
+  padding: 12px;
+}
+#pfSidebar .StatusCard-body p {
+  margin: 0; font-size: 14px; font-weight: 400; line-height: 21px;
+}
+#pfSidebar .StatusCard-edit {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; flex-shrink: 0;
+  background: transparent; border: none; border-radius: 4px;
+  cursor: pointer; padding: 0; color: inherit;
+}
+#pfSidebar .StatusCard-edit:hover { background: rgba(163, 0, 60, 0.08); }
+#pfSidebar .StatusCard--priority .StatusCard-head { background: #a3003c; color: #fff; }
+#pfSidebar .StatusCard--priority .StatusCard-head p { color: #fff; }
+#pfSidebar .StatusCard--hold .StatusCard-head { background: #fdd9e6; color: #a3003c; }
+#pfSidebar .StatusCard--hold .StatusCard-body { background: #feecf2; }
+#pfSidebar .StatusCard--hold .StatusCard-body p { color: #a3003c; }
+#pfSidebar .StatusCard--hold .StatusCard-frame { border-color: #a3003c; }
+#pfSidebar .StatusCard--overdue .StatusCard-head {
+  background: var(--surface-danger-subtle);
+  color: var(--text-danger);
+}
+#pfSidebar .StatusCard--overdue .StatusCard-frame { border-color: var(--border-danger-subtle); }
+#pfSidebar .StatusCard--warn .StatusCard-head { background: #fff7ed; color: #b65800; }
+#pfSidebar .StatusCard--warn .StatusCard-frame { border-color: #e27209; }
+#pfSidebar .StatusCard--warnStack {
+  border-radius: 4px; width: 100%; overflow: hidden; position: relative;
+  background: #fff7ed; box-sizing: border-box;
+}
+#pfSidebar .StatusCard--warnStack .StatusCard-frame { border-color: #e27209; }
+#pfSidebar .StatusCard--warnStack .StatusCard-head {
+  background: transparent; color: #b65800; min-height: 0; padding: 8px 12px;
+  border-bottom: 1px solid rgba(226, 114, 9, 0.18);
+}
+#pfSidebar .StatusCard--warnStack .StatusCard-head:last-of-type { border-bottom: none; }
+#pfSidebar .StatusCard--warnStack .StatusCard-head p { font-weight: 600; font-size: 14px; line-height: 21px; }
+#pfSidebar .StatusCard--warnStack .StatusCard-head i, #pfSidebar .StatusCard--warnStack .StatusCard-head svg { color: #b65800; flex-shrink: 0; }
+#pfSidebar .StatusCard--returned .StatusCard-head { background: #fff0e0; color: #b65800; }
+#pfSidebar .StatusCard--returned .StatusCard-body { background: #fff8f2; }
+#pfSidebar .StatusCard--returned .StatusCard-body p { color: #b65800; }
+#pfSidebar .StatusCard--returned .StatusCard-frame { border-color: #e27209; }
+#pfSidebar .StatusCard--pending .StatusCard-head { background: #dedaf4; color: #322862; }
+#pfSidebar .StatusCard--pending .StatusCard-body { background: #f0effb; }
+#pfSidebar .StatusCard--pending .StatusCard-body p { color: #322862; }
+#pfSidebar .StatusCard--pending .StatusCard-frame { border-color: #4f3fa0; }
+#pfSidebar .StatusCard--pending .StatusCard-edit { color: #4f3fa0; }
+#pfSidebar .StatusCard--pending .StatusCard-edit:hover { background: rgba(79, 63, 160, 0.08); }
+#pfSidebar .StatusCard--done .StatusCard-head { background: #d9f3e5; color: #078138; }
+#pfSidebar .StatusCard--done .StatusCard-body { background: #ecfdf5; }
+#pfSidebar .StatusCard--done .StatusCard-body p { color: #078138; }
+#pfSidebar .StatusCard--done .StatusCard-frame { border-color: #078138; }
+#pfSidebar .StatusCard--neutral .StatusCard-head { background: #f1f1f4; color: #4c5172; }
+/* Engagement Details — Job TaskDrawer alignment */
+#pfSidebar .Drawer-engagementCard {
+  display: flex; flex-direction: column; width: 100%; border-radius: 4px;
+  border: 1px solid #e2e3e9; background: #f8f8f8;
+}
+#pfSidebar .Drawer-engagementCard > .Drawer-engagementRow:first-child { border-radius: 4px 4px 0 0; }
+#pfSidebar .Drawer-engagementCard > .Drawer-engagementRow:last-child { border-radius: 0 0 4px 4px; border-bottom: none; }
+#pfSidebar .Drawer-engagementRow {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  gap: 16px;
+  align-items: start;
+  padding: 12px;
+  border-bottom: 1px solid #e2e3e9;
+}
+#pfSidebar .Drawer-engagementRow:last-child { border-bottom: none; }
+#pfSidebar .Drawer-engagementIcon {
+  width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: #e2e3e9; color: #6a708f; font-size: 11px;
+  grid-column: 1;
+  margin-top: 2px;
+}
+#pfSidebar .Drawer-engagementIcon.is-danger { background: #fef2f2; color: #c53030; }
+#pfSidebar .Drawer-engagementIcon.is-warn { background: #fff7ed; color: #b65800; }
+#pfSidebar .Drawer-engagementRow .MilestoneIconTip {
+  grid-column: 1;
+  margin-top: 2px;
+}
+/* Dayshape StaffAvatar — assigned = solid primary + white initials; unassigned = grey + silhouette */
+#pfSidebar .StaffAvatar {
+  width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  overflow: hidden; position: relative; box-sizing: border-box;
+}
+#pfSidebar .StaffAvatar.is-assigned { background: #4f3fa0; }
+#pfSidebar .StaffAvatar.is-unassigned { background: #babfd1; }
+#pfSidebar .StaffAvatar-initials {
+  font-family: var(--font-family); font-weight: 600; font-size: 11px;
+  line-height: 15px; color: #fff; text-align: center; user-select: none;
+  text-transform: uppercase;
+}
+#pfSidebar .StaffAvatar-person {
+  position: absolute; inset: 0;
+}
+#pfSidebar .StaffAvatar-person::before {
+  content: ''; position: absolute; top: 20%; right: 29%; bottom: 40%; left: 31%;
+  background: #fff; border-radius: 100px;
+}
+#pfSidebar .StaffAvatar-person::after {
+  content: ''; position: absolute; top: 70%; right: -26%; bottom: -120%; left: -24%;
+  background: #fff; border-radius: 100px;
+}
+#pfSidebar .Drawer-engagementBody { flex: 1; min-width: 0; grid-column: 2; }
+#pfSidebar .Drawer-engagementEnd {
+  display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
+  grid-column: 3; justify-self: end; margin-top: 2px;
+}
+#pfSidebar .Drawer-rowLink {
+  border: none; background: transparent; padding: 0;
+  font-family: var(--font-family); font-size: 12px; font-weight: 400; line-height: normal;
+  color: #7059e8; text-decoration: none; cursor: pointer;
+}
+#pfSidebar .Drawer-rowLink:hover { color: #4f3fa0; text-decoration: underline; }
+#pfSidebar .Drawer-rowLink:focus, #pfSidebar .Drawer-rowLink:focus-visible { color: #4f3fa0; text-decoration: underline; outline: none; }
+#pfSidebar .Drawer-taxChip {
+  display: inline-flex; font-size: 11px; font-weight: 700; color: #4c5172;
+  background: #f1f1f4; border-radius: 3px; padding: 1px 6px; line-height: 16px;
+}
+/* Milestones — phase heads + booking rail (Figma 4931:43471) */
+#pfSidebar .Drawer-milestones {
+  /* Card border (1) + pad (12) + half of 24px icon — shared by phase / booking / key-date */
+  --ms-rail-center: 25px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  align-self: stretch;
+  gap: 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+/* Inter-phase / key-date trail — 25px, 2px solid done or dashed upcoming */
+#pfSidebar .Drawer-msTrail {
+  position: relative;
+  z-index: 0;
+  flex: 0 0 25px;
+  width: 48px;
+  height: 25px;
+  margin: 0;
+  pointer-events: none;
+}
+#pfSidebar .Drawer-msTrail::before {
+  content: '';
+  position: absolute;
+  left: var(--ms-rail-center);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background-color: #babfd1;
+  background-image: none;
+}
+#pfSidebar .Drawer-msTrail.is-done::before {
+  background-color: #078138;
+}
+#pfSidebar .Drawer-msTrail.is-inprogress::before {
+  background-color: #0295b2;
+}
+#pfSidebar .Drawer-msTrail.is-upcoming::before, #pfSidebar .Drawer-msTrail.is-next::before {
+  background-color: #babfd1;
+  -webkit-mask-image: repeating-linear-gradient(
+    to bottom,
+    #000 0 3px,
+    transparent 3px 6px
+  );
+  mask-image: repeating-linear-gradient(
+    to bottom,
+    #000 0 3px,
+    transparent 3px 6px
+  );
+  -webkit-mask-size: 100% 6px;
+  mask-size: 100% 6px;
+  -webkit-mask-repeat: repeat-y;
+  mask-repeat: repeat-y;
+}
+#pfSidebar .Drawer-msGroup {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  background: transparent;
+}
+#pfSidebar .Drawer-msHead {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 12px;
+  background: #f8f8f8;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  transition: background 0.15s ease, border-radius 0.18s ease, border-color 0.18s ease;
+}
+#pfSidebar button.Drawer-msHead {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  cursor: pointer;
+}
+#pfSidebar .Drawer-msHead:hover {
+  background: #f0f0f0;
+}
+#pfSidebar .Drawer-msHead.is-active {
+  background: #f8f8f8;
+}
+#pfSidebar .Drawer-msHead.is-active:hover {
+  background: #f0f0f0;
+}
+#pfSidebar .Drawer-msHead:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 0.15rem rgba(79, 63, 160, 0.35);
+}
+#pfSidebar button.Drawer-msHead:active {
+  background: #ebebeb;
+}
+#pfSidebar button.Drawer-msHead.is-active:active {
+  background: #ebebeb;
+}
+#pfSidebar .Drawer-msHead .MilestoneIconTip, #pfSidebar .Drawer-msHead .MilestoneIcon {
+  flex-shrink: 0;
+}
+/* Phase badge — gantt colours + left swatch (Jira-style indicator) */
+#pfSidebar .Drawer-phaseBadge {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  flex: none;
+  flex-grow: 0;
+  min-height: 22px;
+  padding: 3px 6px 3px 4px;
+  gap: 6px;
+  border-radius: 4px;
+  border: 1px solid var(--phase-badge-border, var(--border-subtle));
+  background: var(--phase-badge-bg, transparent);
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 14px;
+  color: #1f2433;
+  white-space: nowrap;
+}
+#pfSidebar .Drawer-phaseBadge-swatch {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--phase-badge-accent, var(--border-default));
+}
+#pfSidebar .Drawer-phaseBadge--preparation {
+  --phase-badge-accent: var(--phase-preparation);
+  --phase-badge-border: #2f6fed;
+  --phase-badge-bg: transparent;
+}
+#pfSidebar .Drawer-phaseBadge--first-review {
+  --phase-badge-accent: var(--phase-first-review);
+  --phase-badge-border: #2f9e5b;
+  --phase-badge-bg: transparent;
+}
+#pfSidebar .Drawer-phaseBadge--second-review {
+  --phase-badge-accent: var(--phase-second-review);
+  --phase-badge-border: #7b4fc4;
+  --phase-badge-bg: transparent;
+}
+#pfSidebar .Drawer-msHeadMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  margin-left: auto;
+  min-width: 0;
+}
+#pfSidebar .Drawer-msEffort {
+  font-size: 12px;
+  font-weight: 600;
+  color: #3d425c;
+  line-height: 16px;
+  white-space: nowrap;
+}
+#pfSidebar .Drawer-msDate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: #6a708f;
+  line-height: 16px;
+  white-space: nowrap;
+}
+#pfSidebar .Drawer-msDate i {
+  color: #6a708f;
+  font-size: 13px;
+}
+#pfSidebar .Drawer-msChevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-left: 2px;
+  color: #6a708f;
+}
+#pfSidebar .Drawer-msChevron i {
+  font-size: 11px;
+  transition: transform 0.2s cubic-bezier(.32,.72,0,1);
+  display: inline-block;
+}
+#pfSidebar .Drawer-msHead[aria-expanded="true"] .Drawer-msChevron i {
+  transform: rotate(90deg);
+}
+#pfSidebar .Drawer-msBookingsPanel {
+  margin-top: 0 !important;
+}
+#pfSidebar .Drawer-msBookingsPanel.is-open {
+  margin-top: 0 !important;
+}
+#pfSidebar .Drawer-msGroup:has(.Drawer-msBookingsPanel.is-open) > .Drawer-msHead {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-color: transparent;
+}
+#pfSidebar .Drawer-msBookings {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  /* Inset booking wash from phase head / card edges (was 2px/6px — looked flush) */
+  padding: 8px 8px 8px 0;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+  overflow: visible;
+}
+/* Engagement-only Bookings (JOB): no phase head above — keep a full border including top */
+#pfSidebar .Drawer-section--bookings .Drawer-msBookings {
+  border-top: 1px solid var(--border-subtle);
+  border-radius: 4px;
+}
+#pfSidebar .Drawer-msBookingsPanel.is-open, #pfSidebar .Drawer-msBookingsPanel.is-open > .Drawer-animPanelInner {
+  overflow: visible;
+}
+#pfSidebar .Drawer-msBooking {
+  /* Figma Booking 4 — pad 0 0 0 16, gap 12, height 54 */
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  height: 54px;
+  min-height: 54px;
+  padding: 0 0 0 16px;
+  background: #ffffff;
+}
+#pfSidebar .Drawer-msBooking.is-done .Drawer-msBookingName {
+  color: #6a708f;
+}
+/* Figma rail node — 16×54; line 2px; InProgress #3399A3 */
+#pfSidebar .Drawer-msRail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 54px;
+  align-self: stretch;
+  min-height: 54px;
+  overflow: visible;
+  padding: 0;
+}
+#pfSidebar .Drawer-msRailLine {
+  flex: 1 1 auto;
+  width: 2px;
+  min-height: 8px;
+  border: none;
+  background-color: #babfd1;
+  background-image: none;
+  z-index: 0;
+  image-rendering: pixelated;
+}
+#pfSidebar .Drawer-msRailLine.is-hidden {
+  visibility: hidden;
+}
+#pfSidebar .Drawer-msRailLine[data-tone="done"] { background-color: #078138; }
+#pfSidebar .Drawer-msRailLine[data-tone="inprogress"] { background-color: #3399a3; }
+#pfSidebar .Drawer-msRailLine[data-tone="current"] { background-color: #e27209; }
+#pfSidebar .Drawer-msRailLine[data-tone="overdue"] { background-color: #a3003c; }
+#pfSidebar .Drawer-msRailLine[data-tone="upcoming"] { background-color: #babfd1; }
+/* Dashed stem — longer dash / tighter gap so 1px rails read as dashes, not dots */
+#pfSidebar .Drawer-msRailLine[data-dash="true"] {
+  -webkit-mask-image: repeating-linear-gradient(
+    to bottom,
+    #000 0 5px,
+    transparent 5px 8px
+  );
+  mask-image: repeating-linear-gradient(
+    to bottom,
+    #000 0 5px,
+    transparent 5px 8px
+  );
+  -webkit-mask-size: 100% 8px;
+  mask-size: 100% 8px;
+  -webkit-mask-repeat: repeat-y;
+  mask-repeat: repeat-y;
+}
+#pfSidebar .Drawer-msRadio {
+  box-sizing: border-box;
+  flex: 0 0 16px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+  max-width: 16px;
+  max-height: 16px;
+  border-radius: 50%;
+  cursor: help;
+  z-index: 1;
+  background: #ffffff;
+  border: 1px solid #babfd1;
+  color: #fff;
+  font-size: 8px;
+  line-height: 1;
+  overflow: hidden;
+}
+#pfSidebar .Drawer-msRadio i {
+  /* Figma user glyph ~10px inside 16px node */
+  font-size: 10px;
+  width: 10px;
+  height: 10px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#pfSidebar .Drawer-msRadio.is-overdue i {
+  font-size: 9px;
+  width: 9px;
+  height: 9px;
+}
+#pfSidebar .Drawer-msRadio.is-done {
+  background: #078138;
+  border: 1px solid #078138;
+}
+#pfSidebar .Drawer-msRadio.is-inprogress {
+  background: #3399a3;
+  border: 1px solid #3399a3;
+}
+#pfSidebar .Drawer-msRadio.is-current {
+  background: #e27209;
+  border: 1px solid #e27209;
+}
+#pfSidebar .Drawer-msRadio.is-overdue {
+  background: #a3003c;
+  border: 1px solid #a3003c;
+}
+#pfSidebar .Drawer-msRadio.is-upcoming {
+  background: #ffffff;
+  border: 1px solid #babfd1;
+  color: transparent;
+}
+#pfSidebar .Drawer-msCells {
+  /* Figma content frame — pad 10, gap 10; inset vertically so wash isn’t flush to row edges */
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1 1 auto;
+  align-self: center;
+  min-width: 0;
+  height: auto;
+  min-height: 46px;
+  margin: 4px 0;
+  padding: 10px;
+  gap: 10px;
+  border-radius: 4px;
+  background: transparent;
+  box-sizing: border-box;
+  transition: background 0.14s ease;
+}
+#pfSidebar .Drawer-msCell {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 0;
+  padding: 0;
+  gap: 4px;
+  border-bottom: none;
+  background: transparent;
+}
+#pfSidebar .Drawer-msCell--name {
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  padding-left: 0;
+}
+#pfSidebar .Drawer-msCell--status {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  justify-content: flex-end;
+}
+#pfSidebar .Drawer-msCell--avatar {
+  flex: 0 0 auto;
+  width: auto;
+  justify-content: flex-end;
+  padding-right: 0;
+}
+#pfSidebar .Drawer-msBookingAvatar .StaffAvatar {
+  width: 24px;
+  height: 24px;
+  cursor: help;
+}
+/* Figma booking row week label — Body 11px Regular */
+#pfSidebar #taskDrawer .Drawer-msBookingName, #pfSidebar .Drawer-msBookingName {
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 11px;
+  font-weight: 400;
+  color: #6a708f;
+  line-height: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#pfSidebar #taskDrawer .Drawer-msBookingMeta, #pfSidebar .Drawer-msBookingMeta {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 400;
+  color: #6a708f;
+  line-height: 15px;
+}
+/* Figma InProgress = #F0EFFB cells + bold This Week. InProgressOther = white cells, quiet label. */
+#pfSidebar .Drawer-msBooking.is-mine .Drawer-msCells {
+  background: #f0effb;
+}
+#pfSidebar .Drawer-msBooking.is-mine .Drawer-msBookingName, #pfSidebar .Drawer-msBooking.is-mine .Drawer-msBookingName strong {
+  font-size: 11px;
+  font-weight: 600;
+  color: #222430;
+}
+#pfSidebar .Drawer-msBooking.is-other .Drawer-msCells {
+  background: #ffffff;
+}
+#pfSidebar .Drawer-msBooking.is-other:hover .Drawer-msCells {
+  background: #f5f5f8;
+}
+#pfSidebar .Drawer-msBooking.is-inprogress:not(.is-mine) .Drawer-msBookingName, #pfSidebar .Drawer-msBooking.is-other .Drawer-msBookingName {
+  font-size: 11px;
+  font-weight: 400;
+  color: #6a708f;
+}
+#pfSidebar .Drawer-msCell--status .Drawer-msBookingStatus {
+  margin-right: 0;
+}
+#pfSidebar .Drawer-msCells-end {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-shrink: 0;
+}
+#pfSidebar .Drawer-msBookings--empty {
+  padding: 12px 16px 14px 16px;
+}
+#pfSidebar .Drawer-msEmpty {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: #6a708f;
+  line-height: 16px;
+}
+/* Key dates — Figma Stories drawer base cards */
+#pfSidebar .Drawer-msKeyDates {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+#pfSidebar .Drawer-msBookingStatus {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+#pfSidebar .Drawer-msStatusQuiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  gap: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  color: #6a708f;
+  white-space: nowrap;
+  cursor: help;
+}
+#pfSidebar .Drawer-msStatusQuiet i {
+  font-size: 12px;
+  line-height: 1;
+}
+#pfSidebar .Drawer-msStatusQuiet.is-done { color: #078138; }
+#pfSidebar .Drawer-msStatusQuiet.is-progress { color: #0295b2; }
+#pfSidebar .Drawer-msStatusQuiet.is-warn { color: #b65800; }
+#pfSidebar .Drawer-msStatusQuiet.is-danger { color: #a3003c; }
+#pfSidebar .Drawer-msBookingAvatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#pfSidebar .Drawer-msKeyDates .Drawer-msDeadline {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  /* Match .Drawer-msHead phase cards */
+  min-height: 48px;
+  padding: 12px;
+  background: #f8f8f8;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--border-radius-default);
+}
+#pfSidebar .Drawer-msKeyDates .Drawer-msMarker {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e2e3e9;
+  color: #6a708f;
+  box-sizing: border-box;
+}
+#pfSidebar .Drawer-msKeyDates .Drawer-msMarker--deadline i {
+  font-size: 11px;
+  line-height: 1;
+  color: #6a708f;
+}
+#pfSidebar .Drawer-msKeyDates .Drawer-msDeadlineTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-emphasis);
+  line-height: 16px;
+}
+#pfSidebar .Drawer-msKeyDates .Drawer-msDeadline .Drawer-msDate {
+  flex: 0 0 auto;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: #6a708f;
+  line-height: 16px;
+  white-space: nowrap;
+}
+#pfSidebar .MilestoneIcon--active {
+  background: #e27209;
+  color: #fff;
+}
+/* Legacy milestone classes kept for nested booking panels */
+#pfSidebar .Drawer-milestoneGroup { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+#pfSidebar .Drawer-milestoneStack {
+  width: 100%; background: #f8f8f8; border: 1px solid #e2e3e9; border-radius: 4px;
+}
+#pfSidebar .Drawer-milestoneStack.is-inprogress {
+  background: #e8f7fa; border-color: #0295b2;
+}
+#pfSidebar .Drawer-milestoneStack.is-inprogress .Drawer-milestoneStackBody:has(.is-open) {
+  border-top-color: #9ad5e2;
+}
+#pfSidebar .Drawer-milestoneStackBody {
+  padding: 0 12px;
+  border-top: 1px solid transparent;
+}
+#pfSidebar .Drawer-milestoneStackBody:has(.Drawer-animPanel.is-open) {
+  padding-bottom: 10px;
+  border-top-color: #e2e3e9;
+}
+#pfSidebar .Drawer-milestone {
+  display: flex; align-items: center; gap: 16px;
+  width: 100%; box-sizing: border-box;
+  padding: 8px 12px;
+  background: #f8f8f8; border: 1px solid #e2e3e9; border-radius: 4px;
+}
+#pfSidebar .Drawer-milestone.is-inprogress {
+  background: #e8f7fa; border-color: #0295b2;
+}
+#pfSidebar .Drawer-milestone--embedded { background: transparent; border: none; border-radius: 0; gap: 12px; }
+#pfSidebar .Drawer-milestone-trail {
+  display: inline-flex; align-items: center; gap: 8px;
+  flex-shrink: 0; margin-left: auto;
+}
+/* Dayshape Badge — Storybook API (variant · size · strong); non-interactive status labels */
+#pfSidebar .Badge {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  box-sizing: border-box; flex-shrink: 0;
+  border: var(--border-xs) solid transparent;
+  border-radius: var(--border-radius-default);
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-bold);
+  line-height: 1; white-space: nowrap; vertical-align: middle;
+}
+#pfSidebar .Badge--sm {
+  min-height: 18px; padding: 2px 6px;
+  font-size: var(--font-size-extra-small);
+}
+#pfSidebar .Badge--md {
+  min-height: 22px; padding: var(--padding-xxs) 8px;
+  font-size: var(--font-size-small);
+}
+#pfSidebar .Badge--neutral { background: var(--surface-subtle-dark); color: var(--text-accent); border-color: var(--border-subtle); }
+#pfSidebar .Badge--primary { background: var(--surface-primary-subtle); color: var(--text-primary); border-color: var(--primary-accent); }
+#pfSidebar .Badge--success { background: var(--surface-success-subtle); color: var(--text-success); border-color: var(--border-success-subtle); }
+#pfSidebar .Badge--warning { background: var(--surface-warning); color: var(--text-warning); border-color: var(--border-warning-subtle); }
+#pfSidebar .Badge--danger { background: var(--surface-danger-subtle); color: var(--text-danger); border-color: var(--border-danger-subtle); }
+#pfSidebar .Badge--info { background: #e8f7fa; color: var(--surface-eng-01); border-color: #9ad5e2; }
+#pfSidebar .Badge--neutral.Badge--strong { background: #e2e3e9; color: var(--text-accent); border-color: #e2e3e9; }
+#pfSidebar .Badge--primary.Badge--strong { background: var(--surface-primary); color: var(--text-inverse); border-color: var(--surface-primary); }
+#pfSidebar .Badge--success.Badge--strong { background: var(--surface-success); color: var(--text-inverse); border-color: var(--surface-success); }
+#pfSidebar .Badge--warning.Badge--strong { background: var(--warning); color: var(--text-inverse); border-color: var(--warning); }
+#pfSidebar .Badge--danger.Badge--strong { background: var(--surface-danger); color: var(--text-inverse); border-color: var(--surface-danger); }
+#pfSidebar .Badge--info.Badge--strong { background: var(--surface-eng-01); color: var(--text-inverse); border-color: var(--surface-eng-01); }
+#pfSidebar .MilestoneIconTip {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  cursor: help;
+}
+#pfSidebar .MilestoneIconTip-balloon { display: none; }
+/* content cloned into floating tip */
+#pfSidebar .MilestoneIcon {
+  width: 24px; height: 24px; border-radius: 60px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 10px; line-height: 1;
+}
+#pfSidebar .MilestoneIcon--next { background: #e2e3e9; color: #6a708f; }
+#pfSidebar .MilestoneIcon--done { background: #078138; color: #fff; }
+#pfSidebar .MilestoneIcon--inprogress { background: #0295b2; color: #fff; }
+#pfSidebar .MilestoneIcon--onhold { background: #a3003c; color: #fff; }
+#pfSidebar .MilestoneIcon--pending { background: #4f3fa0; color: #fff; }
+#pfSidebar .MilestoneIcon--returned { background: #e27209; color: #fff; }
+#pfSidebar .MilestoneIcon--warn { background: #e27209; color: #fff; }
+/* Floating tip — black Dayshape tooltip (matches deadline / card overflow tip) */
+#pfSidebar .MilestoneStatusTip {
+  position: fixed;
+  z-index: 2000;
+  display: block;
+  padding: 4px 8px;
+  background: #222430;
+  color: #fff;
+  border-radius: 4px;
+  font-family: var(--font-family);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(34, 36, 48, 0.2);
+  pointer-events: none;
+}
+#pfSidebar .MilestoneStatusTip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: #222430;
+}
+#pfSidebar .MilestoneStatusTip.is-below::after {
+  top: auto;
+  bottom: 100%;
+  border-top-color: transparent;
+  border-bottom-color: #222430;
+}
+#pfSidebar .Drawer-milestone-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0; }
+#pfSidebar .Drawer-milestone-phase {
+  margin: 0; font-size: 12px; color: #6a708f; font-weight: 400; line-height: normal;
+}
+#pfSidebar .Drawer-milestone-date {
+  margin: 0; font-size: 14px; color: #3d425c; font-weight: 700; line-height: 21px;
+}
+#pfSidebar .Drawer-milestone-date.is-warn { color: #b65800; }
+#pfSidebar .Drawer-milestone-date.is-danger { color: #a3003c; }
+#pfSidebar .Drawer-milestone-meta {
+  display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
+  font-size: 11px; color: #6a708f; line-height: normal; white-space: nowrap;
+}
+#pfSidebar .Drawer-milestone-meta i { font-size: 14px; color: #6a708f; }
+#pfSidebar .Drawer-milestone-date.is-done { color: #078138; }
+#pfSidebar .Drawer-milestone-date.is-open { color: #6a708f; }
+/* Effort row */
+#pfSidebar .Drawer-effortRow {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--padding-md); width: 100%;
+}
+#pfSidebar .Drawer-effortMain { display: flex; align-items: center; gap: 12px; }
+#pfSidebar .Drawer-effortMain > i { font-size: 18px; color: var(--icon-subtle); width: 18px; text-align: center; }
+#pfSidebar .Drawer-label { margin: 0; font-size: var(--font-size-small); color: var(--text-subtle); font-weight: var(--font-weight-regular); }
+#pfSidebar .Drawer-value { margin: 0; font-size: var(--font-size-medium); font-weight: var(--font-weight-bold); color: var(--text-emphasis); line-height: 21px; }
+#pfSidebar .Drawer-iconBtn {
+  width: 24px; height: 24px; border-radius: var(--border-radius-default);
+  background: var(--surface-container-default); border: var(--border-xs) solid var(--border-subtle);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--text-primary); cursor: pointer; padding: 0; font-size: 10px;
+}
+#pfSidebar .Btn--ghost {
+  background: rgba(152, 155, 182, 0.15);
+  border: 1px solid #e2e3e9;
+  color: #4f3fa0; height: 35px; padding: 0 12px;
+  border-radius: var(--border-radius-default); font-size: var(--font-size-medium);
+  font-weight: 400; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out,
+    border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+#pfSidebar .Btn--ghost:hover {
+  color: #4f3fa0; background: rgba(152, 155, 182, 0.28); border-color: #e2e3e9;
+}
+#pfSidebar .Btn--ghost:focus {
+  outline: 0; color: #4f3fa0; background: rgba(152, 155, 182, 0.28);
+  box-shadow: 0 0 0 0.2rem rgba(79, 63, 160, 0.35);
+}
+#pfSidebar .Drawer-taxGrid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; width: 100%;
+}
+#pfSidebar .Drawer-footer {
+  flex-shrink: 0; display: flex; flex-wrap: wrap; gap: 8px;
+  padding: var(--padding-md); border-top: var(--border-xs) solid var(--border-subtle);
+  background: var(--surface-default);
+}
+#pfSidebar .Drawer-footer .Btn { flex: 1 1 auto; min-width: 120px; justify-content: center; }
+#pfSidebar .Drawer-footer:empty, #pfSidebar .Drawer-footer[hidden] { display: none; }
+/* Status menu trigger — Figma Button Size=sm Default (node 4917:74939) */
+#pfSidebar .StatusMenu { position: relative; display: inline-flex; }
+#pfSidebar .StatusMenu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--border-radius-default);
+  cursor: pointer;
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  background: var(--surface-default);
+  color: var(--text-accent);
+}
+/* Figma Button “Icon right” — solid caret, 14×14 */
+#pfSidebar .StatusMenu-trigger .StatusMenu-caret {
+  display: block;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: currentColor;
+}
+#pfSidebar .StatusMenu-trigger .StatusMenu-caret path {
+  fill: currentColor;
+}
+/* To Do — white + border-default + text-accent */
+#pfSidebar .StatusMenu-trigger--to-do {
+  background: var(--surface-default);
+  border-color: var(--border-default);
+  color: var(--text-accent);
+}
+/* In Progress — teal outline */
+#pfSidebar .StatusMenu-trigger--in-progress {
+  background: var(--surface-default);
+  border-color: #3399a3;
+  color: #005a6c;
+}
+/* On Hold — danger outline */
+#pfSidebar .StatusMenu-trigger--blocked {
+  background: var(--surface-default);
+  border-color: #b02a37;
+  color: #a3003c;
+}
+/* Done — success outline */
+#pfSidebar .StatusMenu-trigger--done {
+  background: var(--surface-default);
+  border-color: #078138;
+  color: #078138;
+}
+#pfSidebar .StatusMenu-trigger--to-do:hover {
+  background: var(--text-accent);
+  border-color: var(--text-accent);
+  color: var(--text-inverse);
+}
+#pfSidebar .StatusMenu-trigger--in-progress:hover {
+  background: #005a6c;
+  border-color: #005a6c;
+  color: var(--text-inverse);
+}
+#pfSidebar .StatusMenu-trigger--blocked:hover {
+  background: #a3003c;
+  border-color: #a3003c;
+  color: var(--text-inverse);
+}
+#pfSidebar .StatusMenu-trigger--done:hover {
+  background: #078138;
+  border-color: #078138;
+  color: var(--text-inverse);
+}
+#pfSidebar .StatusMenu-trigger:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 0.15rem rgba(79, 63, 160, 0.35);
+}
+#pfSidebar .StatusMenu-trigger[aria-expanded="true"] {
+  box-shadow: 0 0 0 0.15rem rgba(79, 63, 160, 0.22);
+}
+#pfSidebar .StatusMenu-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  box-sizing: border-box;
+  min-width: 280px;
+  max-width: min(360px, 90vw);
+  padding: 4px;
+  background: var(--surface-default);
+  border: 1px solid #e2e3e9;
+  border-radius: 4px;
+  box-shadow: 0 4px 16px rgba(34, 36, 48, 0.12);
+  display: none;
+}
+#pfSidebar .StatusMenu-panel.is-open { display: flex; flex-direction: column; gap: 2px; }
+#pfSidebar .StatusMenu-sep {
+  height: 1px;
+  margin: 4px 8px;
+  background: var(--border-subtle);
+  flex-shrink: 0;
+}
+#pfSidebar .StatusMenu-item--current {
+  cursor: default;
+  opacity: 0.85;
+}
+#pfSidebar .StatusMenu-item--current:hover, #pfSidebar .StatusMenu-item--current:focus-visible {
+  background: transparent;
+}
+#pfSidebar .StatusMenu-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14px auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-family);
+  color: #222430;
+  transition: background 0.12s ease;
+}
+#pfSidebar .StatusMenu-item:hover, #pfSidebar .StatusMenu-item:focus-visible, #pfSidebar .StatusMenu-item.is-active {
+  background: #f0effb;
+  outline: none;
+}
+#pfSidebar .StatusMenu-itemLabel {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+  color: #222430;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#pfSidebar .StatusMenu-itemArrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #6a708f;
+  font-size: 10px;
+  line-height: 1;
+}
+#pfSidebar .StatusMenu-item .Badge {
+  justify-self: end;
+}
+#pfSidebar .StatusMenu-empty {
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 400;
+  color: #6a708f;
+}
+#pfSidebar .MilestoneIconTip {
+  grid-column: 1;
+  margin-top: 2px;
+}
+/* Dayshape StaffAvatar — assigned = solid primary + white initials; unassigned = grey + silhouette */
+#pfSidebar .StaffAvatar {
+  width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  overflow: hidden; position: relative; box-sizing: border-box;
+}
+#pfSidebar .StaffAvatar.is-assigned { background: #4f3fa0; }
+#pfSidebar .StaffAvatar.is-unassigned { background: #babfd1; }
+#pfSidebar .StaffAvatar-initials {
+  font-family: var(--font-family); font-weight: 600; font-size: 11px;
+  line-height: 15px; color: #fff; text-align: center; user-select: none;
+  text-transform: uppercase;
+}
+#pfSidebar .StaffAvatar-person {
+  position: absolute; inset: 0;
+}
+#pfSidebar .StaffAvatar-person::before {
+  content: ''; position: absolute; top: 20%; right: 29%; bottom: 40%; left: 31%;
+  background: #fff; border-radius: 100px;
+}
+#pfSidebar .StaffAvatar-person::after {
+  content: ''; position: absolute; top: 70%; right: -26%; bottom: -120%; left: -24%;
+  background: #fff; border-radius: 100px;
+}
+#pfSidebar .Drawer-engagementBody { flex: 1; min-width: 0; grid-column: 2; }
+#pfSidebar .Drawer-engagementEnd {
+  display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
+  grid-column: 3; justify-self: end; margin-top: 2px;
+}
+#pfSidebar .Drawer-rowLink {
+  border: none; background: transparent; padding: 0;
+  font-family: var(--font-family); font-size: 12px; font-weight: 400; line-height: normal;
+  color: #7059e8; text-decoration: none; cursor: pointer;
+}
+#pfSidebar .Drawer-rowLink:hover { color: #4f3fa0; text-decoration: underline; }
+#pfSidebar .Drawer-rowLink:focus, #pfSidebar .Drawer-rowLink:focus-visible { color: #4f3fa0; text-decoration: underline; outline: none; }
+#pfSidebar .Drawer-taxChip {
+  display: inline-flex; font-size: 11px; font-weight: 700; color: #4c5172;
+  background: #f1f1f4; border-radius: 3px; padding: 1px 6px; line-height: 16px;
+}
+#pfSidebar html, #pfSidebar body { margin: 0; height: 100%; }
+#pfSidebar body {
+  font-family: 'Open Sans', sans-serif;
+  background: #f1f1f4;
+  color: #222430;
+}
+#pfSidebar .Gallery {
+  display: grid;
+  grid-template-columns: minmax(320px, 380px) 1fr;
+  height: 100vh;
+  min-height: 0;
+}
+#pfSidebar .Gallery-nav {
+  overflow: auto;
+  background: #fff;
+  border-right: 1px solid #e2e3e9;
+  padding: 16px 12px 32px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#pfSidebar .Gallery-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 14px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid #e2e3e9;
+}
+#pfSidebar .Gallery-tab {
+  flex: 1 1 auto;
+  border: 1px solid #e2e3e9;
+  background: #fff;
+  border-radius: 4px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6a708f;
+  cursor: pointer;
+}
+#pfSidebar .Gallery-tab:hover { background: #f5f5f8; }
+#pfSidebar .Gallery-tab.is-active {
+  background: #f0effb;
+  border-color: #dedaf4;
+  color: #4f3fa0;
+}
+#pfSidebar .Gallery-panel[hidden] { display: none !important; }
+#pfSidebar .Gallery-nav h1 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #3d425c;
+  line-height: 22px;
+}
+#pfSidebar .Gallery-nav .lede {
+  margin: 0 0 16px;
+  font-size: 12px;
+  color: #6a708f;
+  line-height: 16px;
+}
+/* Dev handoff — agent-readable brief for Stramash / appTax */
+#pfSidebar .DevHandoff {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #222430;
+}
+#pfSidebar .DevHandoff h1 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #3d425c;
+  line-height: 22px;
+}
+#pfSidebar .DevHandoff h2 {
+  margin: 18px 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #3d425c;
+  line-height: 18px;
+}
+#pfSidebar .DevHandoff h3 {
+  margin: 12px 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #4c5172;
+}
+#pfSidebar .DevHandoff p, #pfSidebar .DevHandoff li {
+  margin: 0 0 8px;
+  color: #3d425c;
+}
+#pfSidebar .DevHandoff ul, #pfSidebar .DevHandoff ol {
+  margin: 0 0 10px;
+  padding-left: 18px;
+}
+#pfSidebar .DevHandoff code, #pfSidebar .DevHandoff .path {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  background: #f1f1f4;
+  padding: 1px 4px;
+  border-radius: 3px;
+  color: #222430;
+  word-break: break-word;
+}
+#pfSidebar .DevHandoff .callout {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  background: #f0effb;
+  border: 1px solid #dedaf4;
+  border-radius: 4px;
+  color: #3d425c;
+}
+#pfSidebar .DevHandoff .callout strong { color: #4f3fa0; }
+#pfSidebar .DevHandoff table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 12px;
+  font-size: 11px;
+}
+#pfSidebar .DevHandoff th, #pfSidebar .DevHandoff td {
+  border: 1px solid #e2e3e9;
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+#pfSidebar .DevHandoff th {
+  background: #f8f8f8;
+  font-weight: 700;
+  color: #4c5172;
+}
+#pfSidebar .DevHandoff .check {
+  list-style: none;
+  padding-left: 0;
+}
+#pfSidebar .DevHandoff .check li {
+  position: relative;
+  padding-left: 22px;
+  margin-bottom: 8px;
+}
+#pfSidebar .DevHandoff .check li::before {
+  content: '☐';
+  position: absolute;
+  left: 0;
+  color: #4f3fa0;
+  font-weight: 700;
+}
+#pfSidebar .DevHandoff .muted { color: #6a708f; }
+#pfSidebar .Gallery-group {
+  margin: 0 0 14px;
+}
+#pfSidebar .Gallery-group h2 {
+  margin: 0 0 6px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6a708f;
+  line-height: 16px;
+}
+#pfSidebar .Gallery-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 4px;
+  padding: 8px 10px;
+  margin: 0 0 2px;
+  cursor: pointer;
+  font: inherit;
+  color: #222430;
+}
+#pfSidebar .Gallery-item:hover { background: #f5f5f8; }
+#pfSidebar .Gallery-item.is-active {
+  background: #f0effb;
+  border-color: #dedaf4;
+}
+#pfSidebar .Gallery-item .id {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  color: #4f3fa0;
+  margin-bottom: 2px;
+}
+#pfSidebar .Gallery-item .title {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+#pfSidebar .Gallery-item .blurb {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #6a708f;
+  line-height: 15px;
+}
+#pfSidebar .Gallery-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(800px 400px at 20% 0%, #e8e6f8 0%, transparent 55%),
+    #eceef3;
+}
+/* Kanban ↔ Gantt sidebar switcher */
+#pfSidebar .Gallery-modeBar {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: calc(100% - 432px);
+}
+#pfSidebar .Gallery-modeBar-label {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: #6a708f;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+#pfSidebar .Gallery-modeToggle {
+  display: inline-flex;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--border-radius-default);
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(34, 36, 48, 0.06);
+}
+#pfSidebar .Gallery-modeToggle button {
+  appearance: none;
+  border: 0;
+  border-right: 1px solid var(--border-subtle);
+  background: #fff;
+  color: #6a708f;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  padding: 9px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#pfSidebar .Gallery-modeToggle button:last-child { border-right: 0; }
+#pfSidebar .Gallery-modeToggle button:hover { background: #f5f5f8; color: #3d425c; }
+#pfSidebar .Gallery-modeToggle button.is-active {
+  background: var(--surface-primary-subtle);
+  color: var(--text-primary);
+}
+#pfSidebar .Gallery-modeHint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 15px;
+  color: #6a708f;
+  max-width: 280px;
+}
+#pfSidebar .Gallery-toast {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 30;
+  max-width: 320px;
+  padding: 10px 12px;
+  border-radius: var(--border-radius-default);
+  background: #222430;
+  color: #fff;
+  font-size: 12px;
+  line-height: 16px;
+  box-shadow: 0 8px 24px rgba(34, 36, 48, 0.18);
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+#pfSidebar .Gallery-toast.is-on {
+  opacity: 1;
+  transform: translateY(0);
+}
+/* Pin drawer open in gallery */
+#pfSidebar .Gallery-stage .Drawer, #pfSidebar .Gallery-stage .Panel {
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 400px;
+  max-width: 100%;
+  transform: none !important;
+  box-shadow: -6px 0 16px rgba(0,0,0,.08);
+}
+#pfSidebar .Gallery-stage .Drawer[hidden], #pfSidebar .Gallery-stage .Panel[hidden] { display: none !important; }
+/*
+ * Gantt booking sidebar — same control layout as product Gantt,
+ * metrics/type/surfaces aligned to Kanban Sidebar (Booking Details + sections).
+ */
+#pfSidebar .Panel {
+  background: #ffffff;
+  border-left: 1px solid #e2e3e9;
+  z-index: 150;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: var(--font-family);
+  color: #222430;
+}
+#pfSidebar .Panel-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e3e9;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 5;
+  isolation: isolate;
+  transition: box-shadow 0.18s ease;
+}
+#pfSidebar .Panel-head.is-scrolled {
+  box-shadow: 0 4px 12px rgba(34, 36, 48, 0.08);
+}
+#pfSidebar .Panel-headTop { display: flex; align-items: flex-start; gap: 12px; width: 100%; }
+#pfSidebar .Panel-headMain {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px; /* match .Drawer-headerMain */
+}
+#pfSidebar .Panel-titleBlock {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px; /* match .Drawer-titleBlock */
+}
+#pfSidebar .Panel-title {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: 16px;
+  font-weight: var(--font-weight-bold);
+  line-height: 22px;
+  color: var(--text-default);
+  text-align: left;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+#pfSidebar .Panel-meta {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+#pfSidebar .Panel-priority {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  box-sizing: border-box;
+  background: var(--surface-subtle-light);
+  border-radius: var(--border-radius-default);
+  color: #a3003c;
+}
+#pfSidebar .Panel-priority img {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+#pfSidebar .Panel-priority i { font-size: 10px; line-height: 1; }
+#pfSidebar .Panel-code {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-medium);
+  font-weight: var(--font-weight-regular);
+  line-height: 21px;
+  color: var(--text-link-color, #7059e8);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  cursor: pointer;
+  background: none; border: 0; padding: 0; font-family: inherit; text-align: left;
+}
+#pfSidebar .Panel-code:hover { text-decoration: underline; color: var(--text-primary); }
+#pfSidebar .Panel-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  width: 100%;
+  padding-top: 0;
+  border-top: none;
+}
+#pfSidebar .Panel-tools { display: flex; align-items: center; gap: 4px; flex-shrink: 0; flex-wrap: wrap; }
+/* Gantt toolbar Kanban status — view-only Figma Badge (no caret / menu) */
+#pfSidebar .Panel-toolbar .Panel-statusBadge {
+  flex: none;
+  pointer-events: none;
+  min-height: 28px;
+  padding: 4px 8px;
+  font-weight: 700;
+  line-height: 14px;
+  cursor: default;
+}
+/* Toolbar = default bordered buttons (always visible — Arron + Callum) */
+#pfSidebar .PanelBtn {
+  width: 28px; height: 28px; flex-shrink: 0; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  border: 1px solid #e2e3e9;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #3d425c;
+  font-size: 13px; cursor: pointer;
+  transition: background .12s, border-color .12s, color .12s;
+}
+#pfSidebar .PanelBtn:hover {
+  border-color: #dedaf4;
+  background: #f0effb;
+  color: var(--text-primary);
+}
+#pfSidebar .PanelBtn.is-active {
+  border-color: transparent;
+  background: #3d425c;
+  color: #fff;
+}
+/* Match Kanban .Drawer-close — quiet icon, contained grey wash on hover */
+#pfSidebar .PanelBtn.PanelBtn--close {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--border-radius-default);
+  background: transparent;
+  color: var(--icon-accent);
+  font-size: 14px;
+  box-shadow: none;
+}
+#pfSidebar .PanelBtn.PanelBtn--close i {
+  font-size: 14px;
+  line-height: 1;
+}
+#pfSidebar .PanelBtn.PanelBtn--close:hover, #pfSidebar .PanelBtn.PanelBtn--close:focus-visible {
+  background: var(--surface-container-default);
+  border: none;
+  border-color: transparent;
+  color: var(--icon-accent);
+  box-shadow: none;
+}
+#pfSidebar .PanelBtn--wide { width: auto; padding: 0 8px; }
+#pfSidebar .PanelBtn--caret { width: auto; padding: 0 6px; gap: 4px; }
+#pfSidebar .PanelBtn--caret .fa-caret-down { font-size: 10px; color: #6a708f; }
+/* Same overlay scrollbar pattern as Kanban .Drawer-scroll */
+#pfSidebar .Panel .Drawer-scrollWrap {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+#pfSidebar .Panel-body {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #ffffff;
+  scrollbar-width: none;
+}
+#pfSidebar .Panel-body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+#pfSidebar .Panel-schedule, #pfSidebar .Panel-section {
+  border-top: 1px solid #e2e3e9;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+#pfSidebar .Panel-schedule { border-top: none; }
+#pfSidebar .Panel-section[data-gantt-section="details"] { border-top: none; }
+#pfSidebar .Panel-sectionHeadWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  /* Fixed — same height with/without action buttons (Kanban .Drawer-sectionHeader) */
+  height: 44px;
+  min-height: 44px;
+  max-height: 44px;
+  padding-right: 12px;
+  background: #f8f8f8;
+  box-sizing: border-box;
+}
+#pfSidebar .Panel-sectionHeadWrap:hover {
+  background: #f3f3f6;
+}
+#pfSidebar .Panel-sectionHeadWrap:has(.Panel-sectionHead--static):hover {
+  background: #f8f8f8;
+}
+#pfSidebar .Panel-scheduleTitle, #pfSidebar .Panel-sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-sizing: border-box;
+  font-family: var(--font-family);
+  text-align: left;
+  color: #222430;
+  cursor: pointer;
+}
+#pfSidebar .Panel-scheduleTitle {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+  color: #222430;
+}
+/* Section actions — same default bordered PanelBtn as toolbar (always visible) */
+#pfSidebar .Panel-sectionBtns {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  opacity: 1;
+}
+/* Traits: primary in its own field; others wrap in one card (Arron + Callum) */
+#pfSidebar .Panel-traitLayout {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+#pfSidebar .Panel-traitPrimary {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#pfSidebar .Panel-traitFieldLabel {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  color: #6a708f;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+#pfSidebar .Panel-traitWrap {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+}
+#pfSidebar .Panel-sectionHead--static {
+  cursor: default;
+  width: 100%;
+}
+#pfSidebar .Panel-sectionTextStatic {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+  color: #222430;
+  font-family: inherit;
+}
+#pfSidebar .Panel-sectionTextStatic b {
+  font-weight: 600;
+}
+/* Trait badges reuse phase badge chrome; cycle accent colours */
+#pfSidebar .Drawer-phaseBadge--trait-0 {
+  --phase-badge-accent: var(--trait-0);
+  --phase-badge-border: var(--trait-0);
+  --phase-badge-bg: transparent;
+}
+#pfSidebar .Drawer-phaseBadge--trait-1 {
+  --phase-badge-accent: var(--trait-1);
+  --phase-badge-border: var(--trait-1);
+  --phase-badge-bg: transparent;
+}
+#pfSidebar .Drawer-phaseBadge--trait-2 {
+  --phase-badge-accent: var(--trait-2);
+  --phase-badge-border: var(--trait-2);
+  --phase-badge-bg: transparent;
+}
+#pfSidebar .Drawer-phaseBadge--trait-3 {
+  --phase-badge-accent: var(--trait-3);
+  --phase-badge-border: var(--trait-3);
+  --phase-badge-bg: transparent;
+}
+#pfSidebar .Panel-actionsLabel {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #6a708f;
+  line-height: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+#pfSidebar .Panel-scheduleCard {
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+}
+#pfSidebar .Panel-fields {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+}
+#pfSidebar .Panel-field {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 35px;
+  min-height: 35px;
+  padding: 0;
+  background: transparent;
+  border-bottom: none;
+}
+#pfSidebar .Panel-field:last-child { border-bottom: none; }
+#pfSidebar .Panel-field--schedule {
+  height: 35px;
+  min-height: 35px;
+  padding: 0;
+}
+#pfSidebar .Panel-field > .lead, #pfSidebar .Panel-fieldLead {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  color: #4c5172;
+  background: transparent;
+  line-height: 0;
+}
+#pfSidebar .Panel-field > .lead { font-size: 14px; }
+#pfSidebar .Panel-field > .lead.fa-regular, #pfSidebar .Panel-field > .lead.fa-solid {
+  width: 14px;
+  height: 14px;
+  line-height: 14px;
+  text-align: center;
+}
+#pfSidebar .Panel-field > .Drawer-detailIcon.lead {
+  font-size: inherit;
+}
+#pfSidebar .Panel-field > .Drawer-detailIcon--user.lead {
+  width: 14px;
+  height: 15px;
+}
+#pfSidebar .Panel-fieldBody {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  height: 35px;
+  min-height: 35px;
+  max-height: 35px;
+}
+#pfSidebar .Panel-input {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 0;
+  height: 35px;
+  min-height: 35px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 1px solid #babfd1;
+  border-radius: 4px;
+  background: #ffffff;
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  color: #3d425c;
+  text-align: center;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  box-sizing: border-box;
+  appearance: none;
+  -webkit-appearance: none;
+}
+#pfSidebar button.Panel-input {
+  cursor: pointer;
+  color: inherit;
+}
+#pfSidebar .Panel-input:hover:not(:disabled) { border-color: #989bb6; }
+#pfSidebar .Panel-input:focus, #pfSidebar .Panel-input.is-open {
+  outline: none;
+  border-color: var(--border-primary);
+  box-shadow: 0 0 0 2px rgba(79, 63, 160, 0.12);
+  color: #222430;
+}
+#pfSidebar .Panel-input:disabled {
+  background: #f1f1f4;
+  border-color: #e2e3e9;
+  color: #989bb6;
+  cursor: not-allowed;
+}
+#pfSidebar .Panel-lock {
+  width: 24px; height: 24px; flex: 0 0 24px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #4c5172; font-size: 14px;
+  border: 0; background: none; cursor: pointer; padding: 0;
+  border-radius: 4px;
+}
+#pfSidebar .Panel-lock:hover { background: #f1f1f4; color: #3d425c; }
+#pfSidebar .Panel-lock.is-locked { color: #3d425c; }
+#pfSidebar .Panel-person {
+  flex: 1 1 auto; min-width: 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--text-link-color, #7059e8);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  background: none; border: 0; padding: 0; font-family: inherit; text-align: left; cursor: pointer;
+}
+#pfSidebar .Panel-person:hover { text-decoration: underline; color: var(--text-primary); }
+#pfSidebar .Panel-effortRow { height: 35px; min-height: 35px; }
+#pfSidebar .Panel-effort {
+  display: flex;
+  align-items: stretch;
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  height: 35px;
+}
+#pfSidebar .Panel-fieldBody--effort {
+  gap: 10px;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+#pfSidebar .Panel-personInput {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+  height: 35px;
+  min-height: 35px;
+  max-height: 35px;
+  padding: 0 12px;
+  overflow: hidden;
+  border: 1px solid #babfd1;
+  border-radius: 4px;
+  background: #ffffff;
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 19px;
+  color: #3d425c;
+  text-align: left;
+  cursor: pointer;
+}
+#pfSidebar .Panel-personInput:hover {
+  border-color: #989bb6;
+  color: var(--text-primary);
+}
+#pfSidebar .Panel-personInput .StaffAvatar {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+#pfSidebar .Panel-personInput .StaffAvatar-initials {
+  font-size: 9px;
+  line-height: 12px;
+}
+#pfSidebar .Panel-personInput-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#pfSidebar .Panel-personInput-grade {
+  color: #6a708f;
+}
+/* Editable phase — Task Phase input-group: select + clear (same 35px as schedule/effort) */
+#pfSidebar .Panel-phaseGroup {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row;
+  align-items: stretch;
+  min-width: 0;
+  width: 100%;
+  height: 35px;
+  min-height: 35px;
+  max-height: 35px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #babfd1;
+  border-radius: 4px;
+  background: #ffffff;
+}
+#pfSidebar .Panel-phaseGroup:hover {
+  border-color: #989bb6;
+}
+#pfSidebar .Panel-phaseGroup:focus-within {
+  border-color: var(--border-primary);
+  box-shadow: 0 0 0 2px rgba(79, 63, 160, 0.12);
+}
+#pfSidebar .Panel-phaseInput {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+  gap: 8px;
+  min-width: 0;
+  width: auto;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0 10px 0 8px;
+  overflow: hidden;
+  border: none;
+  border-radius: 0;
+  background: #ffffff;
+  font-family: var(--font-family);
+  text-align: left;
+  cursor: pointer;
+  color: #3d425c;
+}
+#pfSidebar .Panel-phaseInput:focus-visible {
+  outline: none;
+}
+#pfSidebar .Panel-phaseInput-value {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+#pfSidebar .Panel-phaseInput-value .Drawer-phaseBadge {
+  min-height: 0;
+  max-height: 22px;
+}
+#pfSidebar .Panel-phaseInput-placeholder {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  color: #6a708f;
+  white-space: nowrap;
+}
+#pfSidebar .Panel-phaseInput-caret {
+  flex: 0 0 auto;
+  font-size: 10px;
+  line-height: 1;
+  color: #6a708f;
+}
+#pfSidebar .Panel-phaseClear {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 32px;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  width: 32px;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-left: 1px solid #babfd1;
+  border-radius: 0;
+  background: #ffffff;
+  color: #989bb6;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+#pfSidebar .Panel-phaseClear:hover {
+  background: #f1f1f4;
+  color: #3d425c;
+}
+#pfSidebar .Panel-phaseClear:focus-visible {
+  outline: none;
+  color: #3d425c;
+  box-shadow: inset 0 0 0 2px rgba(79, 63, 160, 0.25);
+}
+#pfSidebar .Panel-effort > .val {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid #babfd1;
+  border-right: 0;
+  border-radius: 4px 0 0 4px;
+  background: #ffffff;
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  color: #222430;
+  box-sizing: border-box;
+}
+#pfSidebar .Panel-effort > .val:focus {
+  outline: none;
+  border-color: var(--border-primary);
+  color: #222430;
+}
+#pfSidebar .Panel-effort > .unit {
+  width: 35px;
+  flex: 0 0 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #babfd1;
+  border-radius: 0 4px 4px 0;
+  background: #f1f1f4;
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  color: #3d425c;
+  box-sizing: border-box;
+}
+#pfSidebar .Panel-actionsBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 4px;
+}
+#pfSidebar .Panel-actions { display: flex; align-items: flex-start; gap: 5px; }
+#pfSidebar .Panel-split { display: flex; align-items: center; }
+#pfSidebar .Panel-split > .PanelBtn:first-child {
+  width: auto; padding: 0 8px;
+  border-right: 0;
+  border-radius: 4px 0 0 4px;
+}
+#pfSidebar .Panel-split > .PanelBtn:last-child {
+  border-radius: 0 4px 4px 0;
+}
+#pfSidebar .Panel-sectionLabel { display: flex; flex: 1 1 auto; min-width: 0; align-items: center; gap: 0; }
+#pfSidebar .Panel-chev {
+  width: 20px; height: 20px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 4px;
+  color: #989bb6; font-size: 11px;
+  cursor: pointer;
+  transition: transform .16s ease, color .12s ease;
+  transform: rotate(-90deg);
+  border: 0; background: none; padding: 0;
+}
+#pfSidebar .Panel-sectionHeadWrap:hover .Panel-chev { color: #6a708f; }
+#pfSidebar .Panel-section.is-open .Panel-chev { transform: rotate(0deg); color: #6a708f; }
+#pfSidebar .Panel-sectionText {
+  display: flex; align-items: center; gap: 6px;
+  padding: 0; min-width: 0;
+  font-size: 13px; line-height: 20px; color: #222430;
+  font-family: inherit; text-align: left;
+  letter-spacing: -0.01em;
+}
+#pfSidebar .Panel-sectionText b { font-weight: 600; white-space: nowrap; color: #222430; }
+#pfSidebar .Panel-sectionText .muted {
+  font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #6a708f;
+  font-size: 12px;
+}
+#pfSidebar .Panel-sectionText .link {
+  font-weight: 400; white-space: nowrap; color: var(--text-link-color, #7059e8);
+  font-size: 14px;
+}
+#pfSidebar .Panel-sectionBtns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+#pfSidebar .Panel-sectionBody {
+  padding: 12px;
+  background: #ffffff;
+}
+#pfSidebar .Panel-sectionBody[hidden] { display: none !important; }
+#pfSidebar .Panel-card {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 12px;
+  background: #ffffff;
+  border: 1px solid #e2e3e9;
+  border-radius: 4px;
+}
+#pfSidebar .Panel-list { display: flex; flex-direction: column; gap: 10px; }
+#pfSidebar .Panel-listRow {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; line-height: 16px; color: #222430;
+}
+#pfSidebar .Panel-listRow > i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  color: #3d425c;
+  font-size: 14px;
+}
+#pfSidebar .Panel-traitSwatch {
+  width: 16px; height: 16px; flex: 0 0 16px;
+  border-radius: 3px; background: var(--surface-primary);
+}
+#pfSidebar .Panel-pill {
+  display: inline-flex; align-items: center;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #f1f1f4;
+  border: none;
+  color: #4c5172;
+  font-size: 11px; font-weight: 700; line-height: 16px;
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+/* Booking State pill — Figma Pill (lavender), leading icon only, no chevron */
+#pfSidebar .Panel-bookingStatePill {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  height: 35px;
+  padding: 0 12px;
+  background: #f0effb;
+  border: 1px solid #dedaf4;
+  border-radius: 100px;
+  color: #4f3fa0;
+  font-family: 'Open Sans', var(--font-family), sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 21px;
+  white-space: nowrap;
+}
+#pfSidebar .Panel-bookingStatePill-icon {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: #4f3fa0;
+  -webkit-mask: url('data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJsb2NrIj4KPHBhdGggaWQ9Imljb24iIGQ9Ik01LjM5NTgzIDMuMjk0MTJWNC45NDExOEg4LjYwNDE3VjMuMjk0MTJDOC42MDQxNyAyLjM4NTY2IDcuODg0OCAxLjY0NzA2IDcgMS42NDcwNkM2LjExNTIgMS42NDcwNiA1LjM5NTgzIDIuMzg1NjYgNS4zOTU4MyAzLjI5NDEyWk0zLjc5MTY3IDQuOTQxMThWMy4yOTQxMkMzLjc5MTY3IDEuNDc0NjMgNS4yMjc5IDAgNyAwQzguNzcyMSAwIDEwLjIwODMgMS40NzQ2MyAxMC4yMDgzIDMuMjk0MTJWNC45NDExOEMxMS4wOTMxIDQuOTQxMTggMTEuODEyNSA1LjY3OTc4IDExLjgxMjUgNi41ODgyNFYxMi4zNTI5QzExLjgxMjUgMTMuMjYxNCAxMS4wOTMxIDE0IDEwLjIwODMgMTRIMy43OTE2N0MyLjkwNjg3IDE0IDIuMTg3NSAxMy4yNjE0IDIuMTg3NSAxMi4zNTI5VjYuNTg4MjRDMi4xODc1IDUuNjc5NzggMi45MDY4NyA0Ljk0MTE4IDMuNzkxNjcgNC45NDExOFoiIGZpbGw9IiM0QzUxNzIiLz4KPC9nPgo8L3N2Zz4K') center / contain no-repeat;
+  mask: url('data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJsb2NrIj4KPHBhdGggaWQ9Imljb24iIGQ9Ik01LjM5NTgzIDMuMjk0MTJWNC45NDExOEg4LjYwNDE3VjMuMjk0MTJDOC42MDQxNyAyLjM4NTY2IDcuODg0OCAxLjY0NzA2IDcgMS42NDcwNkM2LjExNTIgMS42NDcwNiA1LjM5NTgzIDIuMzg1NjYgNS4zOTU4MyAzLjI5NDEyWk0zLjc5MTY3IDQuOTQxMThWMy4yOTQxMkMzLjc5MTY3IDEuNDc0NjMgNS4yMjc5IDAgNyAwQzguNzcyMSAwIDEwLjIwODMgMS40NzQ2MyAxMC4yMDgzIDMuMjk0MTJWNC45NDExOEMxMS4wOTMxIDQuOTQxMTggMTEuODEyNSA1LjY3OTc4IDExLjgxMjUgNi41ODgyNFYxMi4zNTI5QzExLjgxMjUgMTMuMjYxNCAxMS4wOTMxIDE0IDEwLjIwODMgMTRIMy43OTE2N0MyLjkwNjg3IDE0IDIuMTg3NSAxMy4yNjE0IDIuMTg3NSAxMi4zNTI5VjYuNTg4MjRDMi4xODc1IDUuNjc5NzggMi45MDY4NyA0Ljk0MTE4IDMuNzkxNjcgNC45NDExOFoiIGZpbGw9IiM0QzUxNzIiLz4KPC9nPgo8L3N2Zz4K') center / contain no-repeat;
+}
+#pfSidebar .Panel-bookingStatePill-label {
+  flex: none;
+  display: flex;
+  align-items: center;
+  color: #4f3fa0;
+  font: inherit;
+}
+#pfSidebar .Panel-stateIcon {
+  width: 28px; height: 28px; flex: 0 0 28px;
+  border-radius: 50%;
+  border: 1px solid #babfd1;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #6a708f; font-size: 10px;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+#pfSidebar .Panel-linkBtn {
+  border: 0; background: none; padding: 0;
+  font-family: inherit; font-size: 12px; line-height: 16px;
+  color: var(--text-link-color, #7059e8); cursor: pointer; text-align: left;
+}
+#pfSidebar .Panel-linkBtn:hover { text-decoration: underline; color: var(--text-primary); }
+#pfSidebar .Panel-econ {
+  display: flex; flex-direction: column; gap: 0;
+}
+#pfSidebar .Panel-econRow {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 36px;
+  padding: 8px 0;
+  border-bottom: 1px solid #e2e3e9;
+  font-size: 12px; line-height: 16px;
+}
+#pfSidebar .Panel-econRow:last-child { border-bottom: none; padding-bottom: 0; }
+#pfSidebar .Panel-econRow:first-child { padding-top: 0; }
+#pfSidebar .Panel-econRow span { color: #6a708f; }
+#pfSidebar .Panel-econRow strong { color: #222430; font-weight: 700; white-space: nowrap; }
+#pfSidebar .Panel-econRow .info {
+  display: inline-flex; align-items: center; gap: 4px;
+}
+#pfSidebar .Panel-econRow .info i { color: #6a708f; font-size: 11px; cursor: help; }
+#pfSidebar .Panel-menu {
+  position: absolute;
+  z-index: 40;
+  min-width: 160px;
+  padding: 4px 0;
+  background: #fff;
+  border: 1px solid #e2e3e9;
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(34, 36, 48, 0.12);
+}
+#pfSidebar .Panel-menu button {
+  display: block; width: 100%;
+  border: 0; background: none;
+  padding: 8px 12px;
+  font-family: inherit; font-size: 13px; line-height: 18px;
+  color: #222430; text-align: left; cursor: pointer;
+}
+#pfSidebar .Panel-menu button:hover { background: #f0effb; color: var(--text-primary); }
+#pfSidebar .Gallery-stage .Drawer-scroll, #pfSidebar .Gallery-stage .Drawer-section, #pfSidebar .Gallery-stage .Drawer-sectionHeader {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#pfSidebar .Gallery-stage .Drawer-backdrop { display: none !important; }
+@media (max-width: 900px) {
+#pfSidebar .Gallery { grid-template-columns: 1fr; grid-template-rows: 40vh 1fr; }
+}
+/* Embed mode — used by sidebar-comparison.html iframes (sidebar only) */
+#pfSidebar html.is-embed, #pfSidebar html.is-embed body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #ffffff;
+}
+#pfSidebar html.is-embed .Gallery {
+  display: block;
+  height: 100vh;
+  width: 100%;
+}
+#pfSidebar html.is-embed .Gallery-nav, #pfSidebar html.is-embed .Gallery-modeBar, #pfSidebar html.is-embed .Gallery-toast, #pfSidebar html.is-embed .fb-launcher, #pfSidebar html.is-embed #fb-root, #pfSidebar html.is-embed [data-feedback-root] {
+  display: none !important;
+}
+#pfSidebar html.is-embed .Gallery-stage {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 100vh;
+  background: #ffffff;
+  overflow: hidden;
+}
+#pfSidebar html.is-embed .Gallery-stage .Drawer, #pfSidebar html.is-embed .Gallery-stage .Panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  max-width: none;
+  box-shadow: none;
+  border-left: none;
+}

@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<link rel="stylesheet" href="../shared/kanban-drawer.css" />
 <style>
 /* ============================================================
    Dayshape design tokens (styles/dayshape-bootstrap.css + colors.css)
@@ -3085,6 +3086,133 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
 .AllocBoard-scroll::-webkit-scrollbar { height: 10px; }
 .AllocBoard-scroll::-webkit-scrollbar-thumb { background: var(--border-default); border-radius: var(--border-radius-circle); }
 .AllocBoard-scroll::-webkit-scrollbar-track { background: transparent; }
+.AllocBoard.is-status .AllocBoard-cols { overflow: hidden; }
+.AllocBoard.is-status .AllocBoard-scroll {
+    display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0;
+}
+.AllocBoard.is-lanes .AllocBoard-scroll { overflow: auto; }
+.EmBoard { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; min-width: 0; }
+.EmBoard-cols {
+    display: grid; grid-template-columns: repeat(4, minmax(280px, 1fr));
+    gap: 16px; flex: 1 1 auto; min-height: 0; height: 100%;
+}
+.EmCol {
+    display: flex; flex-direction: column; min-height: 0; min-width: 0; height: 100%;
+    background: var(--surface-subtle-light); border-radius: 0; overflow: hidden;
+}
+.AllocBoard.is-status .EmCol.AllocCol { width: auto; max-width: none; flex: 1 1 0; min-width: 0; }
+.EmCol-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.EmCol-dot { width: 8px; height: 8px; border-radius: 4.842px; flex: 0 0 auto; }
+.AllocBoard.is-lanes .AllocBoard-scroll { display: flex; flex-direction: column; }
+.AllocBoard.is-lanes .EmBoard { flex: 1 0 auto; min-height: 100%; }
+.EmLanes {
+    display: grid; grid-template-columns: 260px repeat(4, minmax(260px, 1fr));
+    align-items: stretch; align-content: start; min-width: 1080px; box-sizing: border-box;
+}
+.EmLane-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: stretch; }
+.EmLane-corner {
+    position: sticky; top: 0; left: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; height: 56px; padding: 0 var(--padding-sm); box-sizing: border-box;
+    background: var(--surface-default); border-bottom: var(--border-xs) solid var(--border-subtle);
+}
+.EmColHead {
+    position: sticky; top: 0; z-index: 3; background: var(--surface-default);
+    border-left: var(--border-xs) solid var(--border-subtle);
+}
+.EmColHead .AllocCol-head { background: transparent; }
+.EmLane-person {
+    display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 96px;
+    margin: 0; padding: var(--padding-sm); box-sizing: border-box; text-align: left;
+    position: sticky; left: 0; z-index: 2; cursor: pointer; font: inherit;
+    border: 0; border-bottom: var(--border-xs) solid var(--border-subtle);
+    background: var(--surface-default); color: var(--text-default);
+}
+.EmLane-chev { width: 12px; height: 32px; display: inline-flex; align-items: center; justify-content: center; color: var(--icon-accent); font-size: 10px; flex: 0 0 auto; transition: transform .15s ease; }
+.EmLane-row.is-collapsed .EmLane-chev { transform: rotate(-90deg); }
+.EmLane-row.is-collapsed .EmLane-person,
+.EmLane-row.is-collapsed .EmLane-cell { min-height: 56px; }
+.EmLane-name {
+    flex: 1 1 auto; min-width: 0; height: 32px; line-height: 32px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: var(--font-size-medium); font-weight: var(--font-weight-semibold); color: var(--text-emphasis);
+}
+.EmLane-corner .count,
+.EmLane-person .count {
+    min-width: 32px; width: 32px; height: 32px; padding: 0;
+    border-radius: var(--border-radius-circle); background: var(--surface-subtle-light);
+    font-size: var(--font-size-medium); font-weight: var(--font-weight-semibold);
+    color: var(--text-primary); display: grid; place-items: center; flex: 0 0 auto;
+}
+.EmLane-person .CapAvatar { flex: 0 0 32px; }
+.EmLane-cell {
+    display: flex; flex-direction: column; gap: 8px; min-height: 96px; padding: 8px; box-sizing: border-box;
+    border-bottom: var(--border-xs) solid var(--border-subtle); border-left: var(--border-xs) solid var(--border-subtle);
+    background: var(--surface-default); transition: background .15s ease;
+}
+.EmLane-row:hover .EmLane-cell,
+.EmLane-row:hover .EmLane-person { background: var(--surface-subtle-light); }
+.AllocBoard .EmLane-cell .card-traits { display: none; }
+.AllocBoard .EmLane-cell .meta-right { margin-left: auto; }
+.EmLane-cards { display: contents; }
+.EmLane-sum {
+    display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 4px 10px; box-sizing: border-box;
+    border: var(--border-xs) solid var(--border-subtle); border-radius: var(--border-radius-default);
+    background: var(--surface-default); color: var(--text-default); font: inherit; text-align: left; cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+}
+.EmLane-sum:hover { background: var(--surface-list-item-hover); border-color: var(--border-default); }
+.EmLane-sumN {
+    min-width: 24px; height: 24px; padding: 0 6px; box-sizing: border-box; border-radius: var(--border-radius-default);
+    display: grid; place-items: center; flex: 0 0 auto;
+    font-size: var(--font-size-small); font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums;
+    color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent);
+}
+.EmLane-sumH {
+    flex: 0 0 auto; min-width: 28px; font-size: var(--font-size-small); font-weight: var(--font-weight-semibold);
+    color: var(--text-subtle); font-variant-numeric: tabular-nums;
+}
+.EmLane-sumBar { flex: 1 1 auto; min-width: 24px; height: 6px; display: flex; gap: 2px; border-radius: 3px; overflow: hidden; }
+.EmLane-sumBar i { min-width: 3px; background: var(--c); border-radius: 2px; opacity: .85; }
+.EmLane-sumBar i.is-late { background: var(--text-danger); opacity: 1; }
+.EmLane-sumChev { flex: 0 0 auto; color: var(--icon-accent); font-size: 10px; }
+.EmLane-more {
+    height: 32px; padding: 0 10px; border: 1px dashed var(--border-default); border-radius: var(--border-radius-default);
+    background: transparent; color: var(--text-accent); font: inherit; font-size: var(--font-size-small);
+    font-weight: var(--font-weight-semibold); cursor: pointer;
+}
+.EmLane-more:hover { background: var(--surface-subtle-light); color: var(--text-primary); border-color: var(--border-primary); }
+.EmLane-person:focus-visible,
+.EmLane-sum:focus-visible,
+.EmLane-more:focus-visible { outline: 2px solid var(--border-primary); outline-offset: -2px; }
+.PfBoardDensity[hidden] { display: none !important; }
+
+.PfBoardView .btn { min-height: 35px; padding: 0 14px; font-weight: var(--font-weight-regular); }
+.PfBoardView .btn.active { font-weight: var(--font-weight-semibold); }
+.AllocBoard .card-assignee {
+    display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%;
+    color: var(--text-default); font-size: var(--font-size-extra-small); line-height: 16px;
+}
+.AllocBoard .card-assignee span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.AllocBoard .StaffAvatar {
+    width: 24px; height: 24px; border-radius: 50%; flex: 0 0 24px;
+    display: inline-flex; align-items: center; justify-content: center; overflow: hidden; position: relative;
+}
+.AllocBoard .StaffAvatar.is-assigned { background: var(--surface-primary); }
+.AllocBoard .StaffAvatar.is-unassigned { background: var(--border-default); }
+.AllocBoard .StaffAvatar-initials {
+    font-weight: var(--font-weight-semibold); font-size: 11px; line-height: 15px;
+    color: var(--text-inverse); text-transform: uppercase; user-select: none;
+}
+.AllocBoard .StaffAvatar-person { position: absolute; inset: 0; }
+.AllocBoard .StaffAvatar-person::before {
+    content: ""; position: absolute; top: 20%; right: 29%; bottom: 40%; left: 31%;
+    background: var(--surface-default); border-radius: 100px;
+}
+.AllocBoard .StaffAvatar-person::after {
+    content: ""; position: absolute; top: 70%; right: -26%; bottom: -120%; left: -24%;
+    background: var(--surface-default); border-radius: 100px;
+}
+.AllocBoard.is-status .card,
+.AllocBoard.is-status .card:active { cursor: pointer; }
 #pfBoardUnassigned { display: flex; flex: 0 0 auto; min-height: 0; align-self: stretch; }
 #pfBoardUnassigned[hidden] { display: none !important; }
 .AllocCol {
@@ -3304,10 +3432,10 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
 }
 .AllocBoard .deadline.has-tip:hover .deadline-tooltip { display: block; }
 .PfSidebar[hidden] { display: none !important; }
-.PfSidebar { position: fixed; inset: 0; z-index: 80; }
+.PfSidebar { position: fixed; inset: 0; z-index: 400; }
 .PfSidebar-backdrop { position: absolute; inset: 0; border: 0; padding: 0; background: rgba(34, 36, 48, .28); cursor: pointer; }
-.PfSidebar-frame { position: absolute; top: 0; right: 0; bottom: 0; width: 400px; max-width: 100%; background: var(--surface-default); box-shadow: -6px 0 16px rgba(0, 0, 0, .06); }
-.PfSidebar-frame iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--surface-default); }
+.PfSidebar-frame { position: absolute; top: 0; right: 0; bottom: 0; width: 400px; max-width: 100%; overflow: hidden; background: var(--surface-default); box-shadow: -6px 0 16px rgba(0, 0, 0, .06); }
+#pfSidebar .Drawer { position: absolute; inset: 0; width: 100%; max-width: none; transform: none; box-shadow: none; }
 </style>
 </head>
 <body>
@@ -3394,6 +3522,16 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
                             <button type="button" class="Btn Btn--icon" id="pfWeekNext" aria-label="Next week" onclick="pfBoardShiftWeek(1)"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
                         </div>
                         <div class="AllocBoard-tools">
+                            <div class="btn-group btn-group-toggle PfBoardView" role="group" aria-label="Board view">
+                                <label class="btn btn-outline-secondary active" id="pfBoardViewStatusLabel">
+                                    <input type="radio" name="pfBoardView" id="pfBoardViewStatus" autocomplete="off" checked onchange="pfBoardSetByResource(false)" />
+                                    Status
+                                </label>
+                                <label class="btn btn-outline-secondary" id="pfBoardViewResourceLabel">
+                                    <input type="radio" name="pfBoardView" id="pfBoardViewResource" autocomplete="off" onchange="pfBoardSetByResource(true)" />
+                                    By Resource
+                                </label>
+                            </div>
                             <div class="UtilHover">
                                 <button type="button" class="Btn" id="pfUtilToggle" aria-expanded="false" aria-controls="pfUtilPanel">Utilisation</button>
                                 <div class="UtilPopover" id="pfUtilPanel" role="dialog" aria-label="Utilisation breakdown" hidden></div>
@@ -3411,7 +3549,16 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
             <div class="PfSidebar" id="pfSidebar" hidden>
                 <button type="button" class="PfSidebar-backdrop" id="pfSidebarBackdrop" aria-label="Close sidebar"></button>
                 <div class="PfSidebar-frame">
-                    <iframe id="pfSidebarFrame" title="Kanban sidebar"></iframe>
+                    <aside class="Drawer is-open" id="taskDrawer" aria-label="Kanban sidebar">
+                        <div class="Drawer-header" id="drawerHeader"></div>
+                        <div class="Drawer-scrollWrap" id="drawerScrollWrap">
+                            <div class="Drawer-scroll" id="drawerBody"></div>
+                            <div class="Drawer-scrollbar" id="drawerScrollbar" aria-hidden="true">
+                                <div class="Drawer-scrollbarThumb" id="drawerScrollbarThumb"></div>
+                            </div>
+                        </div>
+                        <div class="Drawer-footer" id="drawerFooter" hidden></div>
+                    </aside>
                 </div>
             </div>
 
@@ -4495,6 +4642,43 @@ function pfBoardDueLabel(date) {
     const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     return date.getDate() + " " + months[date.getMonth()];
 }
+const PF_BOARD_STATUSES = [
+    { id: "to-do", title: "To Do", dot: "var(--text-subtle)" },
+    { id: "in-progress", title: "In Progress", dot: "var(--text-info)" },
+    { id: "on-hold", title: "On Hold", dot: "var(--text-danger)" },
+    { id: "done", title: "Done", dot: "var(--text-success)" }
+];
+let pfBoardByResource = false;
+const pfBoardLaneOpen = {};
+const pfBoardCellOpen = {};
+const PF_LANE_CARD_LIMIT = 2;
+function pfBoardLaneCollapsed(personId) {
+    if (Object.prototype.hasOwnProperty.call(pfBoardLaneOpen, personId)) return !pfBoardLaneOpen[personId];
+    return false;
+}
+function pfBoardHash(id) {
+    return String(id || "").split("").reduce(function (sum, ch) { return sum + ch.charCodeAt(0); }, 0);
+}
+function pfBoardStatusFor(item, worker) {
+    if (item && item.boardStatus) return item.boardStatus;
+    const n = pfBoardHash(item && item.id);
+    if (worker && worker.unassigned) return n % 5 === 0 ? "in-progress" : "to-do";
+    return ["to-do", "in-progress", "in-progress", "on-hold", "done"][n % 5];
+}
+function pfBoardSetByResource(on) {
+    pfBoardByResource = !!on;
+    renderPfBoard();
+}
+function pfBoardHoursLabel(hours) {
+    const n = Math.round((hours || 0) * 10) / 10;
+    return (n % 1 ? n.toFixed(1) : String(n)) + "h";
+}
+function pfBoardStaffAvatar(person) {
+    if (!person || person.id === "unassigned") {
+        return `<span class="StaffAvatar is-unassigned" role="img" aria-label="Pooled"><span class="StaffAvatar-person" aria-hidden="true"></span></span>`;
+    }
+    return `<span class="StaffAvatar is-assigned" role="img" aria-label="${htmlEsc(person.name)}"><span class="StaffAvatar-initials">${htmlEsc(person.initials || "")}</span></span>`;
+}
 function pfBoardBuildCards() {
     const week = pfBoardWeekIndex();
     const cards = [];
@@ -4517,7 +4701,8 @@ function pfBoardBuildCards() {
                 type: item.bookingType || "Booking",
                 phase: item.phase || item.bookingType || "Booking",
                 hours: hours,
-                due: dueDate ? pfBoardDueLabel(pfAddDays(dueDate, 4)) : ""
+                due: dueDate ? pfBoardDueLabel(pfAddDays(dueDate, 4)) : "",
+                status: pfBoardStatusFor(item, worker)
             });
         });
     });
@@ -4535,26 +4720,21 @@ function pfBoardFillSelect(sel, placeholder, options) {
     sel.value = [...sel.options].some(opt => opt.value === current) ? current : "";
 }
 function pfBoardCardHtml(card) {
-    const flag = pfBoardFlagBadge(card);
-    const hours = `<span class="hours"><i class="fa-regular fa-clock" aria-hidden="true"></i> ${card.hours} hr</span>`;
+    const person = pfBoardPeople().find(function (item) { return item.id === card.person; });
+    const who = !person || person.id === "unassigned" ? "Pooled" : person.name;
+    const hours = `<span class="hours"><i class="fa-regular fa-clock" aria-hidden="true"></i> ${pfBoardHoursLabel(card.hours)}</span>`;
     const overdue = card.flag === "overdue";
-    const deadline = `<span class="deadline${overdue ? " overdue has-tip" : ""}"${overdue ? ` aria-label="${htmlEsc(card.due)}. Past due date"` : ""}><span class="deadline-icon" aria-hidden="true"><i class="fa-regular fa-calendar"></i></span><span class="deadline-date">${htmlEsc(card.due)}</span>${overdue ? `<span class="deadline-tooltip" aria-hidden="true">Past due date</span>` : ""}</span>`;
-    return `<div class="card card--phase" role="button" tabindex="0" draggable="true" data-id="${card.id}">
+    const deadline = card.due ? `<span class="deadline${overdue ? " overdue has-tip" : ""}"${overdue ? ` aria-label="${htmlEsc(card.due)}. Past due date"` : ""}><span class="deadline-icon" aria-hidden="true"><i class="fa-regular fa-calendar"></i></span><span class="deadline-date">${htmlEsc(card.due)}</span>${overdue ? `<span class="deadline-tooltip" aria-hidden="true">Past due date</span>` : ""}</span>` : "";
+    return `<div class="card card--phase" role="button" tabindex="0" data-id="${card.id}">
         <div class="card-body">
-            <div class="badge-row badge-row--phase">
-                <span class="badge badge-phase">${htmlEsc(card.phase)}</span>
-                ${hours}
-            </div>
-            ${flag ? `<div class="badge-row">${flag}</div>` : ""}
-            <hr class="card-rule" />
             <div class="card-titles">
-                <a class="card-jobLink" href="#">${htmlEsc(card.job)}</a>
+                <span class="card-jobLink">${htmlEsc(card.job)}</span>
                 ${card.client ? `<p class="card-subtitle">${htmlEsc(card.client)}</p>` : ""}
             </div>
         </div>
         <div class="card-footer">
-            <div class="card-traits"><span class="badge badge-secondary tax">${htmlEsc(card.type)}</span></div>
-            <div class="meta-right">${deadline}</div>
+            <div class="card-traits"><span class="card-assignee">${pfBoardStaffAvatar(person)}<span>${htmlEsc(who)}</span></span></div>
+            <div class="meta-right">${hours}${deadline ? `<span class="vdiv" aria-hidden="true"></span>${deadline}` : ""}</div>
         </div>
     </div>`;
 }
@@ -4634,7 +4814,17 @@ let pfBoardWeekReady = false;
 function pfBoardEnsureWeek() {
     if (pfBoardWeekReady) return;
     pfBoardWeekReady = true;
-    pfBoardWeekOffset = pfBoardTodayOffset();
+    let best = pfBoardTodayOffset();
+    let bestCount = -1;
+    for (let week = 0; week < PF_WEEK_COUNT; week++) {
+        pfBoardWeekOffset = week;
+        const count = pfBoardBuildCards().length;
+        if (count > bestCount) {
+            bestCount = count;
+            best = week;
+        }
+    }
+    pfBoardWeekOffset = best;
 }
 function pfBoardTodayOffset() {
     const monday = pfSnapMonday(new Date());
@@ -4784,44 +4974,33 @@ function pfBoardColumnHtml(person, visible) {
     </section>`;
 }
 function pfBoardBindColumns(root) {
-    root.querySelectorAll(".card-jobLink").forEach(link => {
-        link.addEventListener("click", event => event.preventDefault());
-    });
-    root.querySelectorAll(".card").forEach(card => {
-        card.addEventListener("dragstart", event => {
-            card.dataset.dragged = "1";
-            card.classList.add("is-dragging");
-            event.dataTransfer.effectAllowed = "move";
-            event.dataTransfer.setData("text/plain", card.dataset.id);
-            pfBoardSetDropZones(card.dataset.id, true);
-        });
-        card.addEventListener("dragend", () => {
-            card.classList.remove("is-dragging");
-            pfBoardSetDropZones(card.dataset.id, false);
-            setTimeout(() => { card.dataset.dragged = "0"; }, 0);
-        });
-        card.addEventListener("click", () => {
-            if (card.dataset.dragged === "1") return;
-            openPfSidebar(card.dataset.id);
+    root.querySelectorAll(".EmLane-more, .EmLane-sum").forEach(el => {
+        el.addEventListener("click", event => {
+            event.preventDefault();
+            event.stopPropagation();
+            const key = el.getAttribute("data-cell");
+            pfBoardCellOpen[key] = !pfBoardCellOpen[key];
+            renderPfBoard();
         });
     });
-    root.querySelectorAll(".AllocCol").forEach(col => {
-        col.addEventListener("dragover", event => {
-            event.preventDefault();
-            col.classList.add("is-drop");
-            const zone = col.querySelector(".column-drop-zone");
-            if (zone) zone.classList.add("is-drag-over");
+    root.querySelectorAll("[data-lane]").forEach(row => {
+        row.addEventListener("click", () => {
+            const id = row.dataset.lane;
+            pfBoardLaneOpen[id] = pfBoardLaneCollapsed(id);
+            Object.keys(pfBoardCellOpen).forEach(function (key) {
+                if (key.indexOf(id + "|") === 0) delete pfBoardCellOpen[key];
+            });
+            renderPfBoard();
         });
-        col.addEventListener("dragleave", event => {
-            if (!col.contains(event.relatedTarget)) {
-                col.classList.remove("is-drop");
-                const zone = col.querySelector(".column-drop-zone");
-                if (zone) zone.classList.remove("is-drag-over");
-            }
-        });
-        col.addEventListener("drop", event => {
+    });
+    root.querySelectorAll(".card").forEach(el => {
+
+        el.addEventListener("click", event => {
+            const id = el.getAttribute("data-card") || el.getAttribute("data-id");
+            if (!id) return;
             event.preventDefault();
-            movePfBoardCard(event.dataTransfer.getData("text/plain"), col.dataset.person);
+            event.stopPropagation();
+            openPfSidebar(id);
         });
     });
 }
@@ -4853,41 +5032,35 @@ function pfBoardWheelToRow(event) {
     event.preventDefault();
 }
 document.addEventListener("wheel", pfBoardWheelToRow, { passive: false });
-function pfBoardSidebarDeadline(due) {
-    const parts = String(due || "").trim().split(/\s+/);
-    if (parts.length === 2 && /^\d/.test(parts[0])) return `${parts[1]} ${parts[0]}`;
-    return due || "";
-}
-function postPfSidebarCard() {
-    const frame = document.getElementById("pfSidebarFrame");
-    if (!frame || !frame.contentWindow || !pfSidebarPayload) return;
-    frame.contentWindow.postMessage({ type: "portfolios-board-card", card: pfSidebarPayload }, "*");
-}
-let pfSidebarPayload = null;
 function openPfSidebar(cardId) {
-    const card = pfBoardWeekCards().find(item => item.id === cardId);
+    const card = pfBoardWeekCards().find(item => String(item.id) === String(cardId));
     const panel = document.getElementById("pfSidebar");
-    const frame = document.getElementById("pfSidebarFrame");
-    if (!card || !panel || !frame) return;
+    if (!card || !panel || typeof renderKanbanDrawer !== "function") return;
     const person = pfBoardPeople().find(item => item.id === card.person);
-    pfSidebarPayload = Object.assign({}, card, {
+    if (panel.parentElement !== document.body) document.body.appendChild(panel);
+    renderKanbanDrawer({
+        id: card.id,
+        job: card.job || "",
+        client: card.client || "",
+        phase: card.phase || "",
+        hours: card.hours || 0,
+        due: card.due || "",
         assignee: person && person.id !== "unassigned" ? person.name : "",
-        initials: person ? person.initials : "",
-        deadline: pfBoardSidebarDeadline(card.due)
+        initials: person && person.initials ? person.initials : "",
+        code: card.code || "",
+        type: card.type || "",
+        status: card.status || "to-do"
     });
     panel.hidden = false;
-    if (!frame.getAttribute("src")) {
-        frame.addEventListener("load", postPfSidebarCard, { once: true });
-        frame.src = "kanban-sidebar-scenarios.html?embed=1&mode=kanban";
-        return;
-    }
-    postPfSidebarCard();
 }
 function closePfSidebar() {
     const panel = document.getElementById("pfSidebar");
     if (panel) panel.hidden = true;
 }
 document.getElementById("pfSidebarBackdrop")?.addEventListener("click", closePfSidebar);
+document.getElementById("pfSidebar")?.addEventListener("click", event => {
+    if (event.target.closest(".Drawer-close")) closePfSidebar();
+});
 window.addEventListener("message", event => {
     if (event.data && event.data.type === "kanban-sidebar-close") closePfSidebar();
 });
@@ -5121,11 +5294,101 @@ function pfBoardClearFilters() {
     pfBoardFilters.keyPersonnel.clear();
     pfBoardFilters.resources.clear();
 }
+function pfBoardStatusHead(status, cards) {
+    const hours = cards.reduce(function (sum, card) { return sum + (card.hours || 0); }, 0);
+    return `<header class="AllocCol-head">
+        <div class="EmCol-title"><span class="EmCol-dot" style="background:${status.dot}"></span><span class="AllocCol-name">${htmlEsc(status.title)}</span></div>
+        <div class="AllocCol-actions">
+            <span class="CapacityBadge">${pfBoardHoursLabel(hours)}</span>
+            <span class="count" aria-label="${cards.length} tasks">${cards.length}</span>
+        </div>
+    </header>`;
+}
+function pfBoardStatusHtml(cards) {
+    const columns = PF_BOARD_STATUSES.map(function (status) {
+        const list = cards.filter(function (card) { return card.status === status.id; });
+        const body = list.map(pfBoardCardHtml).join("") || `<div class="column-empty" role="status"><span class="column-empty-icon" aria-hidden="true"><i class="fa-regular fa-clipboard"></i></span><p class="column-empty-title">No work here</p><p class="column-empty-sub">Nothing in this portfolio is ${htmlEsc(status.title.toLowerCase())}.</p></div>`;
+        return `<section class="EmCol AllocCol">${pfBoardStatusHead(status, list)}<div class="AllocCol-cards">${body}</div></section>`;
+    }).join("");
+    return `<div class="EmBoard"><div class="EmBoard-cols">${columns}</div></div>`;
+}
+function pfBoardLanePeople(cards) {
+    const hours = {};
+    cards.forEach(function (card) { hours[card.person] = (hours[card.person] || 0) + (card.hours || 0); });
+    return pfBoardPeople().filter(function (person) {
+        if (person.id === "unassigned") return (hours[person.id] || 0) > 0;
+        if (pfBoardFilters.resources.size && !pfBoardFilters.resources.has(person.name)) return false;
+        return hours[person.id] > 0;
+    }).sort(function (a, b) {
+        if (a.id === "unassigned") return -1;
+        if (b.id === "unassigned") return 1;
+        return (hours[b.id] || 0) - (hours[a.id] || 0);
+    });
+}
+function pfBoardLaneHours(list) {
+    return list.reduce(function (sum, card) { return sum + (card.hours || 0); }, 0);
+}
+function pfBoardLaneCell(list, column, personId, status) {
+    const key = personId + "|" + status.id;
+    const collapsed = pfBoardLaneCollapsed(personId);
+    const open = !!pfBoardCellOpen[key];
+    if (!list.length) return `<div class="EmLane-cell" style="grid-column:${column}"></div>`;
+    if (collapsed && !open) {
+        const hours = pfBoardLaneHours(list);
+        const segs = list.map(function (card) { return `<i${card.flag === "overdue" ? ' class="is-late"' : ""} style="flex:${card.hours || 1}"></i>`; }).join("");
+        return `<div class="EmLane-cell" style="grid-column:${column}"><button type="button" class="EmLane-sum" data-cell="${htmlEsc(key)}" style="--c:${status.dot}" aria-label="${list.length} ${htmlEsc(status.title)}, ${pfBoardHoursLabel(hours)}. Show details"><span class="EmLane-sumN">${list.length}</span><span class="EmLane-sumH">${pfBoardHoursLabel(hours)}</span><span class="EmLane-sumBar" aria-hidden="true">${segs}</span><i class="fa-solid fa-chevron-down EmLane-sumChev" aria-hidden="true"></i></button></div>`;
+    }
+    const shown = open || list.length <= PF_LANE_CARD_LIMIT ? list : list.slice(0, PF_LANE_CARD_LIMIT);
+    let body = shown.map(pfBoardCardHtml).join("");
+    if (open && (collapsed || list.length > PF_LANE_CARD_LIMIT)) {
+        body += `<button type="button" class="EmLane-more" data-cell="${htmlEsc(key)}">Show less</button>`;
+    } else if (!open && list.length > PF_LANE_CARD_LIMIT) {
+        const rest = list.slice(PF_LANE_CARD_LIMIT);
+        body += `<button type="button" class="EmLane-more" data-cell="${htmlEsc(key)}">Show ${rest.length} more · ${pfBoardHoursLabel(pfBoardLaneHours(rest))}</button>`;
+    }
+    return `<div class="EmLane-cell" style="grid-column:${column}">${body}</div>`;
+}
+function pfBoardLanesHtml(cards) {
+    const people = pfBoardLanePeople(cards);
+    const heads = PF_BOARD_STATUSES.map(function (status, index) {
+        const list = cards.filter(function (card) { return card.status === status.id; });
+        return `<div class="EmColHead" style="grid-column:${index + 2};grid-row:1">${pfBoardStatusHead(status, list)}</div>`;
+    }).join("");
+    const rows = people.map(function (person) {
+        const mine = cards.filter(function (card) { return card.person === person.id; });
+        const label = person.id === "unassigned" ? "Pooled" : person.name;
+        const cells = PF_BOARD_STATUSES.map(function (status, statusIndex) {
+            const list = mine.filter(function (card) { return card.status === status.id; });
+            return pfBoardLaneCell(list, statusIndex + 2, person.id, status);
+        }).join("");
+        const collapsed = pfBoardLaneCollapsed(person.id);
+        return `<div class="EmLane-row${collapsed ? " is-collapsed" : ""}"><button type="button" class="EmLane-person" data-lane="${htmlEsc(person.id)}" aria-expanded="${collapsed ? "false" : "true"}" style="grid-column:1">
+                <i class="fa-solid fa-chevron-down EmLane-chev" aria-hidden="true"></i>
+                ${pfBoardAvatarHtml(person)}
+                <span class="EmLane-name">${htmlEsc(label)}</span>
+                <span class="count" aria-label="${mine.length} tasks">${mine.length}</span>
+            </button>${cells}</div>`;
+    }).join("");
+    return `<div class="EmBoard"><div class="EmLanes"><div class="EmLane-corner" style="grid-column:1;grid-row:1"><span class="AllocCol-name">Resource</span><span class="count" aria-label="${people.length} resources">${people.length}</span></div>${heads}${rows}</div></div>`;
+}
 function renderPfBoard() {
     const cols = document.getElementById("pfBoardCols");
     const unassigned = document.getElementById("pfBoardUnassigned");
     const filterFocus = document.activeElement && document.activeElement.id;
-    if (!cols || !unassigned) return;
+    if (!cols) return;
+    const board = document.querySelector("#tab-board .AllocBoard");
+    if (board) {
+        board.classList.add("is-status");
+        board.classList.toggle("is-lanes", pfBoardByResource);
+    }
+    const viewStatus = document.getElementById("pfBoardViewStatus");
+    const viewResource = document.getElementById("pfBoardViewResource");
+    if (viewStatus && viewResource) {
+        viewStatus.checked = !pfBoardByResource;
+        viewResource.checked = pfBoardByResource;
+        document.getElementById("pfBoardViewStatusLabel").classList.toggle("active", !pfBoardByResource);
+        document.getElementById("pfBoardViewResourceLabel").classList.toggle("active", pfBoardByResource);
+    }
     pfBoardEnsureWeek();
     const weekLabel = document.getElementById("pfWeekLabel");
     if (weekLabel) weekLabel.textContent = pfBoardWeekLabel(pfBoardWeekOffset);
@@ -5135,14 +5398,12 @@ function renderPfBoard() {
         todayBtn.classList.toggle("is-muted", onToday);
         todayBtn.disabled = onToday;
     }
-    const weekCards = pfBoardWeekCards();
-    const visible = weekCards.filter(pfBoardCardMatches);
-    const people = pfBoardPeople().filter(person => !pfBoardFilters.resources.size || pfBoardFilters.resources.has(person.name) || person.id === "unassigned" && pfBoardFilters.resources.has("Unassigned"));
-    const unassignedPerson = people.find(person => person.id === "unassigned");
-    unassigned.hidden = !unassignedPerson;
-    unassigned.innerHTML = unassignedPerson ? pfBoardColumnHtml(unassignedPerson, visible) : "";
-    cols.innerHTML = people.filter(person => person.id !== "unassigned").map(person => pfBoardColumnHtml(person, visible)).join("");
-    pfBoardBindColumns(unassigned);
+    if (unassigned) {
+        unassigned.hidden = true;
+        unassigned.innerHTML = "";
+    }
+    const visible = pfBoardWeekCards().filter(pfBoardCardMatches);
+    cols.innerHTML = pfBoardByResource ? pfBoardLanesHtml(visible) : pfBoardStatusHtml(visible);
     pfBoardBindColumns(cols);
     renderPfUtil();
     pfBoardAnimateRings();
@@ -7663,7 +7924,11 @@ const PF_WORKER_SPECS = [
         ["Component Audit — Alpine Components", "ALC-22", "Preparation", "Senior Associate", "Audit", "SA / Assurance / London", 42, 3, 18],
         ["Journal Entry Testing — Metro Logistics", "MLG-JE", "Preparation", "Senior Associate", "Audit", "SA / Assurance / London", 43, 2, 16],
         ["Payroll Substantive — Urban Space REIT", "USR-PR", "Preparation", "Senior Associate", "Audit", "SA / Assurance / London", 43, 2, 14],
-        ["ITGC Assessment — FinServe Digital", "FSD-IT", "Preparation", "Senior Associate", "Audit", "SA / Assurance / London", 46, 4, 18]
+        ["ITGC Assessment — FinServe Digital", "FSD-IT", "Preparation", "Senior Associate", "Audit", "SA / Assurance / London", 46, 4, 18],
+        ["Walkthrough — Harbour Estates", "HBE-WT", "Preparation", "Senior Associate", "Audit", "SA / Assurance / London", 43, 1, 2, "booking", "to-do"],
+        ["Journal Testing — Cloudspan Software", "CSS-JT", "Preparation", "Senior Associate", "Audit", "SA / Assurance / London", 43, 1, 2, "booking", "to-do"],
+        ["Cut-off Listing — Calder Ceramics", "CCR-CL", "Preparation", "Senior Associate", "Audit", "SA / Assurance / London", 43, 1, 2, "booking", "to-do"],
+        ["Prepayments Sample — Orion Pensions", "OPN-PS", "Preparation", "Senior Associate", "Audit", "SA / Assurance / London", 43, 1, 2, "booking", "to-do"]
     ]},
     { id: "w-mia", name: "Mia Fernandez", grade: "SA", cap: 37.5, items: [
         ["Statutory Audit — Thames Water Utilities", "TWU-330", "Preparation", "Senior Associate", "Audit", "SA / Assurance / London", 0, 6, 26],
@@ -7732,7 +7997,11 @@ const PF_WORKER_SPECS = [
     ]},
     { id: "w-unassigned", name: null, unassigned: true, grade: null, cap: null, items: [
         ["Going Concern Assessment — Metro Logistics", "MLG-118", "Preparation", null, "Audit", null, 42, 3, 10],
-        ["Bank Confirmation — Harbour Estates", "HBE-BC", "Preparation", null, "Audit", null, 43, 2, 8]
+        ["Bank Confirmation — Harbour Estates", "HBE-BC", "Preparation", null, "Audit", null, 43, 2, 8],
+        ["Engagement Letter — Metro Logistics", "MLG-EL", "Preparation", null, "Audit", null, 43, 1, 3],
+        ["Client Onboarding — NovaTech Manufacturing", "NTM-OB", "Preparation", null, "Audit", null, 43, 1, 3],
+        ["Sanctions Screening — BrightPath Retail", "BPR-SS", "Preparation", null, "Audit", null, 43, 1, 2],
+        ["KYC Refresh — Meridian Bank", "MBK-KYC", "Preparation", null, "Audit", null, 43, 1, 3]
     ]}
 ];
 
@@ -7751,7 +8020,8 @@ const pfTeamWorkers = PF_WORKER_SPECS.map(function (wk) {
             phase: spec[2], role: spec[3], bookingType: spec[4], req: spec[5],
             startWeek: start, span: span, hours: spec[8],
             cells: cells,
-            kind: spec[9] || "booking"
+            kind: spec[9] || "booking",
+            boardStatus: spec[10] || null
         };
     });
     return {
@@ -11903,6 +12173,7 @@ updateStickyOffsets();
 restoreViewState();
 </script>
 
+<script src="../shared/kanban-drawer.js"></script>
 <script src="../config.js"></script>
 <script src="../shared/access.js"></script>
 <script src="../shared/feedback-store.js"></script>
