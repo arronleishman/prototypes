@@ -1210,10 +1210,13 @@ tr.is-inactive .cell-name { color: var(--text-subtle); }
     border: 6px solid transparent; border-bottom-color: #222430; border-top: 0;
 }
 .PfTeam-bar.is-saveFailed { outline: 2px solid var(--text-danger); outline-offset: 0; z-index: 13; }
-.PfSaveToasts {
-    position: fixed; right: 24px; bottom: 24px; z-index: 80;
-    display: flex; flex-direction: column; gap: 12px; width: 360px; pointer-events: none;
+.PfToastStack {
+    position: fixed; left: calc(48px + 24px); bottom: 24px; z-index: 90;
+    display: flex; flex-direction: column; gap: 12px; width: max-content; max-width: calc(100% - 96px); pointer-events: none;
 }
+.PfToastStack > * { pointer-events: auto; }
+.PfSaveToasts { display: flex; flex-direction: column; gap: 12px; width: 360px; }
+.PfSaveToasts:empty { display: none; }
 .PfSaveToasts .toast {
     pointer-events: auto; display: block; width: 360px; max-width: 360px;
     background: var(--surface-default); color: var(--text-default);
@@ -1588,17 +1591,15 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
     font-size: var(--font-size-small); color: var(--text-subtle);
 }
 .PfSelectionPanel-readOnly i { font-size: 11px; color: var(--icon-subtle); }
-.PfNoticeToast {
-    position: fixed; left: 50%; bottom: 24px; z-index: 90; width: 350px; max-width: calc(100% - 32px);
-    transform: translateX(-50%); pointer-events: none; opacity: 0; transition: opacity .2s ease;
-}
-.PfNoticeToast.is-visible { opacity: 1; pointer-events: auto; }
+.PfNoticeToast { display: none; width: max-content; min-width: 250px; max-width: 440px; }
+.PfNoticeToast.is-visible { display: block; animation: pfToastIn .2s ease; }
+@keyframes pfToastIn { from { opacity: 0; } to { opacity: 1; } }
 /* Mirrors the Dayshape kit: .b-toast, .b-toast-primary, .b-toast-solid, .toast, .toast-header, .toast-body, .close (shared/dayshape/dayshape-bootstrap.css) */
 .PfNoticeToast .b-toast {
-    display: block; position: relative; max-width: 350px; background-clip: padding-box; z-index: 1; border-radius: 0.25rem;
+    display: block; position: relative; max-width: 440px; background-clip: padding-box; z-index: 1; border-radius: 0.25rem;
 }
 .PfNoticeToast .b-toast .toast {
-    flex-basis: 350px; max-width: 350px; display: block; font-size: 0.875rem;
+    flex-basis: auto; max-width: 440px; display: block; font-size: 0.875rem;
     background-color: rgba(255, 255, 255, 0.85); background-clip: padding-box;
     border: 1px solid rgba(0, 0, 0, 0.1); box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.1);
     opacity: 1; border-radius: 0.25rem;
@@ -1610,6 +1611,13 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
     color: #292153; background-color: rgba(220, 217, 236, 0.85); border-bottom-color: rgba(206, 201, 228, 0.85);
 }
 .PfNoticeToast .b-toast-primary.b-toast-solid .toast { background-color: #eceaf5; }
+.PfNoticeToast .b-toast-success .toast {
+    background-color: rgba(222, 239, 229, 0.85); border-color: rgba(186, 220, 199, 0.85); color: #04431d;
+}
+.PfNoticeToast .b-toast-success .toast .toast-header {
+    color: #04431d; background-color: rgba(205, 230, 215, 0.85); border-bottom-color: rgba(186, 220, 199, 0.85);
+}
+.PfNoticeToast .b-toast-success.b-toast-solid .toast { background-color: #deefe5; }
 .PfNoticeToast .toast-header {
     display: flex; align-items: center; padding: 0.25rem 0.75rem; color: #6c757d;
     background-color: rgba(255, 255, 255, 0.85); background-clip: padding-box;
@@ -1626,6 +1634,14 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
 .PfNoticeToast .toast-header .close:hover,
 .PfNoticeToast .toast-header .close:focus { color: #000; opacity: 0.75; text-decoration: none; }
 .PfNoticeToast .toast-body { display: block; padding: 0.75rem; line-height: 1.5; }
+.PfNoticeToast .toast-body.is-withClose { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.PfNoticeToast .toast-body .close {
+    float: right; font-size: 1.5rem; font-weight: 700; line-height: 1; color: #000;
+    text-shadow: 0 1px 0 #fff; opacity: 0.5; margin-left: 0.5rem;
+    padding: 0; background-color: transparent; border: 0; cursor: pointer;
+}
+.PfNoticeToast .toast-body .close:hover,
+.PfNoticeToast .toast-body .close:focus { color: #000; opacity: 0.75; text-decoration: none; }
 .PfTeam-bar--unavail {
     background-color: var(--surface-unavailability);
     background-image: linear-gradient(transparent 50%, rgba(255, 255, 255, .15) 50%);
@@ -10185,23 +10201,37 @@ function pfEngagementGroups() {
 }
 
 let pfReadOnlyNoticeTimer = null;
-function pfShowReadOnlyNotice(kind) {
-    const copy = kind === "unassigned"
-        ? ["Edit mode", "You have to be in edit mode to create bookings."]
-        : ["Unable to complete action", ""];
+function pfToastStack() {
+    let stack = document.getElementById("pfToastStack");
+    if (!stack) {
+        stack = document.createElement("div");
+        stack.id = "pfToastStack";
+        stack.className = "PfToastStack";
+        document.body.appendChild(stack);
+    }
+    return stack;
+}
+function pfShowToast(variant, title, body) {
     let host = document.getElementById("pfNoticeToast");
     if (!host) {
         host = document.createElement("div");
         host.id = "pfNoticeToast";
         host.className = "PfNoticeToast";
         host.setAttribute("aria-live", "polite");
-        document.body.appendChild(host);
+        pfToastStack().appendChild(host);
     }
-    const titleOnly = !copy[1];
-    host.innerHTML = '<div class="b-toast b-toast-primary b-toast-solid"><div class="toast show" role="status"><div class="toast-header' + (titleOnly ? ' is-titleOnly' : '') + '"><strong class="mr-auto">' + htmlEsc(copy[0]) + '</strong><button type="button" class="close ml-2 mb-1" aria-label="Close" onclick="pfDismissNoticeToast()"><span aria-hidden="true">&times;</span></button></div>' + (titleOnly ? '' : '<div class="toast-body SavingToast-body">' + htmlEsc(copy[1]) + '</div>') + '</div></div>';
+    const close = '<button type="button" class="close ml-2 mb-1" aria-label="Close" onclick="pfDismissNoticeToast()"><span aria-hidden="true">&times;</span></button>';
+    const inner = title
+        ? '<div class="toast-header' + (body ? '' : ' is-titleOnly') + '"><strong class="mr-auto">' + htmlEsc(title) + '</strong>' + close + '</div>' + (body ? '<div class="toast-body SavingToast-body">' + htmlEsc(body) + '</div>' : '')
+        : '<div class="toast-body is-withClose"><span>' + htmlEsc(body) + '</span>' + close + '</div>';
+    host.innerHTML = '<div class="b-toast b-toast-' + variant + ' b-toast-solid"><div class="toast show" role="status">' + inner + '</div></div>';
     host.classList.add("is-visible");
     clearTimeout(pfReadOnlyNoticeTimer);
     pfReadOnlyNoticeTimer = setTimeout(pfDismissNoticeToast, 4000);
+}
+function pfShowReadOnlyNotice(kind) {
+    if (kind === "unassigned") pfShowToast("primary", "Edit mode", "You have to be in edit mode to create bookings.");
+    else pfShowToast("primary", "Unable to complete action", "");
 }
 function pfDismissNoticeToast() {
     clearTimeout(pfReadOnlyNoticeTimer);
@@ -10777,6 +10807,7 @@ function pfExitGanttEdit() {
     pfTeamState.ganttEditing = false;
     pfSyncGanttEdit();
     renderGantt();
+    pfShowToast("success", "", "Unsaved changes have been successfully cancelled");
 }
 const PF_SAVE_FAILURES = [
     { workerId: "w-jordan", code: "HBE-12", who: "Jordan Blake", job: "Related Party Review — Harbour Estates" },
@@ -10790,7 +10821,7 @@ function pfSaveHost() {
         host.id = "pfSaveToasts";
         host.className = "PfSaveToasts";
         host.setAttribute("aria-live", "polite");
-        document.body.appendChild(host);
+        pfToastStack().appendChild(host);
     }
     return host;
 }
