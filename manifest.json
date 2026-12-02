@@ -119,6 +119,13 @@
     "path": "mocks/dashboard-main-prototype.html",
     "status": "draft",
     "updated": "2026-11-03"
+  },
+  {
+    "id": "sync-management-system",
+    "title": "Sync Management System",
+    "description": "Sync Management Service — project drilldown, reconciliation, sync operations and bulk resync.",
+    "path": "mocks/sync-management-system.html",
+    "status": "active",
+    "updated": "2026-12-02"
   }
 ]
-
