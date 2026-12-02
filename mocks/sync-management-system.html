@@ -5074,16 +5074,23 @@ function toggleAttempt(idx) {
 // INIT
 // ============================================================
 // On load, try to restore the last-used database from IndexedDB so the user
-// doesn't have to re-pick the file after a reload. Falls back to the picker if
-// there's no cache, IndexedDB is unavailable, or the cached blob is corrupt.
+// doesn't have to re-pick the file after a reload. If there's no cache, load
+// the bundled report database (report_wpp_st.db.gz next to this file) so a
+// first visit needs no upload; the picker stays as the fallback if the
+// bundled fetch fails, and uploads still override (and re-cache) the bundle.
+const BUNDLED_DB_URL = 'report_wpp_st.db.gz';
 (async function restoreCachedDatabase() {
-  if (!idbAvailable()) { updateCacheUiState(false); return; }
-
   let rec = null;
-  try { rec = await idbGetDb(); }
-  catch (e) { rec = null; }
+  if (idbAvailable()) {
+    try { rec = await idbGetDb(); }
+    catch (e) { rec = null; }
+  }
 
-  if (!rec || !rec.bytes) { updateCacheUiState(false); return; }
+  if (!rec || !rec.bytes) {
+    updateCacheUiState(false);
+    await loadBundledDatabase();
+    return;
+  }
 
   // There's a cached database — reveal the clear affordance and auto-restore it.
   updateCacheUiState(true);
@@ -5110,6 +5117,35 @@ function toggleAttempt(idx) {
     document.getElementById('db-picker').style.display = 'block';
   }
 })();
+
+async function loadBundledDatabase() {
+  const picker = document.getElementById('db-picker');
+  const loading = document.getElementById('summary-loading');
+  const content = document.getElementById('summary-content');
+  if (!picker || !loading || !content) return;
+  picker.style.display = 'none';
+  content.style.display = 'none';
+  loading.style.display = 'block';
+  setProgress(5, 'Loading bundled report database\u2026');
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  try {
+    const res = await fetch(BUNDLED_DB_URL, { cache: 'force-cache' });
+    if (!res.ok) throw new Error('bundled database HTTP ' + res.status);
+    const buf = await res.arrayBuffer();
+    setProgress(15, 'Opening bundled database (' + (buf.byteLength / 1048576).toFixed(0) + ' MB)\u2026');
+    await loadDB(buf, true, { filename: BUNDLED_DB_URL });
+  } catch (e) {
+    // Bundled fetch failed (offline, 404 in a copied folder, etc.) — fall
+    // back to the manual picker so the mock stays usable without the bundle.
+    loading.style.display = 'none';
+    picker.style.display = 'block';
+    const errEl = document.getElementById('pick-error');
+    if (errEl) {
+      errEl.textContent = 'Bundled database could not be loaded (' + e.message + '). Choose a .db / .db.gz file to continue.';
+      errEl.style.display = 'block';
+    }
+  }
+}
 
 function escHtml(s) {
   if (!s) return '';
