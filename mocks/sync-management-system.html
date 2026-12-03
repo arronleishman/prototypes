@@ -933,14 +933,9 @@ td { border-bottom:1px solid var(--surface-subtle-dark); }
 .SelectedItemsSection-deselect:hover:not(:disabled) { color:var(--primary-strong); }
 .SelectedItemsSection-deselect:disabled { opacity:.45; cursor:default; }
 .detail-multi__sub { margin:0 0 10px; font-size:13px; line-height:19px; color:var(--text-subtle); }
-.detail-multi__stats { display:flex; flex-direction:column; gap:4px; margin-bottom:12px; font-size:13px; }
 .detail-multi__cta { width:100%; }
 .detail-multi__status { margin-top:10px; }
 .detail-multi__list-title { position:sticky; top:0; z-index:1; margin:0; padding:12px 16px 8px; background:var(--surface-default); border-bottom:1px solid var(--border-subtle); font-size:14px; font-weight:700; color:var(--text-default); }
-.detail-multi__stat { display:inline-flex; align-items:center; gap:6px; color:var(--text-default); }
-.detail-multi__stat strong { font-weight:700; }
-.detail-multi__stat.is-warn { color:var(--text-warning); }
-.detail-multi__stat.is-danger { color:var(--danger); }
 .detail-multi__body { flex:1 1 auto; min-height:0; overflow:auto; }
 .detail-multi__row {
   display:flex; align-items:center; gap:10px; padding:9px 16px; border-bottom:1px solid var(--surface-subtle-dark);
@@ -4528,8 +4523,8 @@ function queuePendingAttempt(widKey, attempt) {
 
 // ============================================================
 // BULK SELECT + BULK RESYNC
-// Select mode → checkboxes on the project list. 1 selected = normal detail; 2+ = multi-select summary
-// in the right panel with the bulk Resync action (same pattern as Gantt multi-booking select).
+// Select mode → checkboxes on the project list + multi-select summary in the right panel for the
+// whole mode (including 0 selected), with the bulk Resync action (same pattern as Gantt multi-booking select).
 // ============================================================
 let _selectMode = false;
 const _bulkSel = new Set();            // project_wid values currently checked
@@ -4537,11 +4532,6 @@ let _projectByWid = new Map();         // project_wid → row (current filtered 
 let _bulkFlow = { phase: 'idle', total: 0, done: 0, queued: 0, skipped: 0 };  // idle | confirm | running
 let _bulkResult = null;                // { queued, skipped, ts } after a run; cleared when selection changes
 const BULK_ROW_CAP = 200;              // rows rendered in the right-panel list; the rest summarised
-
-function isOutboundCapable(wid) {
-  const mode = getProjectDirectionMode(wid);
-  return mode === 'outbound' || mode === 'both';
-}
 
 function plural(n, one, many) { return n.toLocaleString() + ' ' + (n === 1 ? one : (many || one + 's')); }
 
@@ -4563,12 +4553,6 @@ function onProjectRowClick(wid, jobId, projId) {
 function onBulkChanged() {
   _bulkResult = null;
   updateBulkUI();
-  // One project checked → show that project's normal detail (right panel never vanishes)
-  if (_bulkSel.size === 1) {
-    const wid = Array.from(_bulkSel)[0];
-    const r = _projectByWid.get(wid);
-    if (r && wid !== selectedProjectWid) selectProject(wid, r.ds_job_id || '', r.wd_project_id || '');
-  }
 }
 
 function toggleBulk(wid) {
@@ -4618,20 +4602,11 @@ function updateBulkUI() {
     if (n > 1) tr.classList.remove('selected');
     else tr.classList.toggle('selected', wid === selectedProjectWid);
   });
-  // Right panel: 2+ → multi summary; otherwise normal detail (state preserved underneath)
-  const multi = _selectMode && n > 1;
+  // Right panel: while select mode is on → multi summary (even with 0 selected,
+  // so the toggle is visible on the right). Otherwise normal detail.
+  const multi = _selectMode;
   if (panel) panel.classList.toggle('is-multi', multi);
   if (multi) renderBulkPanel();
-}
-
-function bulkSummary() {
-  let ready = 0, skipped = 0, failing = 0;
-  _bulkSel.forEach(w => {
-    if (isOutboundCapable(w)) ready++; else skipped++;
-    const r = _projectByWid.get(w);
-    if (r && failedRplCount(r) > 0) failing++;
-  });
-  return { ready, skipped, failing };
 }
 
 function renderBulkPanel() {
@@ -4639,7 +4614,6 @@ function renderBulkPanel() {
   const body = document.getElementById('detail-multi-body');
   if (!head || !body) return;
   const n = _bulkSel.size;
-  const s = bulkSummary();
   const running = _bulkFlow.phase === 'running';
   const res = _bulkResult;
 
@@ -4648,10 +4622,10 @@ function renderBulkPanel() {
     status = '<span class="spin" aria-hidden="true"></span> Queuing ' + _bulkFlow.done.toLocaleString() + ' of ' + _bulkFlow.total.toLocaleString() + '\u2026';
     statusCls = 'is-running';
   } else if (res) {
-    status = 'Queued ' + plural(res.queued, 'project') + (res.skipped ? ' \u00b7 ' + res.skipped + ' skipped' : '') + ' at ' + formatRebroadcastTime(res.ts);
+    status = 'Queued ' + plural(res.queued, 'project') + ' at ' + formatRebroadcastTime(res.ts);
     statusCls = 'is-success';
   }
-  const label = running ? 'Resyncing\u2026' : ('Resync ' + plural(s.ready, 'project'));
+  const label = running ? 'Resyncing\u2026' : ('Resync ' + plural(n, 'project'));
 
   // Sections mirror the Gantt sidebar: "Selections" count row, then the action section
   head.innerHTML =
@@ -4661,35 +4635,25 @@ function renderBulkPanel() {
         '<span class="SelectedItemsSection-count">' + n.toLocaleString() + '</span>' +
         '<span class="SelectedItemsSection-label">' + (n === 1 ? 'Project' : 'Projects') + '</span>' +
         '<button type="button" class="SelectedItemsSection-deselect" title="Clear selection" aria-label="Clear selection"' +
-          (running ? ' disabled' : '') + ' onclick="clearBulkSel()"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button>' +
+          ((running || !n) ? ' disabled' : '') + ' onclick="clearBulkSel()"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button>' +
       '</div>' +
     '</section>' +
     '<section class="GanttSidebarSection">' +
       '<h3 class="GanttSidebarSection-headerText">Resync</h3>' +
-      '<p class="detail-multi__sub">Sends each project\u2019s current plan to Workday and queues a new sync operation.</p>' +
-      '<div class="detail-multi__stats">' +
-        '<span class="detail-multi__stat"><strong>' + s.ready.toLocaleString() + '</strong> ready to resync</span>' +
-        (s.skipped ? '<span class="detail-multi__stat is-warn"><strong>' + s.skipped.toLocaleString() + '</strong> will be skipped \u2014 no outbound channel</span>' : '') +
-        (s.failing ? '<span class="detail-multi__stat is-danger"><strong>' + s.failing.toLocaleString() + '</strong> with failed syncs</span>' : '') +
-      '</div>' +
-      '<button type="button" class="Btn btn btn-primary detail-multi__cta" onclick="requestBulkResync()"' + ((running || !s.ready) ? ' disabled' : '') +
-        ' title="Push plan changes to Workday for every selected project">' + label + '</button>' +
+      '<p class="detail-multi__sub">Sends each engagement\u2019s current plan to Workday and syncs missing resource plans from Workday to Dayshape.</p>' +
+      '<button type="button" class="Btn btn btn-primary detail-multi__cta" onclick="requestBulkResync()"' + ((running || !n) ? ' disabled' : '') +
+        ' title="Resync every selected project">' + label + '</button>' +
       (status ? '<div class="detail-multi__status ' + statusCls + '">' + status + '</div>' : '') +
     '</section>';
 
   const wids = Array.from(_bulkSel);
   const shown = wids.slice(0, BULK_ROW_CAP);
-  body.innerHTML = '<h3 class="detail-multi__list-title">Selected projects</h3>' + shown.map(function(w) {
+  body.innerHTML = '<h3 class="detail-multi__list-title">Selected projects</h3>' + (wids.length ? shown.map(function(w) {
     const r = _projectByWid.get(w) || {};
     const name = escHtml(r.wd_project || r.wd_project_id || '\u2014');
     const code = r.wd_project_id && r.wd_project_id !== r.wd_project ? '<span class="code-chip">' + escHtml(r.wd_project_id) + '</span>' : '';
-    const ok = isOutboundCapable(w);
-    const failN = failedRplCount(r);
-    let state;
-    if (res) state = ok ? '<span class="detail-multi__row-state is-ok">Queued</span>' : '<span class="detail-multi__row-state is-skip">Skipped</span>';
-    else if (!ok) state = '<span class="detail-multi__row-state is-skip">No outbound channel</span>';
-    else if (failN) state = '<span class="badge badge-pill badge-danger--highlighted">' + failN + ' failed</span>';
-    else state = '';
+    let state = '';
+    if (res) state = '<span class="detail-multi__row-state is-ok">Queued</span>';
     return '<div class="detail-multi__row">' +
       '<div class="detail-multi__row-main"><div class="detail-multi__row-name">' + name + '</div>' +
       '<div class="detail-multi__row-meta">' + code + '<span>' + escHtml(r.team || 'Unassigned') + '</span></div></div>' +
@@ -4697,25 +4661,23 @@ function renderBulkPanel() {
       '<button type="button" class="detail-multi__remove" title="Remove from selection" aria-label="Remove ' + name + ' from selection"' +
         (running ? ' disabled' : '') + ' data-wid="' + escHtml(w) + '" onclick="toggleBulk(this.dataset.wid)">&times;</button>' +
       '</div>';
-  }).join('') + (wids.length > shown.length
+  }).join('') : '<div class="detail-multi__more">No projects selected yet. Tick projects in the list to select them.</div>') +
+    (wids.length > shown.length
     ? '<div class="detail-multi__more">+ ' + (wids.length - shown.length).toLocaleString() + ' more selected</div>' : '');
 }
 
 function requestBulkResync() {
   if (_bulkFlow.phase !== 'idle' || !_bulkSel.size) return;
-  const s = bulkSummary();
-  if (!s.ready) return;
-  _bulkFlow = { phase: 'confirm', total: s.ready, done: 0, queued: 0, skipped: s.skipped };
+  _bulkFlow = { phase: 'confirm', total: _bulkSel.size, done: 0, queued: 0, skipped: 0 };
   openResyncModal();
 }
 
 function confirmBulkResync() {
-  const s = bulkSummary();
   closeResyncModal();
   _bulkResult = null;
-  _bulkFlow = { phase: 'running', total: s.ready, done: 0, queued: 0, skipped: s.skipped };
+  _bulkFlow = { phase: 'running', total: _bulkSel.size, done: 0, queued: 0, skipped: 0 };
   renderBulkPanel();
-  const eligible = Array.from(_bulkSel).filter(isOutboundCapable);
+  const eligible = Array.from(_bulkSel);
   const step = Math.max(1, Math.ceil(eligible.length / 12));
   let i = 0;
   (function tick() {
@@ -4725,13 +4687,13 @@ function confirmBulkResync() {
     }
     _bulkFlow.done = i;
     if (i < eligible.length) {
-      if (_bulkSel.size > 1) renderBulkPanel();
+      if (_bulkSel.size) renderBulkPanel();
       window.setTimeout(tick, 140);
       return;
     }
-    _bulkResult = { queued: eligible.length, skipped: s.skipped, ts: Date.now() };
+    _bulkResult = { queued: eligible.length, skipped: 0, ts: Date.now() };
     _bulkFlow = { phase: 'idle', total: 0, done: 0, queued: 0, skipped: 0 };
-    if (_bulkSel.size > 1) renderBulkPanel();
+    if (_bulkSel.size) renderBulkPanel();
     updateDetailTabCounts();
   })();
 }
@@ -4743,13 +4705,9 @@ function bulkResyncModalCopy() {
   const n = _bulkFlow.total;
   if (title) title.textContent = 'Resync ' + plural(n, 'project') + '?';
   if (body) {
-    const k = _bulkFlow.skipped;
-    const skipNote = k
-      ? plural(k, 'other selected project has', 'other selected projects have') + ' no outbound channel and will be skipped. '
-      : '';
     body.innerHTML =
-      '<p>Queue a new outbound sync for <strong>' + plural(n, 'project') + '</strong>.</p>' +
-      '<p class="text-muted">' + skipNote + 'Existing attempts stay put until you choose to show new ones.</p>';
+      '<p>Queue a new sync for <strong>' + plural(n, 'project') + '</strong>.</p>' +
+      '<p class="text-muted">This sends each engagement\u2019s current plan to Workday and syncs missing resource plans from Workday to Dayshape. Existing attempts stay put until you choose to show new ones.</p>';
   }
   if (ok) ok.textContent = 'Resync ' + plural(n, 'project');
 }
