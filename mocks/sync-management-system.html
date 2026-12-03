@@ -4636,19 +4636,9 @@ function renderBulkPanel() {
     status = 'Queued ' + plural(res.queued, 'project') + ' at ' + formatRebroadcastTime(res.ts);
     statusCls = 'is-success';
   }
-  const label = running ? 'Resyncing\u2026' : 'Resync Projects';
+  const label = running ? 'Resyncing\u2026' : (n ? 'Resync ' + plural(n, 'project') : 'Resync Projects');
 
-  // Sections mirror the Gantt sidebar: "Selections" count row, then the action section
   head.innerHTML =
-    '<section class="GanttSidebarSection">' +
-      '<h3 class="GanttSidebarSection-headerText">Selections</h3>' +
-      '<div class="SelectedItemsSection-row">' +
-        '<span class="SelectedItemsSection-count">' + n.toLocaleString() + '</span>' +
-        '<span class="SelectedItemsSection-label">' + (n === 1 ? 'Project' : 'Projects') + '</span>' +
-        '<button type="button" class="SelectedItemsSection-deselect" title="Clear selection" aria-label="Clear selection"' +
-          ((running || !n) ? ' disabled' : '') + ' onclick="clearBulkSel()"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button>' +
-      '</div>' +
-    '</section>' +
     '<section class="GanttSidebarSection">' +
       '<h3 class="GanttSidebarSection-headerText GanttSidebarSection-headerText--withInfo">Resync' +
         '<span class="InfoTip" tabindex="0" role="img" aria-label="About resync" data-tooltip="Sends each engagement\u2019s current plan to Workday and syncs missing resource plans from Workday to Dayshape.">' +
