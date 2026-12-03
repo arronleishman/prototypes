@@ -4625,7 +4625,7 @@ function renderBulkPanel() {
     status = 'Queued ' + plural(res.queued, 'project') + ' at ' + formatRebroadcastTime(res.ts);
     statusCls = 'is-success';
   }
-  const label = running ? 'Resyncing\u2026' : ('Resync ' + plural(n, 'project'));
+  const label = running ? 'Resyncing\u2026' : 'Resync Projects';
 
   // Sections mirror the Gantt sidebar: "Selections" count row, then the action section
   head.innerHTML =
