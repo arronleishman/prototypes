@@ -982,6 +982,14 @@ tr.is-inactive .cell-name { color: var(--text-subtle); }
 .PfTeam-bottomControls > .Btn--iconSoft { border-radius: var(--border-radius-default); }
 .PfTeam-bottomControls .Btn--iconSoft:hover { background: var(--surface-list-item-hover); }
 .PfTeam-inner { position: relative; width: max-content; min-width: 100%; }
+.PfTeam-inner.is-resourceEmpty { min-height: 100%; display: flex; flex-direction: column; }
+.PfTeam-empty {
+    position: sticky; left: 0; flex: 1 1 auto;
+    display: flex; align-items: center; justify-content: center;
+    box-sizing: border-box; padding: 48px 24px;
+}
+.PfTeam-empty .BlankSlate--fill { flex: none; width: auto; max-width: 460px; }
+.PfTeam-empty .BlankSlate-action { display: flex; justify-content: center; }
 .PfTeam-months, .PfTeam-weeks, .PfTeam-days { display: flex; }
 .PfTeam-month {
     flex: 0 0 auto; height: 24px;
@@ -4202,9 +4210,14 @@ const OWNER = "Alex Lawson";
    (DayshapeDefaultWorkflowSeeding.cs): Draft -> Submitted -> Approved -> Cancelled */
 const STATUS = { Draft: "secondary", Submitted: "warning", Approved: "success", Cancelled: "danger" };
 
+/* Named for the case: Resource view has no assigned rows, so the Gantt shows the empty state.
+   Engagement view is where the unassigned bookings for its one engagement are visible. */
+const PF_RESOURCE_EMPTY_PORTFOLIO = "Resource view empty — unassigned work in Engagement view";
+
 const portfolios = {
     starred: [],
     browse: [
+        { name: PF_RESOURCE_EMPTY_PORTFOLIO, engagements: 1, totalHours: 36, pctScheduled: 0, starred: false, active: true },
         { name: "UK Assurance — All offices", match: "all", totalHours: 32920, pctScheduled: 71, starred: false, active: true, dynamic: true },
         { name: "UK Assurance — London Office", match: { geographicalUnit: "London" }, totalHours: 14200, pctScheduled: 76, starred: false, active: true },
         { name: "Corporate Tax — Year end", match: { functionalUnit: "Tax" }, totalHours: 18640, pctScheduled: 64, starred: false, active: true },
@@ -4663,7 +4676,16 @@ function openPortfolio(name, skipPersist) {
     document.getElementById("view-detail").classList.add("is-active");
     const over = applyPortfolioLimit(name);
     updateStickyOffsets();
-    switchTab(currentTab && skipPersist ? currentTab : "performance", true);
+    /* This portfolio exists to show the empty Resource view, so open it there. A restored session keeps its tab. */
+    if (!skipPersist && name === PF_RESOURCE_EMPTY_PORTFOLIO) {
+        pfTeamState.pivot = "resource";
+        pfTeamState.uaPanel = "closed";
+        pfTeamState.uaLoad = "loaded";
+        pfTeamState.uaLoadFor = name;
+        switchTab("team", true);
+    } else {
+        switchTab(currentTab && skipPersist ? currentTab : "performance", true);
+    }
     if (!over) {
         renderPerfTable();
         renderMetricsTable();
@@ -8335,6 +8357,63 @@ const PF_PERMS = (function () {
 })();
 function pfCanUnassignPerm() { return !!(PF_PERMS.Jobs_Team_Edit && PF_PERMS.Jobs_Team_Unassign); }
 
+/* The "Resource view empty" portfolio. One engagement, and every booking on it is unassigned:
+   Jordan Blake was the assigned resource, then was unassigned, so the Resource view has no rows. */
+let pfResourceEmptyWorkers = [];
+(function seedResourceEmptyPortfolio() {
+    const job = "Statutory accounts — Northwind Trading";
+    function mkItem(code, start, span, hours) {
+        const cells = {};
+        for (let i = 0; i < span; i++) {
+            const wi = start + i;
+            if (wi < PF_WEEK_COUNT) cells[wi] = hours;
+        }
+        return {
+            id: "pfit-empty-" + code + "-" + start,
+            job: job, code: code,
+            phase: "Preparation", role: null, bookingType: "Audit",
+            req: "SA / Audit / London", startWeek: start, span: span, hours: hours,
+            cells: cells, kind: "booking"
+        };
+    }
+    pfResourceEmptyWorkers = [
+        {
+            id: "w-empty-jordan",
+            unassigned: true,
+            reqType: "specific",
+            name: "Jordan Blake",
+            grade: "A2",
+            fu: "Audit",
+            gu: "London",
+            role: null,
+            cap: 37.5,
+            items: [mkItem("NWT-SA", 10, 4, 24)]
+        },
+        {
+            id: "w-empty-sa",
+            unassigned: true,
+            reqType: "flexible",
+            name: null,
+            grade: "SA",
+            fu: "Audit",
+            gu: "London",
+            role: null,
+            cap: 37.5,
+            items: [mkItem("NWT-SA", 14, 2, 12)]
+        }
+    ];
+})();
+function pfOpenPortfolioName() {
+    const el = document.getElementById("detailTitle");
+    return el ? el.textContent : "";
+}
+function pfResourceEmptyPortfolio() {
+    return pfOpenPortfolioName() === PF_RESOURCE_EMPTY_PORTFOLIO;
+}
+function pfWorkersForOpenPortfolio() {
+    return pfResourceEmptyPortfolio() ? pfResourceEmptyWorkers : pfTeamWorkers;
+}
+
 const pfTeamState = {
     pivot: "resource",
     breakdown: "none",
@@ -8526,7 +8605,7 @@ function pfRefreshRequirementClassification(worker) {
     worker.unassignable = worker.reqType === "unassignable";
 }
 function pfVisibleWorkers() {
-    return pfTeamWorkers.map(function (worker) {
+    return pfWorkersForOpenPortfolio().map(function (worker) {
         if (pfIsBlankReq(worker)) {
             const probe = Object.assign({}, worker, { items: [{ job: worker.job, kind: "booking", bookingType: "Unspecified", role: worker.role, span: 0, cells: {} }] });
             return pfFilterItems(probe).length ? Object.assign({}, worker, { items: [] }) : null;
@@ -8747,8 +8826,8 @@ function pfRowExpanded(worker, row) { return !!pfTeamState.expandedRows[worker.i
 
 function pfPortfolioEngagementNames() {
     const set = {};
-    PORTFOLIO_ENGAGEMENTS.forEach(function (j) { set[j] = true; });
-    pfTeamWorkers.forEach(function (wk) {
+    if (!pfResourceEmptyPortfolio()) PORTFOLIO_ENGAGEMENTS.forEach(function (j) { set[j] = true; });
+    pfWorkersForOpenPortfolio().forEach(function (wk) {
         wk.items.forEach(function (it) {
             if (it.kind !== "unavailability" && it.job) set[it.job] = true;
         });
@@ -10495,6 +10574,22 @@ function pfStartBarInteract(e, it, worker, bar, mode) {
     document.addEventListener("mouseup", onUp);
 }
 
+function pfResourceEmptyState(viewWidth) {
+    const empty = pfEl("div", "PfTeam-empty");
+    if (viewWidth) empty.style.width = viewWidth + "px";
+    empty.innerHTML = `<div class="BlankSlate BlankSlate--fill" role="status">
+        <img class="BlankSlate-image" src="${BLANK_SLATE_PORTFOLIOS_ILLUSTRATION}" alt="" />
+        <div class="BlankSlate-copy">
+            <p class="BlankSlate-main">There is no scheduled work to show for this portfolio.</p>
+            <p class="BlankSlate-sub">To view unassigned work, switch to the engagement view.</p>
+        </div>
+        <div class="BlankSlate-action">
+            <button type="button" class="Btn Btn--primary" onclick="setTeamPivot('engagement')">Engagement view</button>
+        </div>
+    </div>`;
+    return empty;
+}
+
 function pfBuildTodayMarker() {
     const diff = Math.round((PF_TODAY - PF_FIRST_MONDAY) / 86400000);
     const wi = Math.floor(diff / 7);
@@ -10834,7 +10929,7 @@ function pfUaStatsEl(s) {
 }
 function pfUaWorkers() {
     if (pfTeamState.uaLoad !== "loaded") return [];
-    return pfTeamWorkers.filter(function (worker) {
+    return pfWorkersForOpenPortfolio().filter(function (worker) {
         return pfIsUnassigned(worker) && pfRequirementHasVisibleDemand(worker);
     });
 }
@@ -11219,6 +11314,7 @@ function renderGantt(options) {
     const scrollLeft = host.scrollLeft;
     const scrollTop = host.scrollTop;
     inner.innerHTML = "";
+    inner.classList.remove("is-resourceEmpty");
     inner.appendChild(pfBuildHeader());
 
     let rowIndex = 0;
@@ -11276,12 +11372,17 @@ function renderGantt(options) {
     } else {
         const visibleWorkers = pfVisibleWorkers();
         const assigned = visibleWorkers.filter(function (wk) { return !pfIsUnassigned(wk); });
-        assigned.forEach(function (wk) {
-            inner.appendChild(pfBuildWorkerRow(wk, rowIndex++));
-        });
+        if (!assigned.length && pfResourceEmptyPortfolio()) {
+            inner.classList.add("is-resourceEmpty");
+            inner.appendChild(pfResourceEmptyState(host.clientWidth));
+        } else {
+            assigned.forEach(function (wk) {
+                inner.appendChild(pfBuildWorkerRow(wk, rowIndex++));
+            });
+        }
     }
 
-    inner.appendChild(pfBuildTodayMarker());
+    if (!inner.classList.contains("is-resourceEmpty")) inner.appendChild(pfBuildTodayMarker());
     host.scrollLeft = scrollLeft;
     host.scrollTop = scrollTop;
     pfRenderUaPanel();
