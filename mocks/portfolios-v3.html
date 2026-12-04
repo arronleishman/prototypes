@@ -4213,11 +4213,13 @@ const STATUS = { Draft: "secondary", Submitted: "warning", Approved: "success", 
 /* Named for the case: Resource view has no assigned rows, so the Gantt shows the empty state.
    Engagement view is where the unassigned bookings for its one engagement are visible. */
 const PF_RESOURCE_EMPTY_PORTFOLIO = "Resource view empty — unassigned work in Engagement view";
+const PF_NOTHING_PORTFOLIO = "Nothing to show — no scheduled or unassigned work";
 
 const portfolios = {
     starred: [],
     browse: [
         { name: PF_RESOURCE_EMPTY_PORTFOLIO, engagements: 1, totalHours: 36, pctScheduled: 0, starred: false, active: true },
+        { name: PF_NOTHING_PORTFOLIO, engagements: 0, totalHours: 0, pctScheduled: 0, starred: false, active: true },
         { name: "UK Assurance — All offices", match: "all", totalHours: 32920, pctScheduled: 71, starred: false, active: true, dynamic: true },
         { name: "UK Assurance — London Office", match: { geographicalUnit: "London" }, totalHours: 14200, pctScheduled: 76, starred: false, active: true },
         { name: "Corporate Tax — Year end", match: { functionalUnit: "Tax" }, totalHours: 18640, pctScheduled: 64, starred: false, active: true },
@@ -4677,7 +4679,7 @@ function openPortfolio(name, skipPersist) {
     const over = applyPortfolioLimit(name);
     updateStickyOffsets();
     /* This portfolio exists to show the empty Resource view, so open it there. A restored session keeps its tab. */
-    if (!skipPersist && name === PF_RESOURCE_EMPTY_PORTFOLIO) {
+    if (!skipPersist && (name === PF_RESOURCE_EMPTY_PORTFOLIO || name === PF_NOTHING_PORTFOLIO)) {
         pfTeamState.pivot = "resource";
         pfTeamState.uaPanel = "closed";
         pfTeamState.uaLoad = "loaded";
@@ -8410,8 +8412,13 @@ function pfOpenPortfolioName() {
 function pfResourceEmptyPortfolio() {
     return pfOpenPortfolioName() === PF_RESOURCE_EMPTY_PORTFOLIO;
 }
+function pfNothingPortfolio() {
+    return pfOpenPortfolioName() === PF_NOTHING_PORTFOLIO;
+}
 function pfWorkersForOpenPortfolio() {
-    return pfResourceEmptyPortfolio() ? pfResourceEmptyWorkers : pfTeamWorkers;
+    if (pfResourceEmptyPortfolio()) return pfResourceEmptyWorkers;
+    if (pfNothingPortfolio()) return [];
+    return pfTeamWorkers;
 }
 
 const pfTeamState = {
@@ -8826,7 +8833,7 @@ function pfRowExpanded(worker, row) { return !!pfTeamState.expandedRows[worker.i
 
 function pfPortfolioEngagementNames() {
     const set = {};
-    if (!pfResourceEmptyPortfolio()) PORTFOLIO_ENGAGEMENTS.forEach(function (j) { set[j] = true; });
+    if (!pfResourceEmptyPortfolio() && !pfNothingPortfolio()) PORTFOLIO_ENGAGEMENTS.forEach(function (j) { set[j] = true; });
     pfWorkersForOpenPortfolio().forEach(function (wk) {
         wk.items.forEach(function (it) {
             if (it.kind !== "unavailability" && it.job) set[it.job] = true;
@@ -10574,18 +10581,22 @@ function pfStartBarInteract(e, it, worker, bar, mode) {
     document.addEventListener("mouseup", onUp);
 }
 
-function pfResourceEmptyState(viewWidth) {
+function pfResourceEmptyState(viewWidth, withEngagementAction) {
     const empty = pfEl("div", "PfTeam-empty");
     if (viewWidth) empty.style.width = viewWidth + "px";
+    const sub = withEngagementAction
+        ? `<p class="BlankSlate-sub">To view unassigned work, switch to the engagement view.</p>`
+        : "";
+    const action = withEngagementAction
+        ? `<div class="BlankSlate-action"><button type="button" class="Btn Btn--primary" onclick="setTeamPivot('engagement')">Engagement view</button></div>`
+        : "";
     empty.innerHTML = `<div class="BlankSlate BlankSlate--fill" role="status">
         <img class="BlankSlate-image" src="${BLANK_SLATE_PORTFOLIOS_ILLUSTRATION}" alt="" />
         <div class="BlankSlate-copy">
             <p class="BlankSlate-main">There is no scheduled work to show for this portfolio.</p>
-            <p class="BlankSlate-sub">To view unassigned work, switch to the engagement view.</p>
+            ${sub}
         </div>
-        <div class="BlankSlate-action">
-            <button type="button" class="Btn Btn--primary" onclick="setTeamPivot('engagement')">Engagement view</button>
-        </div>
+        ${action}
     </div>`;
     return empty;
 }
@@ -11318,7 +11329,10 @@ function renderGantt(options) {
     inner.appendChild(pfBuildHeader());
 
     let rowIndex = 0;
-    if (pfTeamState.pivot === "engagement") {
+    if (pfNothingPortfolio()) {
+        inner.classList.add("is-resourceEmpty");
+        inner.appendChild(pfResourceEmptyState(host.clientWidth, false));
+    } else if (pfTeamState.pivot === "engagement") {
         pfEnsureUaLoaded();
         const engagementGroups = pfEngagementGroups();
         inner.appendChild(pfBuildEngagementsHeader(engagementGroups));
@@ -11374,7 +11388,7 @@ function renderGantt(options) {
         const assigned = visibleWorkers.filter(function (wk) { return !pfIsUnassigned(wk); });
         if (!assigned.length && pfResourceEmptyPortfolio()) {
             inner.classList.add("is-resourceEmpty");
-            inner.appendChild(pfResourceEmptyState(host.clientWidth));
+            inner.appendChild(pfResourceEmptyState(host.clientWidth, true));
         } else {
             assigned.forEach(function (wk) {
                 inner.appendChild(pfBuildWorkerRow(wk, rowIndex++));
