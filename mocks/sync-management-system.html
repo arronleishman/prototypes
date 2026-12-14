@@ -172,6 +172,45 @@ body { font-family:'Open Sans','Helvetica Neue',Helvetica,Arial,sans-serif; back
 #page-drilldown.active { padding:0; display:flex; flex-direction:column; min-height:0; overflow:hidden; }
 #page-drilldown.active .drilldown { flex:1; min-height:0; }
 #page-preferences.active, #page-runs.active { overflow:auto; max-width:920px; }
+#page-resync.active { overflow:auto; max-width:960px; }
+.resync-run { border-top:1px solid var(--border-subtle); }
+.resync-run:first-child { border-top:0; }
+.resync-run summary {
+  display:flex; align-items:center; gap:12px; cursor:pointer; list-style:none;
+  padding:12px 0; font-size:13px; color:var(--text-default);
+}
+.resync-run summary::-webkit-details-marker { display:none; }
+.resync-run summary::before { content:'\25B8'; color:var(--text-disabled); width:12px; flex-shrink:0; }
+.resync-run[open] summary::before { content:'\25BE'; }
+.resync-run__when { font-weight:600; }
+.resync-run__meta { color:var(--text-subtle); flex:1; min-width:0; }
+.resync-jobs { width:100%; border-collapse:collapse; font-size:13px; margin:0 0 8px; }
+.resync-jobs th { font-size:11px; font-weight:700; color:var(--text-subtle); text-align:left; padding:8px 12px; background:var(--surface-subtle-light); }
+.resync-jobs td { padding:8px 12px; text-align:left; vertical-align:middle; }
+.resync-jobs tbody tr:nth-child(odd) { background:var(--surface-subtle-light); }
+.resync-jobs .cell-strong { font-weight:600; }
+.resync-more { padding:4px 12px 12px; font-size:12px; color:var(--text-subtle); }
+/* Toast — Components/Common Patterns/Toast (b-toast, solid, b-toaster-top-center).
+   DEV: <toast variant title body toaster="b-toaster-top-center" solid /> */
+.b-toaster.b-toaster-top-center { position:fixed; top:0; left:.5rem; right:.5rem; z-index:1100; height:0; margin:0; padding:0; overflow:visible; }
+.b-toaster.b-toaster-top-center[hidden] { display:none !important; }
+.b-toaster-top-center .b-toaster-slot { position:absolute; top:.5rem; left:0; right:0; width:100%; max-width:350px; margin-left:auto; margin-right:auto; }
+.b-toast { display:block; position:relative; max-width:350px; border-radius:var(--radius); z-index:1; }
+.b-toast .toast { display:block; opacity:1; max-width:350px; font-size:var(--font-size-medium); background:var(--surface-default); border:1px solid var(--border-subtle); border-radius:var(--radius); box-shadow:0 .25rem .75rem rgba(0,0,0,.1); }
+.b-toast .toast-header { display:flex; align-items:center; padding:.25rem .75rem; border-bottom:1px solid var(--border-subtle); font-weight:var(--font-weight-semibold); }
+.b-toast .toast-header .mr-auto { margin-right:auto; }
+.b-toast .toast-body { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:.75rem; }
+.b-toast .close { margin-left:.5rem; padding:0; border:0; background:transparent; font-size:1.5rem; font-weight:700; line-height:1; color:inherit; opacity:.5; cursor:pointer; }
+.b-toast .close:hover { opacity:.75; }
+.b-toast-primary.b-toast-solid .toast { background:var(--primary-subtle); color:var(--primary-strong); border-color:var(--border-primary-subtle); }
+.b-toast-primary .toast-header { background:var(--primary-accent); border-bottom-color:var(--border-primary-subtle); }
+.b-toast-success.b-toast-solid .toast { background:var(--success-subtle); color:var(--text-success-dark); border-color:var(--border-success-subtle); }
+.b-toast-success .toast-header { background:var(--border-success-subtle); border-bottom-color:var(--border-success-subtle); }
+.b-toast-warning.b-toast-solid .toast { background:var(--warning-subtle); color:var(--text-warning-strong); border-color:var(--border-warning-subtle); }
+.b-toast-warning .toast-header { background:var(--border-warning-subtle); border-bottom-color:var(--border-warning-subtle); }
+.b-toast-danger.b-toast-solid .toast { background:var(--danger-subtle); color:var(--danger); border-color:var(--border-danger-subtle); }
+.b-toast-danger .toast-header { background:var(--border-danger-subtle); border-bottom-color:var(--border-danger-subtle); }
+
 .prefs-card, .runs-card { background:var(--surface-default); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); padding:20px 24px; margin-bottom:20px; box-shadow:var(--shadow-card); }
 .prefs-card h2, .runs-card h2 { font-size:16px; font-weight:700; margin:0 0 4px; color:var(--text-default); }
 .prefs-card p, .runs-card p { font-size:13px; color:var(--text-subtle); margin:0 0 16px; line-height:1.45; }
@@ -379,6 +418,25 @@ tr:hover td { background:#f8f8f8; }
   -webkit-overflow-scrolling:touch;
 }
 .project-table-wrap table tr { cursor:pointer; }
+/* Pagination — portfolio mock GenericTable footer + PaginationControls, laid out like the build (summary left, pages right).
+   DEV: <generic-table> pagination slot → PaginationControls.mjs */
+.project-list .GenericTable-footer {
+  display:flex; justify-content:space-between; align-items:center; gap:12px; flex-shrink:0;
+  padding:10px 12px 8px; background:var(--surface-default); border-top:1px solid var(--border-subtle);
+}
+.GenericTable-rowSummary { font-size:var(--font-size-small); font-weight:var(--font-weight-regular); color:var(--text-subtle); white-space:nowrap; }
+.project-list .pagination { display:flex; padding-left:0; margin:0; list-style:none; align-items:center; }
+.PaginationControls-listItem { overflow:visible; }
+.PaginationControls-button {
+  border-radius:var(--radius); margin-left:1px; margin-right:1px; min-width:38px; min-height:35px;
+  justify-content:center; padding:7px 12px; font-weight:var(--font-weight-semibold);
+  border:1px solid var(--surface-primary); background:var(--surface-default); color:var(--surface-primary);
+  cursor:pointer; display:inline-flex; align-items:center; line-height:1.25; font-family:inherit; font-size:var(--font-size-medium);
+}
+.PaginationControls-button:hover:not(:disabled):not(.active) { background:var(--primary-subtle); color:var(--primary-emphasis); }
+.PaginationControls-button.active, .PaginationControls-button.active:hover { background:var(--surface-primary); color:var(--text-inverse); border-color:var(--surface-primary); }
+.PaginationControls-button:disabled { opacity:.5; cursor:not-allowed; color:var(--text-subtle); border-color:var(--border-default); background:var(--surface-default); }
+.PaginationControls-ellipsis { height:35px; padding:6px 3px; margin-left:-1px; user-select:none; font-size:1rem; line-height:1.5; color:var(--text-subtle); display:flex; align-items:center; }
 /* Fill the left panel when wide; scroll when narrow. Cell/header styling → .GenericTable-table (below) */
 #project-table { table-layout:auto; width:100%; min-width:720px; max-width:none; }
 #project-table colgroup { display:none; }
@@ -905,6 +963,28 @@ td { border-bottom:1px solid var(--surface-subtle-dark); }
   content:''; position:absolute; left:3px; top:6px; width:8px; height:2px; background:var(--text-inverse);
 }
 .sel-check:focus-visible { outline:3px solid var(--primary-accent); outline-offset:0; }
+/* Header select-all → portfolios TableSelect menu (this page / all rows). */
+#project-table thead th.sel-col { overflow:visible; z-index:3; }
+#project-table thead th.sel-col:has(.TableSelect-menu:not([hidden])) { z-index:6; }
+.TableSelect { position:relative; display:inline-flex; align-items:center; justify-content:center; }
+.TableSelect-menu {
+  position:fixed; z-index:80; min-width:248px; margin:0; padding:4px 0;
+  background:var(--surface-default); border:1px solid var(--border-subtle);
+  border-radius:var(--radius); box-shadow:0 2px 4px 2px rgb(178 178 178 / 30%);
+}
+.TableSelect-menu[hidden] { display:none !important; }
+.TableSelect-menu::before, .TableSelect-menu::after {
+  content:""; position:absolute; left:var(--select-arrow-left, 8px); border:6px solid transparent;
+}
+.TableSelect-menu::before { top:-7px; border-bottom-color:var(--border-subtle); border-top:0; }
+.TableSelect-menu::after { top:-6px; border-bottom-color:var(--surface-default); border-top:0; }
+.TableSelect-item {
+  display:block; width:100%; margin:0; padding:8px 14px; border:0; background:transparent;
+  font-family:inherit; font-size:var(--font-size-medium); line-height:21px;
+  color:var(--text-default); text-align:left; cursor:pointer; white-space:nowrap;
+}
+.TableSelect-item:hover, .TableSelect-item:focus { background:var(--surface-primary); color:var(--text-inverse); outline:none; }
+.RowMenu-divider { height:1px; background:var(--border-subtle); margin:4px 0; }
 .project-table-wrap table tr.is-checked td { background:var(--primary-subtle); }
 .project-table-wrap table tr.is-checked:hover td { background:var(--primary-accent); }
 .detail-multi { display:none; flex:1 1 auto; min-height:0; flex-direction:column; background:var(--surface-default); }
@@ -1311,6 +1391,11 @@ td { border-bottom:1px solid var(--surface-subtle-dark); }
         <span class="nav__label">Reconciliation Runs</span>
         <span class="nav__status-dot" id="nav-runs-indicator" hidden aria-label="Reconciliation running"></span>
       </button>
+      <button class="nav__item" data-view="4" id="nav-resync" onclick="switchTab(4)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        <span class="nav__label">Resync Runs</span>
+        <span class="nav__status-dot" id="nav-resync-indicator" hidden aria-label="Resync in progress"></span>
+      </button>
     </nav>
   </aside>
   <!-- DEV: Nav → Components/Common Patterns/Sidebar. Active state: --primary-subtle, --primary (tokens).
@@ -1542,7 +1627,7 @@ td { border-bottom:1px solid var(--surface-subtle-dark); }
       <div class="project-table-wrap">
         <table id="project-table" class="GenericTable-table GenericTable-table--dense">
           <thead class="GenericTable-tableHead"><tr>
-            <th class="GenericTable-selectionHeaderCell sel-col" title="Select all"><input type="checkbox" class="sel-check" id="bulk-check-all" aria-label="Select all projects" onchange="toggleBulkAll(this.checked)"></th>
+            <th class="GenericTable-selectionHeaderCell sel-col"><div class="TableSelect"><input type="checkbox" class="sel-check" id="bulk-check-all" aria-label="Select projects" aria-haspopup="menu" aria-expanded="false" title="Choose which projects to select" onclick="onProjectSelectAllClick(event)"><div class="TableSelect-menu" id="projectSelectMenu" role="menu" hidden></div></div></th>
             <th class="GenericTable-headerCell" scope="col" data-sort-idx="0" onclick="sortProjects(0)"><div class="GenericTable-headerCellContent"><span class="GenericTable-sortIcon sort-ind" aria-hidden="true"></span><span>Project</span></div></th>
             <th class="GenericTable-headerCell" scope="col" data-sort-idx="1" onclick="sortProjects(1)"><div class="GenericTable-headerCellContent"><span class="GenericTable-sortIcon sort-ind" aria-hidden="true"></span><span>Functional unit</span></div></th>
             <th class="GenericTable-headerCell" scope="col" data-sort-idx="2" onclick="sortProjects(2)" title="Resource requirements whose latest sync attempt failed"><div class="GenericTable-headerCellContent"><span class="GenericTable-sortIcon sort-ind" aria-hidden="true"></span><span>Failures</span></div></th>
@@ -1551,7 +1636,9 @@ td { border-bottom:1px solid var(--surface-subtle-dark); }
           <tbody></tbody>
         </table>
       </div>
+      <div id="project-pagination"></div>
       <!-- DEV: #project-table → Components/Tables/Generic Table. Empty state → blankSlateTableRow() → <blank-slate>.
+           #project-pagination → GenericTable footer + PaginationControls (same as the portfolio table).
            Status/direction/failure cells → Components/Badge (badge-success, badge-danger--highlighted, badge-pill).
            Row tooltip → Components/Tooltip. Selected row → --primary-subtle surface token. -->
     </div>
@@ -1727,9 +1814,34 @@ td { border-bottom:1px solid var(--surface-subtle-dark); }
   </div>
 </div>
 
+<div class="page" id="page-resync">
+  <div class="runs-card">
+    <h2>Resync runs</h2>
+    <p>In progress and the last 30 days. Every super user sees the same runs.</p>
+    <div id="resync-runs-list"></div>
+  </div>
+</div>
+
     </div><!-- /.views -->
   </div><!-- /.main -->
 </div><!-- /.app -->
+
+<div class="b-toaster b-toaster-top-center" id="resync-toaster" hidden>
+  <div class="b-toaster-slot">
+    <div class="b-toast b-toast-solid b-toast-primary" id="resync-toast">
+      <div class="toast show" role="status" aria-live="polite">
+        <header class="toast-header">
+          <strong class="mr-auto" id="resync-toast-title">Resync in progress</strong>
+          <button type="button" class="close" onclick="hideResyncToast()" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        </header>
+        <div class="toast-body" id="resync-toast-body">
+          <span id="resync-toast-text"></span>
+          <button type="button" class="Btn btn Btn-link btn-outline-primary border-0 bg-transparent is-small" id="ds-toast-action" onclick="openResyncFromToast()">View run</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="tip" id="tip"></div>
 <div id="fail-popover" class="fail-popover" role="tooltip" aria-hidden="true"></div>
 <!-- DEV: #fail-popover → Components/Popovers (Bootstrap popover) + Components/Badge in trigger cell. -->
@@ -1773,6 +1885,7 @@ td { border-bottom:1px solid var(--surface-subtle-dark); }
     <a onclick="helpScrollTo('hg-drilldown')">Project Drilldown</a>
     <a onclick="helpScrollTo('hg-prefs')">Preferences</a>
     <a onclick="helpScrollTo('hg-runs')">Reconciliation Runs</a>
+    <a onclick="helpScrollTo('hg-resync')">Resync runs</a>
   </div>
   <div class="help-body" id="help-body">
     <p>The Sync Management Service reads a report database entirely in your browser (using SQL.js) and presents real-time sync health between Workday and Dayshape. Nothing is uploaded to a server.</p>
@@ -1825,6 +1938,10 @@ td { border-bottom:1px solid var(--surface-subtle-dark); }
     <span class="hg-anchor" id="hg-runs"></span>
     <h2>Reconciliation Runs</h2>
     <p>Shows the latest reconciliation status with a quiet Running label (no spinner). A super user can stop an in-progress run here only — the whole reconciliation, not a single project. The last completed timestamp also appears on Project Drilldown.</p>
+
+    <span class="hg-anchor" id="hg-resync"></span>
+    <h2>Resync runs</h2>
+    <p>After you confirm a resync, the projects leave the selection and the run continues on <strong>Resync runs</strong>. You can leave the page. Each run lists the projects in it, with a status of in progress, completed, completed with warnings, or completed with errors. <strong>Open</strong> jumps to that project on Sync Operations. A clean completion marks the project matched on Project Drilldown and moves the Executive Summary counts.</p>
   </div>
 </div>
 
@@ -1861,6 +1978,7 @@ let _projectFailureMap = {};
 let _projectFailureRpls = {};
 let _projectRplFailCount = {};
 let _projectMismatchRplCount = {};
+let _resyncInSync = {};
 let _rplLatestByKey = {};
 let rplSort = { key: 'severity', asc: false };
 let _rebroadcastStateByProject = {};
@@ -2179,6 +2297,7 @@ function failedRplCount(r) {
 }
 function mismatchRplCount(r) {
   const key = normWid(r.project_wid);
+  if (_resyncInSync[key]) return 0;
   if (r._mismatchRplCount != null) return r._mismatchRplCount;
   return _projectMismatchRplCount[key] || 0;
 }
@@ -2651,8 +2770,8 @@ async function loadDB(arrayBuffer, isGz, opts) {
     if (metaClient && metaClient.value) {
       const title = metaClient.value.toUpperCase() + (metaEnv ? ' ' + metaEnv.value.toUpperCase() : '') + ' \u2014 Sync Management Service';
       _baseReportTitle = title;
-      document.getElementById('report-title').textContent = (currentView === 2 || currentView === 3)
-        ? (currentView === 2 ? 'Preferences' : 'Reconciliation Runs')
+      document.getElementById('report-title').textContent = (currentView >= 2 && currentView <= 4)
+        ? (currentView === 2 ? 'Preferences' : currentView === 3 ? 'Reconciliation Runs' : 'Resync Runs')
         : title;
       document.title = title;
     }
@@ -2684,6 +2803,7 @@ async function loadDB(arrayBuffer, isGz, opts) {
 
 
     projectsRendered = false;  // ready for lazy render on tab switch
+    seedResyncHistory();
     buildProjectMetaMaps();
     // Reset drilldown filters for the newly loaded dataset
     selectedProjectWid = null;
@@ -2731,6 +2851,7 @@ function updateTopbarForView(idx) {
   if (titleEl) {
     if (idx === 2) titleEl.textContent = 'Preferences';
     else if (idx === 3) titleEl.textContent = 'Reconciliation Runs';
+    else if (idx === 4) titleEl.textContent = 'Resync Runs';
     else titleEl.textContent = _baseReportTitle;
   }
   if (idx === 2) updatePrefsDirtyState();
@@ -2759,6 +2880,7 @@ async function switchTab(idx) {
     prepareRunsViewDemo();
     renderRunsPage();
   }
+  if (idx === 4) renderResyncPage();
 }
 
 // ============================================================
@@ -3270,12 +3392,13 @@ function sortSummary(col) {
 }
 
 // ============================================================
-// PROJECT TABLE — virtualised rendering
+// PROJECT TABLE — paged (PaginationControls, 100 rows per page)
 // ============================================================
-const PROJECT_PAGE_SIZE = 200;      // rows rendered per batch
-let _projectRows = [];               // full query result cache
-let _projectRendered = 0;            // how many rows are in the DOM
-let _projectTotal = 0;               // total matching rows
+const PROJECT_PAGE_SIZE = 100;
+const PROJECT_MAX_PAGE_NUMBERS = 5;
+let _projectRows = [];
+let _projectPage = 1;
+let _projectTotal = 0;
 let _filterTimer = null;             // debounce handle
 
 function queryProjects() {
@@ -3327,7 +3450,6 @@ function queryProjects() {
     });
   }
   _projectTotal = _projectRows.length;
-  _projectRendered = 0;
   _projectByWid = new Map(_projectRows.map(r => [r.project_wid, r]));
   // Selection only ever covers what the list currently shows (search/filter changes drop hidden picks)
   let pruned = false;
@@ -3370,36 +3492,79 @@ function projectRowHtml(r) {
     '<td>' + reconCell + '</td></tr>';
 }
 
-function appendProjectBatch() {
-  const tbody = document.querySelector('#project-table tbody');
-  const end = Math.min(_projectRendered + PROJECT_PAGE_SIZE, _projectTotal);
-  if (_projectRendered >= end) return;
-  const fragment = _projectRows.slice(_projectRendered, end).map(projectRowHtml).join('');
-  tbody.insertAdjacentHTML('beforeend', fragment);
-  _projectRendered = end;
-  updateProjectCount();
+function projectPageCount() {
+  return Math.max(1, Math.ceil(_projectTotal / PROJECT_PAGE_SIZE));
 }
-
-function updateProjectCount() {
-  let el = document.getElementById('project-count');
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'project-count';
-    el.style.cssText = 'padding:4px 12px;font-size:11px;color:#6a708f;border-top:1px solid #eef0f3;';
-    document.querySelector('.project-list').appendChild(el);
-  }
-  if (_projectRendered < _projectTotal) {
-    el.textContent = 'Showing ' + _projectRendered.toLocaleString() + ' of ' + _projectTotal.toLocaleString() + ' projects (scroll for more)';
-  } else {
-    el.textContent = _projectTotal.toLocaleString() + ' projects';
-  }
+function nearStartOfRange(currentPage) {
+  return currentPage >= 1 && currentPage <= PROJECT_MAX_PAGE_NUMBERS - 2;
 }
-
-function renderProjectTable() {
-  if (!DB) return;
-  queryProjects();
+function nearEndOfRange(currentPage, pages) {
+  return pages <= PROJECT_MAX_PAGE_NUMBERS || (pages - currentPage) < PROJECT_MAX_PAGE_NUMBERS - 2;
+}
+function pageRange(nextNumber, limit, pages) {
+  const range = new Array(limit);
+  range[0] = 1;
+  let n = nextNumber, i = 1;
+  while (i < limit - 1) { range[i] = n; i++; n++; }
+  range[limit - 1] = pages;
+  return range;
+}
+function nextPageNumberAfterOne(currentPage, pages) {
+  if (pages <= PROJECT_MAX_PAGE_NUMBERS || nearStartOfRange(currentPage)) return 2;
+  if (nearEndOfRange(currentPage, pages)) return Math.min(currentPage - 1, pages - (PROJECT_MAX_PAGE_NUMBERS - 2));
+  return currentPage - 1;
+}
+function pageNumberButtons(currentPage, pages) {
+  const next = nextPageNumberAfterOne(currentPage, pages);
+  const limit = pages <= PROJECT_MAX_PAGE_NUMBERS ? pages : PROJECT_MAX_PAGE_NUMBERS;
+  return pageRange(next, limit, pages);
+}
+function projectPaginationHtml() {
+  if (!_projectTotal) return '';
+  const pages = projectPageCount();
+  const current = _projectPage;
+  const start = ((current - 1) * PROJECT_PAGE_SIZE) + 1;
+  const end = Math.min(_projectTotal, current * PROJECT_PAGE_SIZE);
+  const summary = '<span class="GenericTable-rowSummary">Showing ' + start.toLocaleString() + '-' + end.toLocaleString() + ' of ' + _projectTotal.toLocaleString() + '</span>';
+  if (pages <= 1) return '<div class="GenericTable-footer mt-3">' + summary + '</div>';
+  const nums = pageNumberButtons(current, pages);
+  const first = nums[0];
+  const last = nums[nums.length - 1];
+  const internal = pages > 2 ? nums.slice(1, nums.length - 1) : [];
+  const showLead = !nearStartOfRange(current) && pages > PROJECT_MAX_PAGE_NUMBERS;
+  const showTrail = !nearEndOfRange(current, pages) || (current === PROJECT_MAX_PAGE_NUMBERS - 1 && pages > PROJECT_MAX_PAGE_NUMBERS);
+  const pageBtn = function(n) {
+    return '<li class="PaginationControls-listItem"><button type="button" class="Btn btn btn-outline-primary PaginationControls-button' + (n === current ? ' active' : '') + '" title="Go to page ' + n + '" aria-label="Go to page ' + n + '"' + (n === current ? ' aria-pressed="true"' : '') + ' onclick="goToProjectPage(' + n + ')">' + n.toLocaleString() + '</button></li>';
+  };
+  const ellipsis = '<li class="PaginationControls-listItem"><div class="PaginationControls-ellipsis">...</div></li>';
+  return '<div class="GenericTable-footer mt-3">' + summary +
+    '<nav aria-label="Pagination Controls">' +
+      '<ul class="pagination">' +
+        '<li class="PaginationControls-listItem"><button type="button" class="Btn btn btn-outline-primary PaginationControls-button" title="Go to previous page" aria-label="Go to previous page"' + (current <= 1 ? ' disabled' : '') + ' onclick="goToProjectPage(' + (current - 1) + ')">&lt;</button></li>' +
+        pageBtn(first) +
+        (showLead ? ellipsis : '') +
+        internal.map(pageBtn).join('') +
+        (showTrail ? ellipsis : '') +
+        (pages > 1 ? pageBtn(last) : '') +
+        '<li class="PaginationControls-listItem"><button type="button" class="Btn btn btn-outline-primary PaginationControls-button" title="Go to next page" aria-label="Go to next page"' + (current >= pages ? ' disabled' : '') + ' onclick="goToProjectPage(' + (current + 1) + ')">&gt;</button></li>' +
+      '</ul></nav></div>';
+}
+function updateProjectPagination() {
+  const el = document.getElementById('project-pagination');
+  if (el) el.innerHTML = projectPaginationHtml();
+}
+function goToProjectPage(page) {
+  closeProjectSelectMenu();
+  const pages = projectPageCount();
+  if (page < 1 || page > pages || page === _projectPage) return;
+  _projectPage = page;
+  paintProjectPage();
+}
+function paintProjectPage() {
   const tbody = document.querySelector('#project-table tbody');
-  tbody.innerHTML = '';
+  if (!tbody) return;
+  const pages = projectPageCount();
+  if (_projectPage > pages) _projectPage = pages;
   if (!_projectTotal) {
     tbody.innerHTML = blankSlateTableRow(5, {
       image: BLANK_SLATE_IMG.search,
@@ -3407,25 +3572,23 @@ function renderProjectTable() {
       main: 'No projects found',
       sub: 'Try adjusting your search, business unit, or filter settings.'
     });
-    updateProjectCount();
-    return;
+  } else {
+    const start = (_projectPage - 1) * PROJECT_PAGE_SIZE;
+    tbody.innerHTML = _projectRows.slice(start, start + PROJECT_PAGE_SIZE).map(projectRowHtml).join('');
+    const wrap = document.querySelector('.project-table-wrap');
+    if (wrap) wrap.scrollTop = 0;
   }
-  appendProjectBatch();
+  updateProjectPagination();
   updateProjectSortHeaders();
   updateBulkUI();
 }
 
-// Infinite-scroll: append next batch when near the bottom
-(function() {
-  const wrap = document.querySelector('.project-table-wrap');
-  if (!wrap) return;
-  wrap.addEventListener('scroll', function() {
-    if (_projectRendered >= _projectTotal) return;
-    if (wrap.scrollTop + wrap.clientHeight >= wrap.scrollHeight - 100) {
-      appendProjectBatch();
-    }
-  });
-})();
+function renderProjectTable() {
+  if (!DB) return;
+  _projectPage = 1;
+  queryProjects();
+  paintProjectPage();
+}
 
 var _sortSvgBoth = '<svg viewBox="0 0 10 12" width="10" height="12" fill="none" aria-hidden="true"><path fill="currentColor" d="M5 1.5 8.5 6H1.5L5 1.5z"/><path fill="currentColor" opacity=".35" d="M5 10.5 1.5 7h7L5 10.5z"/></svg>';
 var _sortSvgUp = '<svg viewBox="0 0 10 12" width="10" height="12" fill="none" aria-hidden="true"><path fill="currentColor" d="M5 2 8.5 7H1.5L5 2z"/></svg>';
@@ -3700,6 +3863,7 @@ function updateDetailTabCounts() {
 }
 
 function isRplMismatch(r, idx, prefs) {
+  if (selectedProjectWid && _resyncInSync[normWid(selectedProjectWid)]) return false;
   prefs = prefs || getReconPrefs();
   if (r.role_match === 0 || r.worker_match === 0 || r.hours_match === 0) return true;
   if (r.diff_type && r.diff_type !== 'Both') return true;
@@ -3786,9 +3950,10 @@ function renderRplSyncHealth() {
   const thead = document.getElementById('rpl-thead');
   const pwid = normWid(selectedProjectWid);
   const prefs = getReconPrefs();
+  const inSync = !!_resyncInSync[pwid];
   let rpls = _selectedRpls.slice();
   rpls = sortRplRows(rpls, prefs);
-  const mismatchN = rpls.filter((r, idx) => isRplMismatch(r, idx, prefs)).length;
+  const mismatchN = inSync ? 0 : rpls.filter((r, idx) => isRplMismatch(r, idx, prefs)).length;
 
   renderReconRunBanner();
   if (thead) thead.innerHTML = buildRplThead(prefs);
@@ -3817,23 +3982,26 @@ function renderRplSyncHealth() {
     const key = pwid + ':' + (r.rpl_wid || ('idx-' + idx));
     const latest = _rplLatestByKey[key];
     const refId = latest?.refId || null;
-    const presence = presenceLabel(r.diff_type);
+    const presence = presenceLabel(inSync ? 'Both' : r.diff_type);
     const extra = deriveExtraDims(r, idx, _selProj);
+    const roleM = inSync ? 1 : r.role_match;
+    const workerM = inSync ? 1 : r.worker_match;
+    const hoursM = inSync ? 1 : r.hours_match;
     const widCell = copyableId(r.rpl_wid, 'Click to copy Resource Requirement ID');
     const refCell = refId
       ? '<span class="code-chip" title="' + escHtml(refId) + '">' + escHtml(formatReferenceId(refId) || refId) + '</span>'
       : '<span class="cell-muted">\u2014</span>';
     let extraCols = '';
-    if (prefs.grade) extraCols += compactDimCell('Grade', extra.gradeMatch, extra.dsGrade, extra.wdGrade);
-    if (prefs.fu) extraCols += compactDimCell('Functional Unit', extra.fuMatch, extra.dsFu, extra.wdFu);
-    if (prefs.geo) extraCols += compactDimCell('Geographical Unit', extra.geoMatch, extra.dsGeo, extra.wdGeo);
+    if (prefs.grade) extraCols += compactDimCell('Grade', inSync ? 1 : extra.gradeMatch, extra.dsGrade, extra.wdGrade);
+    if (prefs.fu) extraCols += compactDimCell('Functional Unit', inSync ? 1 : extra.fuMatch, extra.dsFu, extra.wdFu);
+    if (prefs.geo) extraCols += compactDimCell('Geographical Unit', inSync ? 1 : extra.geoMatch, extra.dsGeo, extra.wdGeo);
     return '<tr>' +
       '<td>' + widCell + '</td>' +
       '<td>' + refCell + '</td>' +
       '<td><span class="badge badge-pill ' + presence.cls + '">' + presence.label + '</span></td>' +
-      '<td style="text-align:center" class="' + matchClass(r.role_match) + '">' + matchText(r.role_match) + '</td>' +
-      '<td style="text-align:center" class="' + matchClass(r.worker_match) + '">' + matchText(r.worker_match) + '</td>' +
-      '<td style="text-align:center" class="' + matchClass(r.hours_match) + '">' + matchText(r.hours_match) + '</td>' +
+      '<td style="text-align:center" class="' + matchClass(roleM) + '">' + matchText(roleM) + '</td>' +
+      '<td style="text-align:center" class="' + matchClass(workerM) + '">' + matchText(workerM) + '</td>' +
+      '<td style="text-align:center" class="' + matchClass(hoursM) + '">' + matchText(hoursM) + '</td>' +
       extraCols +
     '</tr>';
   }).join('');
@@ -4175,6 +4343,8 @@ function renderReconRunBanner() {
   let status = '';
   if (projectRunning) {
     status = ' <span class="badge badge-pill badge-secondary">Running for this project</span>';
+  } else if (selectedProjectWid && _resyncInSync[normWid(selectedProjectWid)]) {
+    status = ' <span class="badge badge-pill badge-success">In sync after resync</span>';
   }
   const title = projectRunning
     ? 'Reconciliation is running for this project'
@@ -4486,35 +4656,45 @@ function confirmResyncPlan() {
   if (_bulkFlow.phase === 'confirm') { confirmBulkResync(); return; }
   if (!_selProj || !_selProj.project_wid) return;
   const key = normWid(_selProj.project_wid);
+  const proj = _selProj;
   closeResyncModal();
   _rebroadcastStateByProject[key] = { phase: 'running', ts: Date.now() };
   renderSyncOpsChrome();
-
-  window.setTimeout(function() {
-    if (!_selProj || normWid(_selProj.project_wid) !== key) return;
-    const mode = getProjectDirectionMode(_selProj.project_wid);
-    if (mode === 'none' || mode === 'inbound') {
-      _rebroadcastStateByProject[key] = {
-        phase: 'failed',
-        ts: Date.now(),
-        message: 'No outbound channel for this project'
-      };
-      renderSyncOpsChrome();
-      return;
-    }
-    _rebroadcastStateByProject[key] = { phase: 'success', ts: Date.now() };
-    queuePendingAttempt(key, buildMockResyncAttempt(_selProj));
-    renderSyncOpsChrome();
-    updateDetailTabCounts();
-    // Clear success chrome after a beat so the primary action returns to ready
-    window.setTimeout(function() {
-      const cur = _rebroadcastStateByProject[key];
-      if (cur && cur.phase === 'success') {
+  startResyncRun([{
+    wid: proj.project_wid,
+    name: proj.wd_project || proj.wd_project_id || 'Project',
+    code: proj.wd_project_id || '',
+    jobId: _selectedJobId || ''
+  }], {
+    respectChannel: true,
+    onDone: function(run) {
+      const job = run.jobs[0];
+      if (!job) return;
+      if (normWid(selectedProjectWid) !== key) {
         _rebroadcastStateByProject[key] = { phase: 'idle', ts: null };
-        renderSyncOpsChrome();
+        return;
       }
-    }, 4000);
-  }, 1400);
+      if (job.status === 'errors') {
+        _rebroadcastStateByProject[key] = {
+          phase: 'failed',
+          ts: Date.now(),
+          message: 'No outbound channel for this project'
+        };
+      } else {
+        _rebroadcastStateByProject[key] = { phase: 'success', ts: Date.now() };
+        queuePendingAttempt(key, buildMockResyncAttempt(proj));
+        updateDetailTabCounts();
+        window.setTimeout(function() {
+          const cur = _rebroadcastStateByProject[key];
+          if (cur && cur.phase === 'success') {
+            _rebroadcastStateByProject[key] = { phase: 'idle', ts: null };
+            renderSyncOpsChrome();
+          }
+        }, 4000);
+      }
+      renderSyncOpsChrome();
+    }
+  });
 }
 
 function buildMockResyncAttempt(p) {
@@ -4543,6 +4723,270 @@ function queuePendingAttempt(widKey, attempt) {
 }
 
 // ============================================================
+// RESYNC RUNS
+// Queued work lives here, not on the selected-projects panel. Shared across super users.
+// Status per project: progress | completed | warnings | errors.
+// ============================================================
+let _resyncRuns = [];
+let _resyncSeeded = false;
+let _resyncFocusId = null;
+let _resyncToastTimer = null;
+const RESYNC_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+const RESYNC_ROW_CAP = 50;
+
+function resyncOutcome(i, n, wid, respectChannel) {
+  if (respectChannel) {
+    const mode = getProjectDirectionMode(wid);
+    if (mode === 'none' || mode === 'inbound') return 'errors';
+  }
+  if (n <= 1) return 'completed';
+  if (i > 0 && i % 17 === 0) return 'errors';
+  if (i > 0 && i % 7 === 0) return 'warnings';
+  return 'completed';
+}
+
+function resyncStatusBadge(status) {
+  if (status === 'progress') return '<span class="badge badge-pill badge-secondary">In progress</span>';
+  if (status === 'warnings') return '<span class="badge badge-pill badge-warning">Completed with warnings</span>';
+  if (status === 'errors') return '<span class="badge badge-pill badge-danger">Completed with errors</span>';
+  return '<span class="badge badge-pill badge-success">Completed</span>';
+}
+
+function runRollup(run) {
+  const jobs = run.jobs;
+  const done = jobs.filter(function(j) { return j.status !== 'progress'; }).length;
+  if (done < jobs.length) return { label: 'In progress', cls: 'badge-secondary', done: done, live: true };
+  if (jobs.some(function(j) { return j.status === 'errors'; })) return { label: 'Completed with errors', cls: 'badge-danger', done: done, live: false };
+  if (jobs.some(function(j) { return j.status === 'warnings'; })) return { label: 'Completed with warnings', cls: 'badge-warning', done: done, live: false };
+  return { label: 'Completed', cls: 'badge-success', done: done, live: false };
+}
+
+function formatResyncWhen(ts) {
+  try {
+    return new Date(ts).toLocaleString('en-GB', {
+      day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC'
+    }) + ' UTC';
+  } catch (_) {
+    return '';
+  }
+}
+
+function markProjectInSync(wid) {
+  const key = normWid(wid);
+  if (_resyncInSync[key]) return;
+  const row = (_projectByWid && _projectByWid.get(wid)) || null;
+  const had = row
+    ? (row._mismatchRplCount != null ? row._mismatchRplCount : (_projectMismatchRplCount[key] || 0))
+    : (_projectMismatchRplCount[key] || 0);
+  _resyncInSync[key] = Date.now();
+  _projectMismatchRplCount[key] = 0;
+  if (row) row._mismatchRplCount = 0;
+  _projectReconStateByWid[key] = { phase: 'idle', lastAt: new Date().toISOString() };
+  if (had > 0 && summaryData.length) {
+    const latest = summaryData[summaryData.length - 1];
+    const matched = Number(latest.matched_projects);
+    if (!Number.isNaN(matched)) latest.matched_projects = matched + 1;
+    const total = Number(latest.total_projects);
+    if (total) latest.matched_pct = Math.round((Number(latest.matched_projects) / total) * 1000) / 10;
+    const plan = Number(latest.plan_mismatch_projects);
+    if (plan > 0) latest.plan_mismatch_projects = plan - 1;
+  }
+}
+
+function paintResyncRecon() {
+  document.querySelectorAll('#project-table tbody tr[data-project-wid]').forEach(function(tr) {
+    const wid = tr.getAttribute('data-project-wid');
+    if (!_resyncInSync[normWid(wid)]) return;
+    const tds = tr.querySelectorAll('td');
+    const cell = tds[tds.length - 1];
+    if (cell && !cell.querySelector('.cell-ok')) cell.innerHTML = '<span class="cell-ok">Matched</span>';
+  });
+  if (selectedProjectWid && _resyncInSync[normWid(selectedProjectWid)] && _selProj) {
+    renderRplSyncHealth();
+    renderReconRunBanner();
+    updateDetailTabCounts();
+  }
+}
+
+function updateResyncNav() {
+  const nav = document.getElementById('nav-resync');
+  const dot = document.getElementById('nav-resync-indicator');
+  const live = _resyncRuns.some(function(r) { return runRollup(r).live; });
+  if (nav) nav.classList.toggle('is-running', live);
+  if (dot) {
+    dot.hidden = !live;
+    dot.setAttribute('aria-hidden', live ? 'false' : 'true');
+  }
+}
+
+function hideResyncToast() {
+  const el = document.getElementById('resync-toaster');
+  if (el) el.hidden = true;
+  if (_resyncToastTimer) { clearTimeout(_resyncToastTimer); _resyncToastTimer = null; }
+}
+
+function showResyncToast(run, done) {
+  const el = document.getElementById('resync-toaster');
+  const toast = document.getElementById('resync-toast');
+  const title = document.getElementById('resync-toast-title');
+  const text = document.getElementById('resync-toast-text');
+  if (!el || !toast || !title || !text || !run) return;
+  _resyncFocusId = run.id;
+  const roll = runRollup(run);
+  const variant = !done ? 'primary' : (roll.cls === 'badge-danger' ? 'danger' : roll.cls === 'badge-warning' ? 'warning' : 'success');
+  toast.className = 'b-toast b-toast-solid b-toast-' + variant;
+  title.textContent = done ? roll.label : 'Resync in progress';
+  text.textContent = plural(run.jobs.length, 'project');
+  el.hidden = false;
+  if (_resyncToastTimer) clearTimeout(_resyncToastTimer);
+  _resyncToastTimer = setTimeout(hideResyncToast, done ? 8000 : 6000);
+}
+
+function openResyncFromToast() {
+  hideResyncToast();
+  switchTab(4);
+}
+
+function startResyncRun(projects, opts) {
+  opts = opts || {};
+  const jobs = projects.map(function(p) {
+    return {
+      wid: p.wid,
+      name: p.name || p.wid,
+      code: p.code || '',
+      jobId: p.jobId || '',
+      status: 'progress'
+    };
+  });
+  const run = {
+    id: 'run-' + Date.now().toString(36),
+    started: Date.now(),
+    finished: null,
+    startedBy: opts.startedBy || 'you',
+    jobs: jobs
+  };
+  _resyncRuns.unshift(run);
+  _resyncFocusId = run.id;
+  updateResyncNav();
+  if (currentView === 4) renderResyncPage();
+  showResyncToast(run, false);
+  const n = jobs.length;
+  const batch = n > 40 ? Math.max(50, Math.ceil(n / 6)) : 1;
+  const delay = n > 40 ? 280 : 700;
+  let i = 0;
+  function tick() {
+    const end = Math.min(i + batch, n);
+    for (; i < end; i++) {
+      const job = jobs[i];
+      job.status = resyncOutcome(i, n, job.wid, !!opts.respectChannel);
+      if (job.status === 'completed') markProjectInSync(job.wid);
+      if (opts.onJob) opts.onJob(job, run);
+    }
+    paintResyncRecon();
+    updateResyncNav();
+    if (currentView === 4) renderResyncPage();
+    if (i < n) {
+      run._timer = setTimeout(tick, delay);
+      return;
+    }
+    run.finished = Date.now();
+    try { renderKPIs(); updateCharts(); } catch (e) { /* summary may not be ready */ }
+    updateResyncNav();
+    if (currentView === 4) renderResyncPage();
+    showResyncToast(run, true);
+    if (opts.onDone) opts.onDone(run);
+  }
+  run._timer = setTimeout(tick, 400);
+  return run;
+}
+
+function renderResyncPage() {
+  const host = document.getElementById('resync-runs-list');
+  if (!host) return;
+  const cutoff = Date.now() - RESYNC_WINDOW_MS;
+  const runs = _resyncRuns.filter(function(r) { return r.started >= cutoff; })
+    .slice().sort(function(a, b) { return b.started - a.started; });
+  if (!runs.length) {
+    host.innerHTML = blankSlateHtml({
+      image: BLANK_SLATE_IMG.table,
+      imageAlt: 'No resync runs',
+      main: 'No resync runs',
+      sub: 'Resync projects from Project Drilldown. Runs from the last 30 days show up here.'
+    });
+    return;
+  }
+  host.innerHTML = runs.map(function(run) {
+    const roll = runRollup(run);
+    const who = run.startedBy === 'shared' ? 'Another super user' : 'You';
+    const meta = roll.live
+      ? (roll.done.toLocaleString() + ' of ' + run.jobs.length.toLocaleString() + ' \u00b7 ' + who)
+      : (plural(run.jobs.length, 'project') + ' \u00b7 ' + who);
+    const openAttr = (!run.finished || run.id === _resyncFocusId) ? ' open' : '';
+    const shown = run.jobs.slice(0, RESYNC_ROW_CAP);
+    const rows = shown.map(function(job) {
+      const name = escHtml(job.name || '\u2014');
+      const code = job.code ? '<span class="code-chip">' + escHtml(job.code) + '</span>' : '<span class="cell-muted">\u2014</span>';
+      const wid = String(job.wid).replace(/\\/g, '').replace(/'/g, '');
+      return '<tr><td><div class="cell-strong">' + name + '</div></td><td>' + code + '</td><td>' +
+        resyncStatusBadge(job.status) + '</td><td><button type="button" class="Btn btn Btn-link btn-outline-primary border-0 bg-transparent is-small" title="Open on Sync Operations" onclick="openProjectFromResync(\'' +
+        wid + '\')">Open</button></td></tr>';
+    }).join('');
+    const more = run.jobs.length > shown.length
+      ? '<div class="resync-more">+ ' + (run.jobs.length - shown.length).toLocaleString() + ' more in this run</div>'
+      : '';
+    return '<details class="resync-run"' + openAttr + '>' +
+      '<summary><span class="resync-run__when">' + escHtml(formatResyncWhen(run.started)) + '</span>' +
+      '<span class="resync-run__meta">' + escHtml(meta) + '</span>' +
+      '<span class="badge badge-pill ' + roll.cls + '">' + roll.label + '</span></summary>' +
+      '<table class="resync-jobs"><thead><tr><th>Project</th><th>Project ID</th><th>Status</th><th></th></tr></thead><tbody>' +
+      rows + '</tbody></table>' + more + '</details>';
+  }).join('');
+}
+
+async function openProjectFromResync(wid) {
+  let job = null;
+  _resyncRuns.forEach(function(run) {
+    if (!job) job = run.jobs.find(function(j) { return j.wid === wid; }) || null;
+  });
+  job = job || { jobId: '', code: '' };
+  await switchTab(1);
+  await selectProject(wid, job.jobId || '', job.code || '');
+  switchDetail(1);
+}
+
+function seedResyncHistory() {
+  if (_resyncSeeded || !DB) return;
+  _resyncSeeded = true;
+  let rows = [];
+  try {
+    rows = query("SELECT project_wid, ds_job_id, wd_project_id, wd_project FROM projects WHERE wd_project IS NOT NULL AND wd_project <> '' LIMIT 6");
+  } catch (e) { return; }
+  if (rows.length < 3) return;
+  function pack(slice, statuses, started, span) {
+    return {
+      id: 'seed-' + started,
+      started: started,
+      finished: started + span,
+      startedBy: 'shared',
+      jobs: slice.map(function(r, i) {
+        return {
+          wid: r.project_wid,
+          name: r.wd_project || r.wd_project_id || 'Project',
+          code: r.wd_project_id || '',
+          jobId: r.ds_job_id || '',
+          status: statuses[i] || 'completed'
+        };
+      })
+    };
+  }
+  const now = Date.now();
+  _resyncRuns.push(pack(rows.slice(0, 3), ['completed', 'completed', 'warnings'], now - 2 * 86400000, 45000));
+  if (rows.length >= 5) {
+    _resyncRuns.push(pack(rows.slice(3, 5), ['completed', 'errors'], now - 6 * 86400000, 30000));
+  }
+}
+
+// ============================================================
 // BULK SELECT + BULK RESYNC
 // Select mode → checkboxes on the project list + multi-select summary in the right panel for the
 // whole mode (including 0 selected), with the bulk Resync action (same pattern as Gantt multi-booking select).
@@ -4557,6 +5001,7 @@ const BULK_ROW_CAP = 200;              // rows rendered in the right-panel list;
 function plural(n, one, many) { return n.toLocaleString() + ' ' + (n === 1 ? one : (many || one + 's')); }
 
 function toggleSelectMode() {
+  closeProjectSelectMenu();
   _selectMode = !_selectMode;
   if (!_selectMode) {
     _bulkSel.clear();
@@ -4589,6 +5034,114 @@ function toggleBulkAll(checked) {
   onBulkChanged();
 }
 
+function projectPageRows() {
+  const start = (_projectPage - 1) * PROJECT_PAGE_SIZE;
+  return _projectRows.slice(start, start + PROJECT_PAGE_SIZE);
+}
+function closeProjectSelectMenu() {
+  const menu = document.getElementById('projectSelectMenu');
+  const box = document.getElementById('bulk-check-all');
+  if (menu) menu.hidden = true;
+  if (box) box.setAttribute('aria-expanded', 'false');
+}
+function openProjectSelectMenu() {
+  const menu = document.getElementById('projectSelectMenu');
+  const box = document.getElementById('bulk-check-all');
+  if (!menu || !box) return;
+  const pageRows = projectPageRows();
+  const total = _projectRows.length;
+  let items =
+    '<button type="button" class="TableSelect-item" role="menuitem" onclick="selectProjectsOnPage()">Select ' + plural(pageRows.length, 'project') + ' on this page</button>' +
+    '<button type="button" class="TableSelect-item" role="menuitem" onclick="selectAllProjects()">Select All ' + plural(total, 'project') + '</button>';
+  if (_bulkSel.size) {
+    items += '<div class="RowMenu-divider"></div>' +
+      '<button type="button" class="TableSelect-item" role="menuitem" onclick="deselectAllProjects()">Deselect All</button>';
+  }
+  menu.innerHTML = items;
+  if (menu.parentElement !== document.body) document.body.appendChild(menu);
+  menu.hidden = false;
+  placeProjectSelectMenu();
+  box.setAttribute('aria-expanded', 'true');
+}
+function placeProjectSelectMenu() {
+  const menu = document.getElementById('projectSelectMenu');
+  const box = document.getElementById('bulk-check-all');
+  if (!menu || !box || menu.hidden) return;
+  const rect = box.getBoundingClientRect();
+  const width = menu.offsetWidth || 248;
+  const tipX = rect.left + rect.width / 2;
+  let left = tipX - 22;
+  const maxLeft = Math.max(8, window.innerWidth - width - 8);
+  left = Math.min(Math.max(8, left), maxLeft);
+  menu.style.left = Math.round(left) + 'px';
+  menu.style.top = Math.round(rect.bottom + 7) + 'px';
+  menu.style.setProperty('--select-arrow-left', Math.round(tipX - left - 6) + 'px');
+}
+function headerPageFullySelected() {
+  const pageRows = projectPageRows();
+  return pageRows.length > 0 && pageRows.every(r => _bulkSel.has(r.project_wid));
+}
+function uncheckHeaderSelect(box) {
+  if (!box) return;
+  box.checked = false;
+  box.indeterminate = false;
+  requestAnimationFrame(function() {
+    box.checked = false;
+    box.indeterminate = false;
+  });
+}
+function onProjectSelectAllClick(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  if (_bulkFlow.phase === 'running') return;
+  const box = e.target;
+  if (_projectRows.length <= PROJECT_PAGE_SIZE) {
+    const on = _projectRows.length > 0 && _projectRows.every(r => _bulkSel.has(r.project_wid));
+    toggleBulkAll(!on);
+    if (on) uncheckHeaderSelect(box);
+    return;
+  }
+  if (headerPageFullySelected()) {
+    closeProjectSelectMenu();
+    if (_projectRows.every(r => _bulkSel.has(r.project_wid))) deselectAllProjects();
+    else {
+      projectPageRows().forEach(r => _bulkSel.delete(r.project_wid));
+      onBulkChanged();
+    }
+    uncheckHeaderSelect(box);
+    return;
+  }
+  const menu = document.getElementById('projectSelectMenu');
+  if (menu && !menu.hidden) closeProjectSelectMenu();
+  else openProjectSelectMenu();
+}
+function selectProjectsOnPage() {
+  if (_bulkFlow.phase === 'running') return;
+  projectPageRows().forEach(r => _bulkSel.add(r.project_wid));
+  closeProjectSelectMenu();
+  onBulkChanged();
+}
+function selectAllProjects() {
+  if (_bulkFlow.phase === 'running') return;
+  closeProjectSelectMenu();
+  toggleBulkAll(true);
+}
+function deselectAllProjects() {
+  if (_bulkFlow.phase === 'running') return;
+  closeProjectSelectMenu();
+  toggleBulkAll(false);
+}
+document.addEventListener('click', function(e) {
+  const menu = document.getElementById('projectSelectMenu');
+  if (!menu || menu.hidden) return;
+  if (e.target.closest('#projectSelectMenu') || e.target.id === 'bulk-check-all') return;
+  closeProjectSelectMenu();
+});
+(function() {
+  const wrap = document.querySelector('.project-table-wrap');
+  if (wrap) wrap.addEventListener('scroll', closeProjectSelectMenu);
+})();
+
 function clearBulkSel() {
   if (_bulkFlow.phase === 'running') return;
   _bulkSel.clear();
@@ -4610,8 +5163,11 @@ function updateBulkUI() {
     btn.setAttribute('aria-pressed', _selectMode ? 'true' : 'false');
   }
   if (all) {
-    all.checked = total > 0 && n === total;
-    all.indeterminate = n > 0 && n < total;
+    const pageRows = projectPageRows();
+    const pageOn = pageRows.filter(r => _bulkSel.has(r.project_wid)).length;
+    all.checked = pageRows.length > 0 && pageOn === pageRows.length;
+    all.indeterminate = pageOn > 0 && pageOn < pageRows.length;
+    all.title = total > PROJECT_PAGE_SIZE ? 'Choose which projects to select' : 'Select all projects';
   }
   // Row states for what is in the DOM
   document.querySelectorAll('#project-table tbody tr[data-project-wid]').forEach(tr => {
@@ -4693,28 +5249,30 @@ function requestBulkResync() {
 
 function confirmBulkResync() {
   closeResyncModal();
+  const projects = Array.from(_bulkSel).map(function(wid) {
+    const r = _projectByWid.get(wid) || {};
+    return {
+      wid: wid,
+      name: r.wd_project || r.wd_project_id || 'Project',
+      code: r.wd_project_id || '',
+      jobId: r.ds_job_id || ''
+    };
+  });
+  _bulkSel.clear();
   _bulkResult = null;
-  _bulkFlow = { phase: 'running', total: _bulkSel.size, done: 0, queued: 0, skipped: 0 };
-  renderBulkPanel();
-  const eligible = Array.from(_bulkSel);
-  const step = Math.max(1, Math.ceil(eligible.length / 12));
-  let i = 0;
-  (function tick() {
-    const end = Math.min(i + step, eligible.length);
-    for (; i < end; i++) {
-      queuePendingAttempt(eligible[i], buildMockResyncAttempt({ project_wid: eligible[i] }));
+  _bulkFlow = { phase: 'idle', total: 0, done: 0, queued: 0, skipped: 0 };
+  _selectMode = false;
+  updateBulkUI();
+  if (!projects.length) return;
+  const queueAttempts = projects.length <= 40;
+  startResyncRun(projects, {
+    onJob: function(job) {
+      if (!queueAttempts) return;
+      if (job.status === 'completed' || job.status === 'warnings') {
+        queuePendingAttempt(job.wid, buildMockResyncAttempt({ project_wid: job.wid }));
+      }
     }
-    _bulkFlow.done = i;
-    if (i < eligible.length) {
-      if (_bulkSel.size) renderBulkPanel();
-      window.setTimeout(tick, 140);
-      return;
-    }
-    _bulkResult = { queued: eligible.length, skipped: 0, ts: Date.now() };
-    _bulkFlow = { phase: 'idle', total: 0, done: 0, queued: 0, skipped: 0 };
-    if (_bulkSel.size) renderBulkPanel();
-    updateDetailTabCounts();
-  })();
+  });
 }
 
 function bulkResyncModalCopy() {
@@ -4725,8 +5283,8 @@ function bulkResyncModalCopy() {
   if (title) title.textContent = 'Resync ' + plural(n, 'project') + '?';
   if (body) {
     body.innerHTML =
-      '<p>Queue a new sync for <strong>' + plural(n, 'project') + '</strong>.</p>' +
-      '<p class="text-muted">This sends each engagement\u2019s current plan to Workday and syncs missing resource plans from Workday to Dayshape. Existing attempts stay put until you choose to show new ones.</p>';
+      '<p>Queue a new sync for <strong>' + plural(n, 'project') + '</strong>. You can leave this page. Progress is on Resync runs.</p>' +
+      '<p class="text-muted">This sends each engagement\u2019s current plan to Workday and syncs missing resource plans from Workday to Dayshape.</p>';
   }
   if (ok) ok.textContent = 'Resync ' + plural(n, 'project');
 }
