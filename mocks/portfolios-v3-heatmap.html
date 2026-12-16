@@ -2160,7 +2160,10 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
 .Modal-headerEnd { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .Modal-headerEnd .Modal-close { margin-left: 0; }
 .Modal-headerSub { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; }
-.Modal-headerSub .Modal-stepBar-text { flex: 1 1 auto; min-width: 0; }
+.Modal-headerSub-title { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 auto; }
+.Modal-headerSub .Modal-stepBar-text { flex: 0 1 auto; min-width: 0; }
+.Modal-headerSub .PfRuleSummary-pill { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; min-height: 24px; border-radius: var(--border-radius-circle); background: var(--surface-subtle-dark); border: 1px solid var(--border-subtle); font-size: 11px; font-weight: var(--font-weight-bold); color: var(--text-subtle); white-space: nowrap; flex: 0 0 auto; }
+.Modal-headerSub .PfRuleSummary-pill[hidden] { display: none !important; }
 .Modal-stepBar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px 0; border-bottom: 0; flex-shrink: 0; background: var(--surface-default); }
 .Modal-stepBar-text { margin: 0; color: var(--text-subtle); font-size: var(--font-size-medium); line-height: 1.5; }
 .Modal-stepBar-start { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
@@ -2170,6 +2173,7 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
 .PfRuleCard-actions .PfRowRemove:hover { color: var(--text-default); background: var(--surface-subtle-dark); }
 .PfRuleCard-actions .PfRowRemove.is-danger:hover { color: var(--text-danger); background: var(--surface-danger-subtle); }
 #modalStepEditRule .Modal-resultsBar { display: none; }
+#editRuleTable tbody tr[data-code] { cursor: default; }
 .Modal-stepBar [hidden] { display: none !important; }
 .Modal-basketCount { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 6px; border-radius: 9px; background: var(--surface-primary); color: var(--text-inverse); font-size: 11px; font-weight: var(--font-weight-semibold); line-height: 18px; }
 .Modal-headerStart { display: flex; align-items: center; gap: 12px; flex: 1 1 auto; min-width: 0; }
@@ -2484,7 +2488,7 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
     align-items: center;
     gap: 24px;
     width: fit-content;
-    min-width: 320px;
+    min-width: min(480px, 100%);
     max-width: min(640px, 100%);
     padding: 12px 16px;
     border: 1px solid var(--border-subtle);
@@ -3892,17 +3896,22 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
                 </div>
                 <h2 class="Modal-title" id="modalTitle" hidden>Edit filters</h2>
             </div>
-            <div class="Modal-headerEnd">
-                <button class="Btn Btn--secondary" id="previewPortfolioBtn" type="button" onclick="openPortfolioPreview()">Preview Portfolio (<span id="previewPortfolioCount">0</span>)</button>
-                <button class="Modal-close" type="button" title="Close" onclick="closeCreateModal()"><i class="fa-solid fa-xmark"></i></button>
-            </div>
+            <button class="Modal-close" type="button" title="Close" onclick="closeCreateModal()"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="Modal-headerSub">
-                <p class="Modal-stepBar-text" id="modalStepBarText">Choose engagements to add to the portfolio</p>
+                <div class="Modal-headerSub-title">
+                    <p class="Modal-stepBar-text" id="modalStepBarText">Choose engagements to add to the portfolio</p>
+                    <span class="PfRuleSummary-pill" id="headerSummaryPill" hidden></span>
+                </div>
+                <button class="Btn Btn--secondary" id="previewPortfolioBtn" type="button" onclick="openPortfolioPreview()">Preview Portfolio (<span id="previewPortfolioCount">0</span>)</button>
             </div>
         </div>
 
         <div class="Modal-body">
+            <div class="PfLimitNote" id="pfLimitNote" hidden>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                <span id="pfLimitNoteText"></span>
+            </div>
             <div class="Modal-stepBar" id="modalStepBar">
                 <div class="Modal-stepBar-start">
                     <button class="Btn Btn--outline" id="goBackPortfolioBtn" type="button" onclick="goBackToPortfolio()" hidden><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Go back to Portfolio (<span id="goBackPortfolioCount">0</span>)</button>
@@ -3917,10 +3926,6 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
                     </span>
                     <button class="Btn Btn--primary" id="updateFilterSetBtn" type="button" onclick="updateFilterSet()" disabled hidden>Update filter set</button>
                 </div>
-            </div>
-            <div class="PfLimitNote" id="pfLimitNote" hidden>
-                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-                <span id="pfLimitNoteText"></span>
             </div>
             <!-- Step 1: ReportQueryBuilder filters (FilterMenuCard + FilterCard) -->
             <div id="modalStepFilters" class="Modal-step Modal-step--filters">
@@ -3951,20 +3956,9 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
                 <div class="Modal-resultsBar">
                     <div class="Modal-resultsToolbar">
                         <div class="Modal-toolbarSlot Modal-toolbarSlot--start">
-                            <button class="Btn Btn--outline" type="button" onclick="modifyFilters()"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Search for More</button>
+                            <button class="Btn Btn--outline" type="button" id="resultsBackBtn" onclick="onResultsBack()"><i class="fa-solid fa-arrow-left" id="resultsBackIcon" aria-hidden="true"></i> <span id="resultsBackLabel">Modify Results</span></button>
                         </div>
-                        <div class="Modal-toolbarSlot Modal-toolbarSlot--center">
-                        <div class="btn-group btn-group-toggle Modal-resultsTabGroup" role="group" aria-label="Results view">
-                            <label class="btn btn-outline-secondary active" id="tabSearchResultsLabel">
-                                <input type="radio" name="resultsView" id="tabSearchResults" autocomplete="off" checked onchange="switchResultsTab('search')" />
-                                Search Results <span class="btn-tabCount" id="searchResultsCount"></span>
-                            </label>
-                            <label class="btn btn-outline-secondary" id="tabPortfolioLabel">
-                                <input type="radio" name="resultsView" id="tabPortfolio" autocomplete="off" onchange="switchResultsTab('portfolio')" />
-                                Portfolio <span class="btn-tabCount" id="portfolioTabCount"></span>
-                            </label>
-                        </div>
-                        </div>
+                        <div class="Modal-toolbarSlot Modal-toolbarSlot--center"></div>
                         <div class="Modal-toolbarSlot Modal-toolbarSlot--end">
                         <span class="results-text" id="resultsSelectionText"></span>
                         <span class="BtnTooltipWrap BtnTooltipWrap--float" id="addToPortfolioBtnWrap" tabindex="0">
@@ -6023,8 +6017,8 @@ function editingRule() {
 function ruleSummaryPillText(rule) {
     const entries = ruleFilterEntries(rule.sel, rule.dateLabel);
     const fieldCount = entries.length;
-    const valueCount = entries.reduce((n, e) => n + e.values.length, 0);
-    return `${fieldCount} filter${fieldCount === 1 ? "" : "s"} · ${valueCount} value${valueCount === 1 ? "" : "s"}`;
+    const engagementCount = ruleActiveEngagements(rule).length;
+    return `${fieldCount} filter${fieldCount === 1 ? "" : "s"} · ${engagementCount} engagement${engagementCount === 1 ? "" : "s"}`;
 }
 function snapshotEditRuleBaseline() {
     const rule = editingRule();
@@ -6149,19 +6143,14 @@ function renderEditRuleTable() {
     if (summaryPill) summaryPill.textContent = summary;
     const stepPill = document.getElementById("stepSummaryPill");
     if (stepPill) stepPill.textContent = summary;
+    const headerPill = document.getElementById("headerSummaryPill");
+    if (headerPill) headerPill.textContent = summary;
     document.getElementById("editRuleHead").innerHTML = `<tr>
-        <th class="col-check"><input type="checkbox" id="editRuleToggleAll" onchange="toggleAllEditRuleRows(this.checked)" title="Select all rows" /></th>
         ${JOB_LISTING_COLUMNS.map(c => `<th>${htmlEsc(c.label)}</th>`).join("")}
     </tr>`;
-    document.getElementById("editRuleBody").innerHTML = rows.map(e => {
-        const checked = modalState.editRuleIncluded.has(e.code);
-        return `<tr data-code="${e.code}">
-            <td class="col-check"><input type="checkbox" data-code="${e.code}" ${checked ? "checked" : ""} /></td>
+    document.getElementById("editRuleBody").innerHTML = rows.map(e => `<tr data-code="${e.code}">
             ${JOB_LISTING_COLUMNS.map(c => `<td>${cellHtml(e, c)}</td>`).join("")}
-        </tr>`;
-    }).join("");
-    const toggleAll = document.getElementById("editRuleToggleAll");
-    if (toggleAll) toggleAll.checked = rows.length > 0 && rows.every(e => modalState.editRuleIncluded.has(e.code));
+        </tr>`).join("");
     updateEditRulePrimary();
 }
 function toggleAllEditRuleRows(checked) {
@@ -6186,6 +6175,8 @@ function updateEditFilterToolbar() {
         const summary = ruleSummaryPillText(rule);
         if (pillEl) pillEl.textContent = summary;
         if (stepPill) stepPill.textContent = summary;
+        const headerPill = document.getElementById("headerSummaryPill");
+        if (headerPill) headerPill.textContent = summary;
     }
 }
 function updateEditRulePrimary() {
@@ -6304,16 +6295,16 @@ function ruleSummaryTooltipHtml(entries) {
 function ruleCardHtml(rule) {
     const entries = ruleFilterEntries(rule.sel, rule.dateLabel);
     const fieldCount = entries.length;
-    const valueCount = entries.reduce((n, e) => n + e.values.length, 0);
+    const engagementCount = ruleActiveEngagements(rule).length;
     const filterLabel = `${fieldCount} filter${fieldCount === 1 ? "" : "s"}`;
-    const valueLabel = `${valueCount} value${valueCount === 1 ? "" : "s"}`;
+    const engagementLabel = `${engagementCount} engagement${engagementCount === 1 ? "" : "s"}`;
     const aria = fieldCount
-        ? `${filterLabel}, ${valueLabel}. ${rulePlainEnglish(entries)}`
+        ? `${filterLabel}, ${engagementLabel}. ${rulePlainEnglish(entries)}`
         : "All engagements";
     const chipsHtml = fieldCount
         ? `<span class="PfRuleCard-header">
                 <span class="PfRuleCard-chip">${htmlEsc(filterLabel)}</span>
-                <span class="PfRuleCard-chip">${htmlEsc(valueLabel)}</span>
+                <span class="PfRuleCard-chip">${htmlEsc(engagementLabel)}</span>
            </span>`
         : `<span class="PfRuleCard-header"><span class="PfRuleCard-chip PfRuleCard-chip--muted">All engagements</span></span>`;
     const headerHtml = fieldCount
@@ -6814,9 +6805,10 @@ function syncStepChrome() {
     if (stepBar) stepBar.hidden = step === "results";
     show("goBackPortfolioBtn", editingFilter || isEditRule);
     show("modalClearBtn", isFilters);
-    show("stepSummaryPill", (editingFilter || isEditRule) && !!editingRule());
+    show("stepSummaryPill", false);
+    show("headerSummaryPill", (editingFilter || isEditRule) && !!editingRule());
     show("viewResultsBtnWrap", isFilters && !editingFilter);
-    show("updateFilterSetBtn", editingFilter || isEditRule);
+    show("updateFilterSetBtn", editingFilter);
     const previewBtn = document.getElementById("previewPortfolioBtn");
     if (previewBtn) {
         previewBtn.classList.toggle("is-active", isPortfolio);
@@ -6943,6 +6935,10 @@ function modifyFilters() {
     renderFilterUI();
     updateMembershipUI();
 }
+function onResultsBack() {
+    if (modalState.resultsTab === "portfolio") modifyFilters();
+    else editCurrentSearch();
+}
 function updateResultsActionButtons() {
     const isSearch = modalState.resultsTab === "search";
     const stepEl = document.getElementById("modalStepResults");
@@ -6951,16 +6947,24 @@ function updateResultsActionButtons() {
     if (addWrap) addWrap.hidden = !isSearch;
     const selText = document.getElementById("resultsSelectionText");
     if (selText) selText.hidden = !isSearch;
+    const backLabel = document.getElementById("resultsBackLabel");
+    const backIcon = document.getElementById("resultsBackIcon");
+    if (backLabel) backLabel.textContent = isSearch ? "Modify Results" : "Add Engagements";
+    if (backIcon) backIcon.className = isSearch ? "fa-solid fa-arrow-left" : "fa-solid fa-plus";
     syncStepChrome();
 }
 function switchResultsTab(tab) {
     modalState.resultsTab = tab;
     modalState.tableSel.clear();
     modalState.lastSelectedCode = null;
-    document.getElementById("tabSearchResults").checked = tab === "search";
-    document.getElementById("tabPortfolio").checked = tab === "portfolio";
-    document.getElementById("tabSearchResultsLabel").classList.toggle("active", tab === "search");
-    document.getElementById("tabPortfolioLabel").classList.toggle("active", tab === "portfolio");
+    const searchTab = document.getElementById("tabSearchResults");
+    const portfolioTab = document.getElementById("tabPortfolio");
+    const searchLabel = document.getElementById("tabSearchResultsLabel");
+    const portfolioLabel = document.getElementById("tabPortfolioLabel");
+    if (searchTab) searchTab.checked = tab === "search";
+    if (portfolioTab) portfolioTab.checked = tab === "portfolio";
+    if (searchLabel) searchLabel.classList.toggle("active", tab === "search");
+    if (portfolioLabel) portfolioLabel.classList.toggle("active", tab === "portfolio");
     updateResultsActionButtons();
     renderResultsTable();
     updateModalPrimary();
@@ -7155,8 +7159,10 @@ function renderResultsTable() {
     const emptyEl = document.getElementById("modalResultsEmpty");
 
     // Tab counts (always reflect current effective membership)
-    document.getElementById("searchResultsCount").textContent = modalState.applied ? `(${filteredEngagements().length})` : "";
-    document.getElementById("portfolioTabCount").textContent = `(${fmt(resolvedViewCount())})`;
+    const searchCount = document.getElementById("searchResultsCount");
+    const portfolioCount = document.getElementById("portfolioTabCount");
+    if (searchCount) searchCount.textContent = modalState.applied ? `(${filteredEngagements().length})` : "";
+    if (portfolioCount) portfolioCount.textContent = `(${fmt(resolvedViewCount())})`;
     const addBtn = document.getElementById("addToPortfolioBtn");
     const addWrap = document.getElementById("addToPortfolioBtnWrap");
     const overLimit = portfolioOverLimit(projectedMembershipSize([...modalState.tableSel]));
@@ -7470,36 +7476,7 @@ function applyShiftRangeEditRuleSelection(code) {
     }
     modalState.lastSelectedCode = code;
 }
-function onEditRuleRowClick(e) {
-    if (e.target.closest(".JobHyperLink-islink")) return;
-    if (!modalState.editRuleIncluded) return;
-    const checkbox = e.target.closest('input[type=checkbox][data-code]');
-    if (checkbox) {
-        const code = checkbox.dataset.code;
-        if (e.shiftKey) {
-            e.preventDefault();
-            applyShiftRangeEditRuleSelection(code);
-        } else {
-            checkbox.checked ? modalState.editRuleIncluded.add(code) : modalState.editRuleIncluded.delete(code);
-            modalState.lastSelectedCode = code;
-        }
-        renderEditRuleTable();
-        return;
-    }
-    const row = e.target.closest("#editRuleBody tr[data-code]");
-    if (!row) return;
-    const code = row.dataset.code;
-    if (e.shiftKey) {
-        e.preventDefault();
-        applyShiftRangeEditRuleSelection(code);
-    } else if (modalState.editRuleIncluded.has(code)) {
-        modalState.editRuleIncluded.delete(code);
-    } else {
-        modalState.editRuleIncluded.add(code);
-    }
-    modalState.lastSelectedCode = code;
-    renderEditRuleTable();
-}
+function onEditRuleRowClick() {}
 
 function resetModalState(preselectCodes, applied) {
     modalState.step = "filters";
