@@ -1047,6 +1047,28 @@ tr.is-inactive .cell-name { color: var(--text-subtle); }
 .PfTeam-group.is-empty .PfTeam-rowLeft { cursor: default; }
 .PfTeam-group.is-nested .PfTeam-rowLeft,
 .PfTeam-group.is-nested .PfTeam-rowTrack { border-top-width: 1px; }
+/* Assigned / Unassigned / Not available to assign. Same light grey as the engagement-view separator in the Schedule Gantt. */
+.PfTeam-group.is-separator .PfTeam-rowLeft,
+.PfTeam-group.is-separator .PfTeam-rowTrack {
+    background: var(--surface-subtle-dark);
+    color: var(--text-accent);
+    border-top: 0;
+    border-bottom: 1px solid var(--border-subtle);
+}
+.PfTeam-group.is-unassignableHead .PfTeam-rowLeft {
+    border-top: 0;
+    border-bottom: 0;
+    border-right: 0;
+}
+.PfTeam-group.is-unassignableHead .PfTeam-rowTrack {
+    border-top: 0;
+    border-bottom: 1px solid var(--border-subtle);
+}
+.PfTeam-group.is-unassignableHead + .PfTeam-group .PfTeam-rowLeft,
+.PfTeam-group.is-unassignableHead + .PfTeam-group .PfTeam-rowTrack {
+    border-top: 0;
+}
+.PfTeam-worker:has(+ .PfTeam-group.is-unassignableHead) { border-bottom: 0; }
 .PfTeam-group.is-top .PfTeam-rowLeft,
 .PfTeam-group.is-top .PfTeam-rowTrack { border-top: 0; border-bottom: 1px solid var(--border-emphasis); }
 .PfTeam-group.is-top .PfTeam-rowLeft {
@@ -1526,13 +1548,32 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
 .PfTeam-uaBody .PfTeam-worker.is-unassignable .PfTeam-cellName {
     color: var(--text-subtle);
 }
-.PfTeam-uaBody .PfTeam-group.is-unassignableHead .PfTeam-rowLeft,
-.PfTeam-uaBody .PfTeam-group.is-unassignableHead .PfTeam-rowTrack {
-    background: var(--surface-subtle-light);
-    border-top: 1px solid var(--border-subtle);
+.PfTeam-uaBody .PfTeam-group.is-separator .PfTeam-rowLeft,
+.PfTeam-uaBody .PfTeam-group.is-separator .PfTeam-rowTrack {
+    background: var(--surface-subtle-dark);
+    border-top: 0;
     border-bottom: 1px solid var(--border-subtle);
     color: var(--text-accent);
 }
+.PfTeam-uaBody .PfTeam-group.is-unassignableHead .PfTeam-rowLeft,
+.PfTeam-uaBody .PfTeam-group.is-unassignableHead .PfTeam-rowTrack {
+    background: var(--surface-subtle-dark);
+    border-top: 0;
+    border-bottom: 0;
+    color: var(--text-accent);
+}
+.PfTeam-uaBody .PfTeam-group.is-unassignableHead .PfTeam-rowLeft {
+    border-right: 0;
+    border-bottom: 0;
+}
+.PfTeam-uaBody .PfTeam-group.is-unassignableHead .PfTeam-rowTrack {
+    border-bottom: 1px solid var(--border-subtle);
+}
+.PfTeam-uaBody .PfTeam-group.is-unassignableHead + .PfTeam-group .PfTeam-rowLeft,
+.PfTeam-uaBody .PfTeam-group.is-unassignableHead + .PfTeam-group .PfTeam-rowTrack {
+    border-top: 0;
+}
+.PfTeam-uaBody .PfTeam-worker.is-unassigned:has(+ .PfTeam-group.is-unassignableHead) { border-bottom: 0; }
 .PfTeam-uaBody .PfTeam-group.is-unassignableHead .PfTeam-rowLeft {
     cursor: default; padding-left: 16px; gap: 0;
 }
@@ -2114,7 +2155,23 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
 .Modal > .Modal-header,
 .Modal > .Modal-body,
 .Modal > .Modal-footer { align-self: stretch; width: 100%; box-sizing: border-box; }
-.Modal-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; flex-shrink: 0; min-height: 44px; border-bottom: none; border-radius: var(--border-radius-default) var(--border-radius-default) 0 0; background: var(--surface-default); position: relative; z-index: 3; }
+.Modal-header { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 16px; flex-shrink: 0; min-height: 44px; border-bottom: 1px solid var(--border-subtle); border-radius: var(--border-radius-default) var(--border-radius-default) 0 0; background: var(--surface-default); position: relative; z-index: 3; }
+.Modal-headerMain { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
+.Modal-headerEnd { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.Modal-headerEnd .Modal-close { margin-left: 0; }
+.Modal-headerSub { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; }
+.Modal-headerSub .Modal-stepBar-text { flex: 1 1 auto; min-width: 0; }
+.Modal-stepBar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px 0; border-bottom: 0; flex-shrink: 0; background: var(--surface-default); }
+.Modal-stepBar-text { margin: 0; color: var(--text-subtle); font-size: var(--font-size-medium); line-height: 1.5; }
+.Modal-stepBar-start { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.Modal-stepBar-center { display: flex; align-items: center; justify-content: center; flex: 1 1 auto; min-width: 0; }
+.Modal-stepBar-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: 0 0 auto; margin-left: auto; }
+.Modal-stepBar .PfRuleSummary-pill { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; min-height: 24px; border-radius: var(--border-radius-circle); background: var(--surface-subtle-dark); border: 1px solid var(--border-subtle); font-size: 11px; font-weight: var(--font-weight-bold); color: var(--text-subtle); white-space: nowrap; }
+.PfRuleCard-actions .PfRowRemove:hover { color: var(--text-default); background: var(--surface-subtle-dark); }
+.PfRuleCard-actions .PfRowRemove.is-danger:hover { color: var(--text-danger); background: var(--surface-danger-subtle); }
+#modalStepEditRule .Modal-resultsBar { display: none; }
+.Modal-stepBar [hidden] { display: none !important; }
+.Modal-basketCount { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 6px; border-radius: 9px; background: var(--surface-primary); color: var(--text-inverse); font-size: 11px; font-weight: var(--font-weight-semibold); line-height: 18px; }
 .Modal-headerStart { display: flex; align-items: center; gap: 12px; flex: 1 1 auto; min-width: 0; }
 .Modal-portfolioNameBar { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; flex: 1 1 auto; min-width: 0; max-width: none; }
 .Modal-portfolioNameBar[hidden] { display: none !important; }
@@ -2178,10 +2235,12 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
 
 .Modal-step { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; min-width: 0; background: var(--surface-default); }
 .Modal-step[hidden] { display: none !important; }
-.Modal-step--results { border-top: 1px solid var(--border-subtle); }
-.Modal-step--editRule { border-top: 1px solid var(--border-subtle); }
+.Modal-step--results { border-top: 0; }
+.Modal-step--editRule { border-top: 0; }
 .Modal-step--filters .Modal-resultsBar { flex-shrink: 0; padding: 16px 16px 0; background: var(--surface-default); }
 .Modal-step--filters .RQ-filtersTabContent { flex: 1 1 auto; min-height: 0; height: auto; }
+.Modal-editRuleIntro { display: flex; flex-direction: row; align-items: flex-start; justify-content: space-between; gap: 16px; width: 100%; }
+.Modal-editRuleIntro-main { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
 .Modal-editRuleToolbar .PfRuleSummary-pill {
     display: inline-flex;
     align-items: center;
@@ -2197,16 +2256,18 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
     white-space: nowrap;
 }
 .Modal-resultsContent { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; padding: 16px; gap: 16px; overflow: hidden; }
-#modalStepResults .Modal-resultsContent { overflow: auto; gap: 0; padding-top: 0; padding-bottom: 0; }
+#modalStepResults .Modal-resultsContent { overflow: auto; gap: 0; padding-top: 16px; padding-bottom: 0; }
 #modalStepResults .Modal-resultsTableWrap { flex: 1 1 auto; }
 #modalResultsPager { margin-top: auto; }
 #modalStepResults .Modal-resultsBar {
-    position: sticky; top: 0; z-index: 5; flex-shrink: 0;
-    background: var(--surface-default); padding-top: 16px; padding-bottom: 16px;
+    flex-shrink: 0;
+    background: var(--surface-default); padding: 12px 16px 0;
 }
 #modalStepResults .Modal-resultsTableWrap { overflow: visible; }
 #modalStepResults .ReportResults-table { overflow: visible; }
-#modalStepResults .ReportResults-table thead th { top: 67px; z-index: 4; background: var(--surface-subtle-dark); }
+#modalStepResults .ReportResults-table thead th { top: 0; z-index: 4; background: var(--surface-subtle-dark); }
+#modalStepEditRule .ReportResults-table thead th { top: 0; z-index: 4; background: var(--surface-subtle-dark); border-top: 0; }
+.Modal-stepBar[hidden] { display: none !important; }
 #modalStepResults .ReportResults-table thead th.col-check:has(.TableSelect-menu:not([hidden])) { z-index: 8; }
 
 /* ReportQueryBuilder filters tab — FilterMenuCard.css + FilterCard.css */
@@ -2395,6 +2456,8 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
 /* Btn.mjs variants: secondary = btn-outline-primary, tertiary = btn-light text-primary */
 .Btn--secondary { background: var(--surface-default); color: var(--text-primary); border-color: var(--border-primary); }
 .Btn--secondary:hover:not(:disabled) { background: var(--surface-primary); border-color: var(--border-primary); color: var(--text-inverse); }
+.Btn--secondary.is-active,
+.Btn--secondary.is-active:hover { background: var(--surface-primary); border-color: var(--border-primary); color: var(--text-inverse); }
 .Btn--tertiary { background: var(--surface-subtle-dark); color: var(--text-primary); border-color: var(--border-subtle); }
 .Btn--tertiary:hover:not(:disabled) { background: var(--surface-accent); color: var(--text-primary); }
 
@@ -2457,15 +2520,8 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
     background: var(--surface-default);
     color: var(--text-subtle);
 }
-.PfRuleCard-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 10px;
-    font-size: 12px;
-    line-height: 16px;
-    color: var(--text-subtle);
-}
+.PfRuleCard-meta { display: none; }
+.PfRuleCard-edit { align-self: flex-start; }
 .PfRuleCard-engagements {
     display: inline-flex;
     align-items: center;
@@ -2485,6 +2541,7 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
 .PfRuleCard-engagements .CountBadge-icon { color: currentColor; flex-shrink: 0; width: 10px; height: 10px; }
 .PfRuleCard-engagements-chev { font-size: 10px; opacity: .8; }
 .PfRuleCard-actions { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.PfRuleCard-action { width: 35px; height: 35px; padding: 0; justify-content: center; }
 .DsTooltipPortal.is-multiline { white-space: pre-line; text-align: left; align-items: flex-start; }
 .DsTooltipPortal.is-structured {
     flex-direction: column;
@@ -2672,12 +2729,15 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
 .Modal-step--results { background: #fff; }
 .Modal-resultsBar { flex-shrink: 0; background: #fff; }
 .Modal-resultsToolbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; min-height: 35px; box-sizing: border-box; }
+.Modal-resultsToolbar [hidden] { display: none !important; }
 .Modal-toolbarSlot { display: flex; align-items: center; min-width: 0; }
 .Modal-toolbarSlot--start { justify-content: flex-start; }
 .Modal-toolbarSlot--center { justify-content: center; }
 .Modal-toolbarSlot--end { justify-content: flex-end; gap: 12px; }
-.Modal-resultsToolbar .results-text { font-size: var(--font-size-medium); color: var(--text-emphasis); font-weight: var(--font-weight-semibold); white-space: nowrap; }
-.Modal-resultsToolbar .results-text.is-overLimit { color: var(--text-danger); }
+.Modal-resultsToolbar .results-text,
+.Modal-stepBar .results-text { font-size: var(--font-size-medium); color: var(--text-emphasis); font-weight: var(--font-weight-semibold); white-space: nowrap; }
+.Modal-resultsToolbar .results-text.is-overLimit,
+.Modal-stepBar .results-text.is-overLimit { color: var(--text-danger); }
 /* Button group toggle — Dayshape radio button group pattern (RadioButtonGroup.stories.js) */
 .btn-group { position: relative; display: inline-flex; vertical-align: middle; flex-shrink: 0; }
 .btn-group > .btn { position: relative; flex: 1 1 auto; margin-bottom: 0; }
@@ -3610,7 +3670,7 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
             <div class="TopBar">
                 <h1 class="TopBar-title">Portfolios</h1>
                 <div class="TopBar-spacer"></div>
-                <button class="Btn Btn--primary" onclick="openCreateModal()"><i class="fa-solid fa-plus"></i> Create</button>
+                <button class="Btn Btn--primary" onclick="openCreateModal()"><i class="fa-solid fa-plus"></i> Create Portfolio</button>
             </div>
             <div class="Page" id="portfolioSections"></div>
         </section>
@@ -3814,8 +3874,9 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
 
 <!-- ===================== Create / Edit portfolio modal ===================== -->
 <div class="Modal-backdrop" id="createModal">
-    <div class="Modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="Modal" role="dialog" aria-modal="true" aria-labelledby="modalStepBarText">
         <div class="Modal-header">
+            <div class="Modal-headerMain">
             <div class="Modal-headerStart">
                 <div class="Modal-portfolioNameBar" id="modalPortfolioNameBar" hidden>
                     <div class="Modal-portfolioName-row">
@@ -3831,10 +3892,32 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
                 </div>
                 <h2 class="Modal-title" id="modalTitle" hidden>Edit filters</h2>
             </div>
-            <button class="Modal-close" type="button" title="Close" onclick="closeCreateModal()"><i class="fa-solid fa-xmark"></i></button>
+            <div class="Modal-headerEnd">
+                <button class="Btn Btn--secondary" id="previewPortfolioBtn" type="button" onclick="openPortfolioPreview()">Preview Portfolio (<span id="previewPortfolioCount">0</span>)</button>
+                <button class="Modal-close" type="button" title="Close" onclick="closeCreateModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            </div>
+            <div class="Modal-headerSub">
+                <p class="Modal-stepBar-text" id="modalStepBarText">Choose engagements to add to the portfolio</p>
+            </div>
         </div>
 
         <div class="Modal-body">
+            <div class="Modal-stepBar" id="modalStepBar">
+                <div class="Modal-stepBar-start">
+                    <button class="Btn Btn--outline" id="goBackPortfolioBtn" type="button" onclick="goBackToPortfolio()" hidden><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Go back to Portfolio (<span id="goBackPortfolioCount">0</span>)</button>
+                    <button class="Btn Btn--outline" id="modalClearBtn" type="button" onclick="clearAllFilters()" disabled><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Clear Filters</button>
+                </div>
+                <div class="Modal-stepBar-center">
+                    <span class="PfRuleSummary-pill" id="stepSummaryPill" hidden></span>
+                </div>
+                <div class="Modal-stepBar-actions">
+                    <span class="BtnTooltipWrap" id="viewResultsBtnWrap">
+                        <button class="Btn Btn--primary" id="viewResultsBtn" type="button" onclick="viewFilterResults()" disabled>Search for Engagements</button>
+                    </span>
+                    <button class="Btn Btn--primary" id="updateFilterSetBtn" type="button" onclick="updateFilterSet()" disabled hidden>Update filter set</button>
+                </div>
+            </div>
             <div class="PfLimitNote" id="pfLimitNote" hidden>
                 <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
                 <span id="pfLimitNoteText"></span>
@@ -3843,10 +3926,7 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
             <div id="modalStepFilters" class="Modal-step Modal-step--filters">
                 <div class="Modal-resultsBar" id="editFilterToolbarBar" hidden>
                     <div class="Modal-resultsToolbar Modal-editRuleToolbar">
-                        <div class="Modal-toolbarSlot Modal-toolbarSlot--start">
-                            <button class="Btn Btn--outline" type="button" onclick="goBackToPortfolio()"><i class="fa-solid fa-arrow-left"></i> Go Back to Portfolio (<span id="editFilterPortfolioCount">0</span>)</button>
-                        </div>
-                        <div class="Modal-toolbarSlot Modal-toolbarSlot--center">
+                        <div class="Modal-editRuleIntro">
                             <span class="PfRuleSummary-pill" id="editFilterSummaryPill"></span>
                         </div>
                     </div>
@@ -3868,11 +3948,10 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
 
             <!-- Step 2: Engagement Listing results (ReportResults / ganttSearchModal) -->
             <div id="modalStepResults" class="Modal-step Modal-step--results" hidden>
-                <div class="Modal-resultsContent">
                 <div class="Modal-resultsBar">
                     <div class="Modal-resultsToolbar">
                         <div class="Modal-toolbarSlot Modal-toolbarSlot--start">
-                            <button class="Btn Btn--outline" onclick="modifyFilters()"><i class="fa-solid fa-arrow-left"></i> Search for More</button>
+                            <button class="Btn Btn--outline" type="button" onclick="modifyFilters()"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Search for More</button>
                         </div>
                         <div class="Modal-toolbarSlot Modal-toolbarSlot--center">
                         <div class="btn-group btn-group-toggle Modal-resultsTabGroup" role="group" aria-label="Results view">
@@ -3889,11 +3968,12 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
                         <div class="Modal-toolbarSlot Modal-toolbarSlot--end">
                         <span class="results-text" id="resultsSelectionText"></span>
                         <span class="BtnTooltipWrap BtnTooltipWrap--float" id="addToPortfolioBtnWrap" tabindex="0">
-                            <button class="Btn Btn--primary" id="addToPortfolioBtn" onclick="addSelectedToPortfolio()"><i class="fa-solid fa-plus"></i> Add to Portfolio</button>
+                            <button class="Btn Btn--primary" id="addToPortfolioBtn" type="button" onclick="addSelectedToPortfolio()"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add to Portfolio</button>
                         </span>
                         </div>
                     </div>
                 </div>
+                <div class="Modal-resultsContent">
                 <div class="Modal-resultsTableWrap report-table modal-table" id="modalResultsTableWrap">
                     <div class="Modal-resultsEmpty" id="modalResultsEmpty" hidden></div>
                     <table class="u-table table-striped table-hover ReportResults-table table-checkbox" id="modalResultsTable">
@@ -3911,12 +3991,10 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
                 <div class="Modal-resultsContent">
                     <div class="Modal-resultsBar">
                         <div class="Modal-resultsToolbar Modal-editRuleToolbar">
-                            <div class="Modal-toolbarSlot Modal-toolbarSlot--start">
-                                <button class="Btn Btn--outline" type="button" onclick="goBackToPortfolio()"><i class="fa-solid fa-arrow-left"></i> Go Back to Portfolio (<span id="editRulePortfolioCount">0</span>)</button>
+                            <div class="Modal-editRuleIntro">
+                                <span class="PfRuleSummary-pill" id="editRuleSummaryPill" hidden></span>
                             </div>
-                            <div class="Modal-toolbarSlot Modal-toolbarSlot--center">
-                                <span class="PfRuleSummary-pill" id="editRuleSummaryPill"></span>
-                            </div>
+                            <span id="editRulePortfolioCount" hidden>0</span>
                         </div>
                     </div>
                     <div class="Modal-resultsTableWrap report-table modal-table" id="editRuleTableWrap">
@@ -3930,22 +4008,14 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
         </div>
 
         <div class="Modal-footer" id="modalFooter">
-            <div class="Modal-footerLeft" id="modalFooterFilters">
-                <button class="Btn Btn--outline" id="modalClearBtn" onclick="clearAllFilters()" disabled><i class="fa-solid fa-rotate-left"></i> Clear Filters</button>
-            </div>
-            <div class="Modal-footerActions" id="modalFooterFilterActions">
+            <div class="Modal-footerLeft" id="modalFooterFilters" hidden></div>
+            <div class="Modal-footerActions" id="modalFooterFilterActions" hidden>
                 <button class="Btn Btn--secondary" id="backToPortfolioBtn" type="button" onclick="returnToPortfolioView()" hidden>Go Back to Portfolio</button>
-                <span class="BtnTooltipWrap" id="viewResultsBtnWrap">
-                    <button class="Btn Btn--primary" id="viewResultsBtn" onclick="viewFilterResults()" disabled>Select Engagements</button>
-                </span>
             </div>
-            <div class="Modal-footerActions" id="modalFooterEditRule" hidden>
-                <button class="Btn Btn--secondary" type="button" onclick="cancelEditRule()">Cancel</button>
-                <button class="Btn Btn--primary" id="updateFilterSetBtn" type="button" onclick="updateFilterSet()" disabled>Update Filter Set</button>
-            </div>
-            <div class="Modal-footerActions" id="modalFooterResults" hidden>
+            <div class="Modal-footerActions" id="modalFooterEditRule" hidden></div>
+            <div class="Modal-footerActions" id="modalFooterResults">
                 <button class="Btn Btn--secondary" id="modalResultsCancel" type="button" onclick="closeCreateModal()">Cancel</button>
-                <button class="Btn Btn--primary" id="modalPrimary" onclick="modalSubmit()">Create</button>
+                <button class="Btn Btn--primary" id="modalPrimary" type="button" onclick="modalSubmit()">Create Portfolio</button>
             </div>
         </div>
 
@@ -4318,7 +4388,7 @@ function portfolioListBigEmptyHtml() {
                 <p class="PortfolioListEmpty-subtitle">${htmlEsc("Please create a portfolio to begin")}</p>
             </div>
             <div class="PortfolioListEmpty-actions">
-                <button type="button" class="Btn Btn--primary PortfolioListEmpty-create" onclick="openCreateModal()"><i class="fa-solid fa-plus" aria-hidden="true"></i> Create</button>
+                <button type="button" class="Btn Btn--primary PortfolioListEmpty-create" onclick="openCreateModal()"><i class="fa-solid fa-plus" aria-hidden="true"></i> Create Portfolio</button>
             </div>
         </div>
     </div>`;
@@ -6072,8 +6142,13 @@ function renderEditRuleTable() {
     const rule = editingRule();
     if (!rule || !modalState.editRuleIncluded) return;
     const rows = ruleMatchCodes(rule).map(engByCode).filter(Boolean);
-    document.getElementById("editRulePortfolioCount").textContent = effectiveMembershipSize();
-    document.getElementById("editRuleSummaryPill").textContent = ruleSummaryPillText(rule);
+    const countEl = document.getElementById("editRulePortfolioCount");
+    if (countEl) countEl.textContent = effectiveMembershipSize();
+    const summary = ruleSummaryPillText(rule);
+    const summaryPill = document.getElementById("editRuleSummaryPill");
+    if (summaryPill) summaryPill.textContent = summary;
+    const stepPill = document.getElementById("stepSummaryPill");
+    if (stepPill) stepPill.textContent = summary;
     document.getElementById("editRuleHead").innerHTML = `<tr>
         <th class="col-check"><input type="checkbox" id="editRuleToggleAll" onchange="toggleAllEditRuleRows(this.checked)" title="Select all rows" /></th>
         ${JOB_LISTING_COLUMNS.map(c => `<th>${htmlEsc(c.label)}</th>`).join("")}
@@ -6100,14 +6175,18 @@ function toggleAllEditRuleRows(checked) {
 }
 function updateEditFilterToolbar() {
     const bar = document.getElementById("editFilterToolbarBar");
-    const isEditing = modalState.step === "filters" && modalState.editingRuleId != null;
-    if (bar) bar.hidden = !isEditing;
-    if (!isEditing) return;
-    const rule = editingRule();
+    if (bar) bar.hidden = true;
+    const isEditing = modalState.editingRuleId != null && (modalState.step === "filters" || modalState.step === "editRule");
+    const rule = isEditing ? editingRule() : null;
     const countEl = document.getElementById("editFilterPortfolioCount");
     const pillEl = document.getElementById("editFilterSummaryPill");
+    const stepPill = document.getElementById("stepSummaryPill");
     if (countEl) countEl.textContent = effectiveMembershipSize();
-    if (pillEl && rule) pillEl.textContent = ruleSummaryPillText(rule);
+    if (rule) {
+        const summary = ruleSummaryPillText(rule);
+        if (pillEl) pillEl.textContent = summary;
+        if (stepPill) stepPill.textContent = summary;
+    }
 }
 function updateEditRulePrimary() {
     const updateBtn = document.getElementById("updateFilterSetBtn");
@@ -6224,7 +6303,6 @@ function ruleSummaryTooltipHtml(entries) {
 }
 function ruleCardHtml(rule) {
     const entries = ruleFilterEntries(rule.sel, rule.dateLabel);
-    const displayName = rule.name || defaultRuleName(rule);
     const fieldCount = entries.length;
     const valueCount = entries.reduce((n, e) => n + e.values.length, 0);
     const filterLabel = `${fieldCount} filter${fieldCount === 1 ? "" : "s"}`;
@@ -6232,7 +6310,6 @@ function ruleCardHtml(rule) {
     const aria = fieldCount
         ? `${filterLabel}, ${valueLabel}. ${rulePlainEnglish(entries)}`
         : "All engagements";
-    const viewLabel = "View engagements";
     const chipsHtml = fieldCount
         ? `<span class="PfRuleCard-header">
                 <span class="PfRuleCard-chip">${htmlEsc(filterLabel)}</span>
@@ -6246,21 +6323,18 @@ function ruleCardHtml(rule) {
     return `<div class="PfRuleCard" data-rule="${rule.id}">
         <div class="PfRuleCard-body">
             ${headerHtml}
-            <div class="PfRuleCard-meta">
-                <button type="button" class="PfRuleCard-engagements" aria-label="${htmlEsc(displayName)}: ${viewLabel}" onclick="openEditRuleEngagements(${rule.id})">${ENGAGEMENTS_BADGE_ICON}${htmlEsc(viewLabel)}<i class="fa-solid fa-chevron-right PfRuleCard-engagements-chev" aria-hidden="true"></i></button>
-            </div>
         </div>
         ${ruleCardActionsHtml(rule.id)}
     </div>`;
 }
 function ruleCardActionsHtml(ruleId) {
+    const action = (icon, tip, onclick) => `<span class="BtnTooltipWrap BtnTooltipWrap--float" data-tooltip="${htmlEsc(tip)}">
+        <button class="Btn PfRuleCard-action" type="button" aria-label="${htmlEsc(tip)}" onclick="${onclick}"><i class="${icon}" aria-hidden="true"></i></button>
+    </span>`;
     return `<div class="PfRuleCard-actions">
-        <span class="BtnTooltipWrap" data-tooltip="Edit filters">
-            <button class="PfIconBtn PfIconBtn--edit" type="button" aria-label="Edit filters" onclick="editFilterRule(${ruleId})"><i class="fa-solid fa-pencil" aria-hidden="true"></i></button>
-        </span>
-        <span class="BtnTooltipWrap" data-tooltip="Remove rule">
-            <button class="PfIconBtn PfIconBtn--danger" type="button" aria-label="Remove rule" onclick="removeFilterRule(${ruleId})"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
-        </span>
+        ${action("fa-solid fa-eye", "View engagements", `openEditRuleEngagements(${ruleId})`)}
+        ${action("fa-solid fa-pencil", "Edit filter", `editFilterRule(${ruleId})`)}
+        ${action("fa-solid fa-trash-can", "Delete filter", `removeFilterRule(${ruleId})`)}
     </div>`;
 }
 function ruleSummaryHtml(rule) {
@@ -6378,20 +6452,13 @@ function updateFiltersBar() {
 
     const viewResultsWrap = document.getElementById("viewResultsBtnWrap");
     if (viewResultsWrap) {
-        setWrapTooltip(viewResultsWrap, hasFilters ? null : "Choose at least one filter value to select engagements.");
+        setWrapTooltip(viewResultsWrap, hasFilters ? null : "Choose at least one filter value to search for engagements.");
     }
 }
 function renderFilterUI() {
     renderFilterList();
     renderActiveFilterCards();
     updateFiltersBar();
-    if (modalState.editingRuleId) {
-        modalState.appliedSel = {};
-        Object.keys(modalState.valueSel).forEach(p => {
-            if (modalState.valueSel[p].size) modalState.appliedSel[p] = new Set(modalState.valueSel[p]);
-        });
-        modalState.applied = Object.keys(modalState.appliedSel).length > 0;
-    }
 }
 
 function renderFilterList() {
@@ -6503,14 +6570,7 @@ function onFreeTextFilter(prop, value) {
     if (text) modalState.valueSel[prop] = new Set([text]);
     else delete modalState.valueSel[prop];
     updateFiltersBar();
-    if (modalState.editingRuleId) {
-        modalState.appliedSel = {};
-        Object.keys(modalState.valueSel).forEach(p => {
-            if (modalState.valueSel[p].size) modalState.appliedSel[p] = new Set(modalState.valueSel[p]);
-        });
-        modalState.applied = Object.keys(modalState.appliedSel).length > 0;
-        updateEditRulePrimary();
-    }
+    if (modalState.editingRuleId) updateEditRulePrimary();
 }
 document.getElementById("activeFiltersContainer").addEventListener("change", e => {
     if (!e.target.matches(".FilterCard-body input[type=checkbox]")) return;
@@ -6572,8 +6632,7 @@ function defaultPortfolioName() {
     return `Portfolio ${n}`;
 }
 function showPortfolioNameInHeader() {
-    if (modalState.step === "editRule" || modalState.editingRuleId != null) return false;
-    return modalState.step === "filters" || modalState.step === "results";
+    return modalState.step === "filters" || modalState.step === "results" || modalState.step === "editRule";
 }
 function setPortfolioNameValue(name) {
     const input = document.getElementById("portfolioName");
@@ -6585,22 +6644,11 @@ function showModalStep(step) {
     modalState.step = step;
     const isResults = step === "results";
     const isEditRule = step === "editRule";
-    const isEditingFilter = step === "filters" && modalState.editingRuleId != null;
-    const isEditFilterSet = isEditRule || isEditingFilter;
     document.getElementById("modalStepFilters").hidden = step !== "filters";
     document.getElementById("modalStepResults").hidden = step !== "results";
     document.getElementById("modalStepEditRule").hidden = step !== "editRule";
-    document.getElementById("modalFooterFilters").hidden = isResults || isEditRule;
-    document.getElementById("modalFooterFilterActions").hidden = isResults || isEditRule || isEditingFilter;
-    document.getElementById("modalFooterEditRule").hidden = !isEditFilterSet;
-    document.getElementById("modalFooterResults").hidden = !isResults;
-    const resultsCancel = document.getElementById("modalResultsCancel");
-    if (resultsCancel) resultsCancel.hidden = modalMode === "edit";
     const modalTitle = document.getElementById("modalTitle");
-    if (modalTitle) {
-        modalTitle.hidden = !isEditFilterSet;
-        modalTitle.textContent = "Edit filters";
-    }
+    if (modalTitle) modalTitle.hidden = true;
     if (isEditRule) renderEditRuleTable();
     if (isResults) {
         updateResultsActionButtons();
@@ -6609,6 +6657,7 @@ function showModalStep(step) {
     updateEditRulePrimary();
     updatePortfolioNameUI();
     updateEditFilterToolbar();
+    syncStepChrome();
 }
 
 function portfolioNameValue() {
@@ -6711,8 +6760,82 @@ function onPortfolioNameKeydown(e) {
     }
 }
 
+function editCurrentSearch() {
+    if (modalState.applied) {
+        modalState.valueSel = {};
+        Object.keys(modalState.appliedSel).forEach(function (p) {
+            modalState.valueSel[p] = new Set(modalState.appliedSel[p]);
+        });
+        modalState.openFilters = Object.keys(modalState.valueSel);
+    }
+    modalState.tableSel.clear();
+    modalState.lastSelectedCode = null;
+    showModalStep("filters");
+    renderFilterUI();
+    updateMembershipUI();
+}
+function editCurrentRuleFilters() {
+    if (!modalState.editingRuleId) return;
+    editFilterRule(modalState.editingRuleId);
+}
+function removeEditingFilterRule() {
+    if (!modalState.editingRuleId) return;
+    const id = modalState.editingRuleId;
+    removeFilterRule(id);
+    if (!modalState.rules.some(function (rule) { return rule.id === id; })) {
+        showModalStep("results");
+        switchResultsTab("portfolio");
+    }
+}
+function openPortfolioBasket() {
+    if (modalState.editingRuleId) goBackToPortfolio();
+    else returnToPortfolioView();
+}
+function syncStepChrome() {
+    const step = modalState.step;
+    const isPortfolio = step === "results" && modalState.resultsTab === "portfolio";
+    const isSearch = step === "results" && modalState.resultsTab === "search";
+    const isFilters = step === "filters";
+    const isEditRule = step === "editRule";
+    const editingFilter = isFilters && modalState.editingRuleId != null;
+    const count = effectiveMembershipSize();
+    const text = document.getElementById("modalStepBarText");
+    if (text) {
+        if (editingFilter) text.textContent = "Edit filters";
+        else if (isEditRule) text.textContent = "Preview engagements for dynamic filter";
+        else if (isPortfolio) text.textContent = "Preview Portfolio";
+        else text.textContent = "Choose engagements to add to the portfolio";
+    }
+    const show = function (id, on) {
+        const el = document.getElementById(id);
+        if (el) el.hidden = !on;
+    };
+    const stepBar = document.getElementById("modalStepBar");
+    if (stepBar) stepBar.hidden = step === "results";
+    show("goBackPortfolioBtn", editingFilter || isEditRule);
+    show("modalClearBtn", isFilters);
+    show("stepSummaryPill", (editingFilter || isEditRule) && !!editingRule());
+    show("viewResultsBtnWrap", isFilters && !editingFilter);
+    show("updateFilterSetBtn", editingFilter || isEditRule);
+    const previewBtn = document.getElementById("previewPortfolioBtn");
+    if (previewBtn) {
+        previewBtn.classList.toggle("is-active", isPortfolio);
+        previewBtn.setAttribute("aria-pressed", isPortfolio ? "true" : "false");
+    }
+    const previewCount = document.getElementById("previewPortfolioCount");
+    if (previewCount) previewCount.textContent = fmt(count);
+    const backCount = document.getElementById("goBackPortfolioCount");
+    if (backCount) backCount.textContent = fmt(count);
+    const footer = document.getElementById("modalFooter");
+    if (footer) footer.hidden = false;
+    const cancel = document.getElementById("modalResultsCancel");
+    if (cancel) cancel.hidden = false;
+}
+function openPortfolioPreview() {
+    if (modalState.editingRuleId) goBackToPortfolio();
+    else returnToPortfolioView();
+}
 function returnToPortfolioView() {
-    if (!effectiveMembershipSize()) return;
     modalState.resultsTab = "portfolio";
     showModalStep("results");
     switchResultsTab("portfolio");
@@ -6826,7 +6949,9 @@ function updateResultsActionButtons() {
     if (stepEl) stepEl.dataset.tab = modalState.resultsTab;
     const addWrap = document.getElementById("addToPortfolioBtnWrap");
     if (addWrap) addWrap.hidden = !isSearch;
-    document.getElementById("resultsSelectionText").hidden = !isSearch;
+    const selText = document.getElementById("resultsSelectionText");
+    if (selText) selText.hidden = !isSearch;
+    syncStepChrome();
 }
 function switchResultsTab(tab) {
     modalState.resultsTab = tab;
@@ -7104,7 +7229,7 @@ function pfRowHtml(e, kind) {
     const fn = kind === "dynamic" ? `excludeDynamicRow('${htmlEsc(e.code)}')` : `removeManualRow('${htmlEsc(e.code)}')`;
     return `<tr data-code="${htmlEsc(e.code)}">
         ${JOB_LISTING_COLUMNS.map(c => `<td>${cellHtml(e, c)}</td>`).join("")}
-        <td class="col-action"><button class="PfRowRemove" type="button" title="${title}" aria-label="${title}" onclick="${fn}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></td>
+        <td class="col-action"><span class="BtnTooltipWrap BtnTooltipWrap--float" data-tooltip="${htmlEsc(title)}"><button class="Btn PfRuleCard-action" type="button" aria-label="${htmlEsc(title)}" onclick="${fn}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></span></td>
     </tr>`;
 }
 function pfTableHtml(rows, kind) {
@@ -7119,7 +7244,7 @@ function renderPortfolioView() {
 
     const rulesHtml = modalState.rules.length
         ? `<div class="PfRuleList">${modalState.rules.map(r => ruleCardHtml(r)).join("")}</div>`
-        : `<div class="PfEmpty">No filter rules yet. Select all matching engagements on Search Results, then choose Add as dynamic filter.</div>`;
+        : `<div class="PfEmpty">No filter rules yet. Select all matching engagements, then choose Add as dynamic filter.</div>`;
 
     const excludedHtml = excluded.length
         ? `<div class="PfExcluded"><i class="fa-solid fa-eye-slash"></i><span>${excluded.length} engagement${excluded.length === 1 ? "" : "s"} excluded from filter rules.</span><button class="PfLink" onclick="restoreExclusions()">Restore All</button></div>`
@@ -7134,7 +7259,7 @@ function renderPortfolioView() {
             </div>
         </div>
         <div class="PfSection">
-            ${pfSectionHeading("Static filters", manual.length, "Engagements you added yourself. They stay in the portfolio until you remove them.")}
+            ${pfSectionHeading("Static engagements", manual.length, "Engagements you added yourself. They stay in the portfolio until you remove them.")}
             <div class="PfSection-body">${pfTableHtml(manual, "manual")}</div>
         </div>`;
 }
@@ -7293,10 +7418,10 @@ function updateMembershipUI() {
     if (portfolioCount) portfolioCount.textContent = `(${fmt(n)})`;
     updateLimitNote();
     const back = document.getElementById("backToPortfolioBtn");
-    if (back) {
-        back.hidden = n === 0;
-        back.textContent = "Go Back to Portfolio (" + n + ")";
-    }
+    if (back) back.hidden = true;
+    const previewCount = document.getElementById("previewPortfolioCount");
+    if (previewCount) previewCount.textContent = fmt(n);
+    syncStepChrome();
 }
 
 function clearAllFilters() {
@@ -7435,7 +7560,7 @@ function focusPortfolioNameInput() {
 }
 function openCreateModal() {
     modalMode = "create";
-    document.getElementById("modalPrimary").textContent = "Create";
+    document.getElementById("modalPrimary").textContent = "Create Portfolio";
     setPortfolioNameValue(defaultPortfolioName());
     resetModalState([], false);
     modalState.originalName = "";
@@ -7447,7 +7572,7 @@ function openCreateModal() {
 }
 function openEditModal(name) {
     modalMode = "edit";
-    document.getElementById("modalPrimary").textContent = "Update";
+    document.getElementById("modalPrimary").textContent = "Update Portfolio";
     const portfolioName = name || document.getElementById("detailTitle").textContent.trim();
     const portfolio = findPortfolio(portfolioName);
     setPortfolioNameValue(portfolioName);
@@ -7562,7 +7687,7 @@ function openDiscardPortfolioConfirm() {
     if (title) title.textContent = "Discard your progress?";
     if (copy) copy.textContent = "If you close now, your progress won’t be saved. This includes any filters you’ve selected.";
     if (hint) hint.textContent = "You can keep editing and save when you’re ready.";
-    if (action) action.textContent = "Discard progress";
+    if (action) action.textContent = "Discard Progress";
     const el = document.getElementById("discardPortfolioConfirm");
     if (!el) return;
     el.hidden = false;
@@ -9428,7 +9553,7 @@ function pfBuildHeader() {
 
 function pfBuildGroupRow(label, collapseKey, opts) {
     opts = opts || {};
-    const row = pfEl("div", "PfTeam-row PfTeam-group" + (opts.nested ? " is-nested" : "") + (opts.unassignable ? " is-unassignableHead" : ""));
+    const row = pfEl("div", "PfTeam-row PfTeam-group" + (opts.nested ? " is-nested" : "") + (opts.unassignable ? " is-unassignableHead" : "") + (opts.separator ? " is-separator" : ""));
     const left = pfEl("div", "PfTeam-rowLeft");
     const collapsed = !!pfTeamState.collapsedEngagements[collapseKey];
     const canToggle = !opts.unassignable && !opts.inert;
@@ -11068,11 +11193,11 @@ function pfAppendUaRows(inner, nextIndex) {
             });
         }
         if (assignable.length) {
-            inner.appendChild(pfBuildGroupRow("Unassigned", "ua-assignable", { nested: true, unassignable: true }));
+            inner.appendChild(pfBuildGroupRow("Unassigned", "ua-assignable", { nested: true, unassignable: true, separator: true }));
             appendRequirementRows(assignable, "");
         }
         if (blocked.length) {
-            inner.appendChild(pfBuildGroupRow("Non-assignable", "ua-nonassignable", { nested: true, unassignable: true }));
+            inner.appendChild(pfBuildGroupRow("Not available to assign", "ua-nonassignable", { nested: true, unassignable: true, separator: true }));
             appendRequirementRows(blocked, "blocked:");
         }
         return;
@@ -11104,7 +11229,7 @@ function pfAppendUaRows(inner, nextIndex) {
         });
         if (jobBlocked.length) {
             const blockedKey = collapseKey + "|blocked";
-            inner.appendChild(pfBuildGroupRow("Non-assignable", blockedKey, { nested: true, unassignable: true }));
+            inner.appendChild(pfBuildGroupRow("Not available to assign", blockedKey, { nested: true, unassignable: true, separator: true }));
             if (!pfTeamState.collapsedEngagements[blockedKey]) {
                 jobBlocked.forEach(function (entry) {
                     inner.appendChild(pfBuildWorkerRow(pfScopedDemand(entry.worker, job, entry.items, null), nextIndex()));
@@ -11347,7 +11472,7 @@ function renderGantt(options) {
 
             const assignedKey = group.job + "|assigned";
             if (assigned.length) {
-                inner.appendChild(pfBuildGroupRow("Assigned", assignedKey, { nested: true }));
+                inner.appendChild(pfBuildGroupRow("Assigned", assignedKey, { nested: true, separator: true }));
                 if (!pfTeamState.collapsedEngagements[assignedKey]) {
                     assigned.forEach(function (entry) {
                         const scoped = {
@@ -11368,7 +11493,7 @@ function renderGantt(options) {
                 const blocked = unassigned.filter(function (entry) { return entry.worker.reqType === "unassignable"; });
                 function appendDemand(label, list, key, unassignable) {
                     if (!list.length) return;
-                    const opts = { nested: true, unassignable: !!unassignable };
+                    const opts = { nested: true, separator: true, unassignable: !!unassignable };
                     if (!unassignable) {
                         opts.checkbox = true;
                         opts.selectIds = list.map(function (entry) { return entry.worker.id + "::" + group.job; });
@@ -11380,7 +11505,7 @@ function renderGantt(options) {
                     });
                 }
                 appendDemand("Unassigned", assignable, group.job + "|unassigned");
-                appendDemand("Non-assignable", blocked, group.job + "|blocked", true);
+                appendDemand("Not available to assign", blocked, group.job + "|blocked", true);
             }
         });
     } else {
@@ -12623,18 +12748,13 @@ document.addEventListener("click", e => {
         const pr = portal.getBoundingClientRect();
         let left = r.left + r.width / 2 - pr.width / 2;
         left = Math.max(8, Math.min(left, window.innerWidth - pr.width - 8));
-        let top = r.top - pr.height - 8;
-        let below = false;
-        if (top < 8) {
-            top = r.bottom + 8;
-            below = true;
-        }
+        const top = r.top - pr.height - 8;
         portal.style.left = `${left}px`;
         portal.style.top = `${top}px`;
         portal.style.visibility = "visible";
-        arrow.classList.toggle("is-below", below);
+        arrow.classList.remove("is-below");
         arrow.style.left = `${r.left + r.width / 2 - 5}px`;
-        arrow.style.top = below ? `${r.bottom + 3}px` : `${r.top - 8}px`;
+        arrow.style.top = `${r.top - 8}px`;
         arrow.hidden = false;
     }
 
