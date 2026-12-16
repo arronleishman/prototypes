@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-prototype-id="sidebar-greenfield" data-prototype-title="Work sidebar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Work sidebar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #e4dfd4;
+    --sheet: #fffcf8;
+    --ink: #1c1915;
+    --secondary: #5c564c;
+    --faint: #8a8378;
+    --line: #e6e0d4;
+    --line-strong: #d4cdc0;
+    --green: #0e6b4f;
+    --green-deep: #0a533d;
+    --green-soft: #e5f4ee;
+    --green-ink: #0c5a42;
+    --danger-soft: #f8efe6;
+    --shadow: 0 18px 50px rgba(48, 38, 22, 0.12);
+    --sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+  }
+
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 500px at 20% 0%, rgba(255, 255, 255, 0.45), transparent 60%),
+      var(--paper);
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .sidebar {
+    width: min(420px, 100%);
+    height: 100%;
+    background: var(--sheet);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .sidebar-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 28px 24px 12px;
+  }
+
+  .eyebrow {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--secondary);
+  }
+
+  h1 {
+    margin: 8px 0 0;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+
+  .client {
+    margin: 6px 0 0;
+    font-size: 15px;
+    color: var(--secondary);
+  }
+
+  .status-line {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 18px 0 0;
+    font-size: 14px;
+  }
+
+  .phase {
+    font-weight: 600;
+  }
+
+  .ready {
+    color: var(--green-ink);
+    font-weight: 500;
+  }
+
+  .ready::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    transform: translateY(-1px);
+  }
+
+  .window,
+  .team {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--faint);
+  }
+
+  .team {
+    margin-top: 2px;
+    color: var(--secondary);
+    line-height: 1.4;
+  }
+
+  .section {
+    margin-top: 28px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  .section-meta {
+    margin: 0;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--secondary);
+  }
+
+  .weeks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: relative;
+  }
+
+  .week:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 34px;
+    bottom: 0;
+    width: 1px;
+    background: var(--line-strong);
+  }
+
+  .week {
+    position: relative;
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 12px 0 8px;
+  }
+
+  .mark {
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line-strong);
+    background: var(--sheet);
+    position: relative;
+    z-index: 1;
+  }
+
+  .week.is-logged .mark {
+    border-color: var(--green);
+    background: var(--green);
+  }
+
+  .week.is-logged .mark::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 4px;
+    width: 6px;
+    height: 9px;
+    border: solid #fff;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+
+  .week-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .week-name {
+    display: block;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .week.is-logged .week-name {
+    color: var(--secondary);
+    font-weight: 400;
+  }
+
+  .hours-value {
+    font-size: 14px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .people {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .person {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #fffcf8;
+    background: #3f4a42;
+  }
+
+  .avatar[data-person="sb"] { background: #6a5344; }
+  .avatar[data-person="dl"] { background: #3e4d5c; }
+  .avatar[data-person="sc"] { background: #5a4552; }
+
+  .person-name {
+    display: block;
+    font-size: 14px;
+    line-height: 1.2;
+  }
+
+  .person-role {
+    display: block;
+    margin-top: 1px;
+    font-size: 12px;
+    color: var(--faint);
+  }
+
+  .person-hours {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--secondary);
+    white-space: nowrap;
+  }
+
+  .week.is-logged .person-hours {
+    color: var(--green-ink);
+    font-weight: 500;
+  }
+
+  .logged-value {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--green-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .quiet-row,
+  .deadline {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: baseline;
+    padding: 11px 0 11px 34px;
+    font-size: 15px;
+  }
+
+  .quiet-row span:last-child,
+  .deadline time {
+    color: var(--secondary);
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+  }
+
+  .deadlines {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+
+  .deadlines h2 {
+    margin: 12px 0 0 34px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  .foot {
+    flex: none;
+    padding: 16px 24px 76px;
+    border-top: 1px solid var(--line);
+    background: var(--sheet);
+  }
+
+  .done {
+    width: 100%;
+    height: 48px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--green);
+    color: #fff;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .done:hover:not(:disabled) {
+    background: var(--green-deep);
+  }
+
+  .done:disabled {
+    background: var(--green-soft);
+    color: var(--green-ink);
+    cursor: default;
+  }
+
+  .foot-note {
+    margin: 0 0 10px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--secondary);
+    font-variant-numeric: tabular-nums;
+    min-height: 1.3em;
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<aside class="sidebar" aria-label="Smith Manufacturing Corporate Return">
+  <div class="sidebar-scroll">
+    <p class="eyebrow">1120 Corporate · Planning</p>
+    <h1>Smith Manufacturing Corporate Return</h1>
+    <p class="client">Smith Manufacturing Inc.</p>
+    <p class="status-line">
+      <span class="phase">Preparation</span>
+      <span class="ready">Ready</span>
+    </p>
+    <p class="window">1 Jun – 19 Jun</p>
+    <p class="team" id="teamLine"></p>
+
+    <section class="section" aria-labelledby="prep-heading">
+      <div class="section-head">
+        <h2 id="prep-heading">Preparation</h2>
+        <p class="section-meta" id="prepMeta"></p>
+      </div>
+      <ul class="weeks" id="weekList"></ul>
+    </section>
+
+    <section class="section" aria-label="Later phases">
+      <div class="quiet-row"><span>First review</span><span>Not planned</span></div>
+      <div class="quiet-row"><span>Second review</span><span>Not planned</span></div>
+    </section>
+
+    <section class="deadlines" aria-labelledby="deadline-heading">
+      <h2 id="deadline-heading">Deadlines</h2>
+      <div class="deadline"><span>Client delivery</span><time datetime="2026-07-05">5 Jul</time></div>
+      <div class="deadline"><span>Statutory</span><time datetime="2026-07-15">15 Jul</time></div>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <p class="foot-note" id="doneNote"></p>
+    <button type="button" class="done" id="doneBtn">Done</button>
+  </footer>
+</aside>
+<p class="sr" id="live" aria-live="polite"></p>
+
+<script src="../config.js"></script>
+<script src="../shared/access.js"></script>
+<script src="../shared/feedback-store.js"></script>
+<script src="../shared/telemetry-store.js"></script>
+<script src="../shared/telemetry.js" defer></script>
+<script src="../shared/feedback.js" defer></script>
+<script>
+(function () {
+  var people = {
+    al: { name: 'Arron Leishman', role: 'Partner', initials: 'AL' },
+    sb: { name: 'Sarah Bennett', role: 'Senior', initials: 'SB' },
+    dl: { name: 'Dana Lee', role: 'Senior', initials: 'DL' },
+    sc: { name: 'Sam Carter', role: 'Assistant', initials: 'SC' }
+  };
+  var weeks = [
+    { id: 'w1', label: 'Week of 1 Jun', assignments: [
+      { person: 'al', minutes: 90 },
+      { person: 'sb', minutes: 60 }
+    ]},
+    { id: 'w2', label: 'Week of 8 Jun', assignments: [
+      { person: 'dl', minutes: 120 }
+    ]},
+    { id: 'w3', label: 'Week of 15 Jun', assignments: [
+      { person: 'al', minutes: 120 },
+      { person: 'sc', minutes: 60 }
+    ]}
+  ];
+  var logged = false;
+
+  var list = document.getElementById('weekList');
+  var meta = document.getElementById('prepMeta');
+  var teamLine = document.getElementById('teamLine');
+  var doneBtn = document.getElementById('doneBtn');
+  var doneNote = document.getElementById('doneNote');
+  var live = document.getElementById('live');
+
+  function formatMinutes(total) {
+    var minutes = Math.max(0, total);
+    var h = Math.floor(minutes / 60);
+    var m = minutes % 60;
+    if (h && m) return h + 'h ' + String(m).padStart(2, '0') + 'm';
+    if (h) return h + 'h';
+    if (m) return m + 'm';
+    return '0m';
+  }
+
+  function weekMinutes(week) {
+    return week.assignments.reduce(function (sum, item) { return sum + item.minutes; }, 0);
+  }
+
+  function plannedTotal() {
+    return weeks.reduce(function (sum, week) { return sum + weekMinutes(week); }, 0);
+  }
+
+  function teamNames() {
+    var seen = [];
+    weeks.forEach(function (week) {
+      week.assignments.forEach(function (item) {
+        if (seen.indexOf(item.person) === -1) seen.push(item.person);
+      });
+    });
+    var names = seen.map(function (id) { return people[id].name; });
+    if (names.length < 2) return names[0] || '';
+    return names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+  }
+
+  function peopleHtml(week) {
+    return '<ul class="people">' + week.assignments.map(function (item) {
+      var person = people[item.person];
+      var hours = formatMinutes(item.minutes) + (logged ? ' logged' : '');
+      return '<li class="person">' +
+        '<span class="avatar" data-person="' + item.person + '" aria-hidden="true">' + person.initials + '</span>' +
+        '<span><span class="person-name">' + person.name + '</span>' +
+          '<span class="person-role">' + person.role + '</span></span>' +
+        '<span class="person-hours">' + hours + '</span>' +
+      '</li>';
+    }).join('') + '</ul>';
+  }
+
+  function render() {
+    var total = plannedTotal();
+    teamLine.textContent = teamNames();
+    meta.textContent = logged
+      ? formatMinutes(total) + ' logged'
+      : formatMinutes(total) + ' planned';
+
+    list.innerHTML = weeks.map(function (week) {
+      var totalLabel = formatMinutes(weekMinutes(week)) + (logged ? ' logged' : '');
+      var totalClass = logged ? 'logged-value' : 'hours-value';
+      return '<li class="week' + (logged ? ' is-logged' : '') + '">' +
+        '<span class="mark" aria-hidden="true"></span>' +
+        '<div><div class="week-top">' +
+          '<span class="week-name">' + week.label + '</span>' +
+          '<span class="' + totalClass + '">' + totalLabel + '</span>' +
+        '</div>' + peopleHtml(week) + '</div></li>';
+    }).join('');
+
+    if (logged) {
+      doneBtn.disabled = true;
+      doneBtn.textContent = 'Logged ' + formatMinutes(total);
+      doneNote.textContent = 'Written from the plan, for everyone on the return.';
+      return;
+    }
+
+    var nothing = total === 0;
+    doneBtn.disabled = nothing;
+    doneBtn.textContent = nothing ? 'Done' : 'Done · log ' + formatMinutes(total);
+    doneNote.textContent = nothing
+      ? 'Nothing planned to log.'
+      : 'Planned hours stay as they are.';
+  }
+
+  doneBtn.addEventListener('click', function () {
+    if (logged || plannedTotal() === 0) return;
+    logged = true;
+    var total = formatMinutes(plannedTotal());
+    render();
+    live.textContent = total + ' logged from the plan.';
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

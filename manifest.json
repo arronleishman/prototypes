@@ -113,6 +113,54 @@
     "updated": "2026-11-03"
   },
   {
+    "id": "sidebar-comparison-v2",
+    "title": "Sidebar comparison — Kanban vs Gantt v2",
+    "description": "Updated side-by-side: Kanban milestones drawer and Gantt phases sidebar from the High Volume Figma comparison.",
+    "path": "mocks/sidebar-comparison-v2.html",
+    "status": "draft",
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "sidebar-greenfield",
+    "title": "Work sidebar",
+    "description": "Greenfield sidebar. Several people share one return. Planned hours are fixed, and Done logs them.",
+    "path": "mocks/sidebar-greenfield.html",
+    "status": "draft",
+    "updated": "2026-12-15"
+  },
+  {
+    "id": "sidebar-greenfield-v2",
+    "title": "Work sidebar — your hours",
+    "description": "Greenfield sidebar. Done logs only your planned hours for the week you are on. Preparation is open; later phases are filled and collapsed.",
+    "path": "mocks/sidebar-greenfield-v2.html",
+    "status": "draft",
+    "updated": "2026-12-15"
+  },
+  {
+    "id": "sidebar-greenfield-v3",
+    "title": "Work sidebar — Dayshape",
+    "description": "Same hours model as the greenfield, in Dayshape drawer styling and a wider panel so the team and phases have room.",
+    "path": "mocks/sidebar-greenfield-v3.html",
+    "status": "draft",
+    "updated": "2026-12-15"
+  },
+  {
+    "id": "sidebar-greenfield-v4",
+    "title": "Work sidebar",
+    "description": "Kanban drawer as the source: schedule and milestones, with the simplified week rows. Done logs only your hours.",
+    "path": "mocks/sidebar-greenfield-v4.html",
+    "status": "draft",
+    "updated": "2026-12-15"
+  },
+  {
+    "id": "sidebar-greenfield-v5",
+    "title": "Work sidebar — refined",
+    "description": "Same drawer and week rows, refined for contrast, 44px targets, visible focus, and a single accent.",
+    "path": "mocks/sidebar-greenfield-v5.html",
+    "status": "draft",
+    "updated": "2026-12-15"
+  },
+  {
     "id": "dashboard-main-prototype",
     "title": "Dashboard",
     "description": "Dayshape dashboard with schedule, tasks, and capacity.",

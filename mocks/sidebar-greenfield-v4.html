@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-prototype-id="sidebar-greenfield-v4" data-prototype-title="Work sidebar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Work sidebar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --primary: #4f3fa0;
+    --primary-emphasis: #403577;
+    --primary-accent: #dedaf4;
+    --surface-primary: #4f3fa0;
+    --surface-default: #fff;
+    --surface-subtle-light: #f8f8f8;
+    --surface-subtle-dark: #f1f1f4;
+    --surface-list-item-hover: #f1f1f4;
+    --surface-list-item-selected-light: #f0effb;
+    --surface-emphasis: #4c5172;
+    --surface-success: #078138;
+    --surface-success-subtle: #e1faeb;
+    --text-default: #222430;
+    --text-accent: #4c5172;
+    --text-emphasis: #3d425c;
+    --text-subtle: #6a708f;
+    --text-primary: #4f3fa0;
+    --text-inverse: #fff;
+    --text-success: #078138;
+    --icon-subtle: #6a708f;
+    --border-subtle: #e2e3e9;
+    --border-default: #babfd1;
+    --border-success-subtle: #c9efd8;
+    --phase-preparation: #2f6fed;
+    --phase-first-review: #2f9e5b;
+    --phase-second-review: #7b4fc4;
+    --font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --font-size-medium: 0.875rem;
+    --font-size-small: 0.75rem;
+    --font-weight-regular: 400;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --padding-sm: 0.75rem;
+    --padding-md: 1rem;
+    --padding-lg: 1.5rem;
+    --border-radius-default: 4px;
+    --border-radius-circle: 100px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: var(--font-family);
+    font-size: var(--font-size-medium);
+    color: var(--text-default);
+    background: var(--surface-subtle-light);
+  }
+
+  .Drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 560px;
+    max-width: 100%;
+    background: var(--surface-default);
+    border-left: 1px solid var(--border-subtle);
+    box-shadow: -8px 0 24px rgba(34, 36, 48, 0.08);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .Drawer-header {
+    flex: none;
+    padding: 16px var(--padding-lg);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .Drawer-headerMain { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; width: 100%; }
+  .Drawer-serviceBadges { display: flex; flex-wrap: wrap; gap: 6px; }
+  .Drawer-serviceBadge {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: var(--border-radius-default);
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-subtle-light);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-semibold);
+    line-height: 16px;
+    color: var(--text-emphasis);
+  }
+
+  .Drawer-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: var(--font-weight-bold);
+    line-height: 22px;
+    color: var(--text-default);
+  }
+
+  .Drawer-company {
+    margin: 0;
+    font-size: var(--font-size-medium);
+    font-weight: var(--font-weight-regular);
+    line-height: 21px;
+    color: var(--text-subtle);
+  }
+
+  .Drawer-headerStatusRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 28px;
+  }
+
+  .StatusChip {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--border-radius-default);
+    background: var(--surface-default);
+    color: var(--text-accent);
+    font-size: var(--font-size-small);
+  }
+
+  .Drawer-headerSignal {
+    display: inline-flex;
+    align-items: center;
+    min-height: 22px;
+    padding: 4px;
+    border-radius: var(--border-radius-default);
+    border: 1px solid var(--border-success-subtle);
+    background: var(--surface-success-subtle);
+    color: var(--text-success);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+    line-height: 14px;
+  }
+
+  .Drawer-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
+  .Drawer-section { border-top: 1px solid var(--border-subtle); background: var(--surface-default); }
+  .Drawer-section:first-child { border-top: 0; }
+
+  .Drawer-sectionHeader {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px var(--padding-lg);
+    border: 0;
+    background: var(--surface-subtle-light);
+    color: var(--text-default);
+    font: inherit;
+    text-align: left;
+  }
+
+  button.Drawer-sectionHeader { cursor: pointer; }
+  button.Drawer-sectionHeader:hover { background: var(--surface-list-item-hover); }
+
+  .Drawer-sectionHeader-title {
+    font-size: 13px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 20px;
+  }
+
+  .Drawer-sectionHeader-sub {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-regular);
+    color: var(--text-subtle);
+    white-space: nowrap;
+  }
+
+  .Drawer-sectionHeader-meta {
+    margin-left: auto;
+    font-size: var(--font-size-small);
+    color: var(--text-subtle);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .chevron {
+    width: 8px;
+    height: 8px;
+    border-right: 1.5px solid var(--icon-subtle);
+    border-bottom: 1.5px solid var(--icon-subtle);
+    transform: rotate(-45deg);
+    flex: none;
+  }
+
+  button.Drawer-sectionHeader[aria-expanded="true"] .chevron { transform: rotate(45deg); }
+
+  .schedule { margin: 0; padding: 4px var(--padding-lg) 12px; }
+  .schedule-row {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    min-height: 36px;
+  }
+  .schedule dt { margin: 0; font-size: var(--font-size-small); color: var(--text-subtle); }
+  .schedule dd { margin: 0; font-size: var(--font-size-medium); font-variant-numeric: tabular-nums; }
+
+  .Drawer-phaseBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 22px;
+    padding: 3px 6px 3px 4px;
+    border-radius: var(--border-radius-default);
+    border: 1px solid var(--phase-badge-border, var(--border-subtle));
+    background: transparent;
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+    line-height: 14px;
+    color: var(--text-default);
+    white-space: nowrap;
+  }
+  .Drawer-phaseBadge-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--phase-badge-accent, var(--border-default));
+  }
+  .Drawer-phaseBadge--preparation { --phase-badge-accent: var(--phase-preparation); --phase-badge-border: var(--phase-preparation); }
+  .Drawer-phaseBadge--first-review { --phase-badge-accent: var(--phase-first-review); --phase-badge-border: var(--phase-first-review); }
+  .Drawer-phaseBadge--second-review { --phase-badge-accent: var(--phase-second-review); --phase-badge-border: var(--phase-second-review); }
+
+  .phase + .phase { border-top: 1px solid var(--border-subtle); }
+  .panel[hidden] { display: none; }
+  .weeks, .people { list-style: none; margin: 0; padding: 0; }
+  .weeks { padding: 8px var(--padding-lg) 16px; }
+
+  .week {
+    position: relative;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+    padding: 14px 12px 10px;
+    border-radius: var(--border-radius-default);
+  }
+  .week.is-now { background: var(--surface-list-item-selected-light); }
+  .week:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 25px;
+    top: 36px;
+    bottom: -6px;
+    width: 1px;
+    background: var(--border-subtle);
+  }
+  .mark {
+    width: 14px;
+    height: 14px;
+    margin: 4px 0 0 7px;
+    border-radius: var(--border-radius-circle);
+    border: 1.5px solid var(--border-default);
+    background: var(--surface-default);
+    position: relative;
+    z-index: 1;
+  }
+  .week.is-now .mark {
+    border-color: var(--surface-primary);
+    background: var(--surface-primary);
+    box-shadow: 0 0 0 4px var(--primary-accent);
+  }
+  .week-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+  .week-name { font-size: var(--font-size-medium); font-weight: var(--font-weight-semibold); }
+  .week-now { margin-left: 8px; font-size: var(--font-size-small); font-weight: var(--font-weight-bold); color: var(--text-primary); }
+  .hours-value { font-size: var(--font-size-medium); font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .people { margin-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+  .person { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+  .StaffAvatar {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--border-radius-circle);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    color: var(--text-inverse);
+    background: var(--surface-emphasis);
+  }
+  .person.is-you .StaffAvatar { background: var(--surface-primary); }
+  .person-name { display: block; font-size: var(--font-size-medium); line-height: 1.3; }
+  .person.is-you .person-name { font-weight: var(--font-weight-semibold); }
+  .person-role { display: block; margin-top: 1px; font-size: var(--font-size-small); color: var(--text-subtle); }
+  .person-hours { font-size: var(--font-size-small); color: var(--text-subtle); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .person.is-logged .person-hours { color: var(--text-success); font-weight: var(--font-weight-semibold); }
+
+  .deadlines { padding: 4px var(--padding-lg) 12px; border-top: 1px solid var(--border-subtle); }
+  .deadlines h2 { margin: 12px 0 4px; font-size: 13px; font-weight: var(--font-weight-semibold); }
+  .deadline { display: flex; justify-content: space-between; gap: 24px; padding: 10px 0; font-size: var(--font-size-medium); }
+  .deadline time { color: var(--text-subtle); font-variant-numeric: tabular-nums; }
+
+  .Drawer-foot {
+    flex: none;
+    padding: var(--padding-md) var(--padding-lg) 76px;
+    border-top: 1px solid var(--border-subtle);
+    background: var(--surface-default);
+  }
+  .foot-note {
+    margin: 0 0 10px;
+    font-size: var(--font-size-small);
+    line-height: 1.4;
+    color: var(--text-subtle);
+    font-variant-numeric: tabular-nums;
+    min-height: 2.8em;
+  }
+  .Btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 35px;
+    padding: 7px 14px;
+    border: 1px solid var(--surface-primary);
+    border-radius: var(--border-radius-default);
+    background: var(--surface-primary);
+    color: var(--text-inverse);
+    font-family: inherit;
+    font-size: var(--font-size-medium);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+  }
+  .Btn:hover:not(:disabled) { background: var(--primary-emphasis); border-color: var(--primary-emphasis); }
+  .Btn:disabled {
+    background: var(--surface-success-subtle);
+    border-color: var(--border-success-subtle);
+    color: var(--text-success);
+    cursor: default;
+  }
+  .sr {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
+  }
+  button:focus-visible { outline: 3px solid var(--primary-accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<aside class="Drawer" aria-label="Smith Manufacturing Corporate Return">
+  <header class="Drawer-header">
+    <div class="Drawer-headerMain">
+      <div class="Drawer-serviceBadges">
+        <span class="Drawer-serviceBadge">1120 Corporate</span>
+        <span class="Drawer-serviceBadge">Planning</span>
+      </div>
+      <h1 class="Drawer-title">Smith Manufacturing Corporate Return</h1>
+      <p class="Drawer-company">Smith Manufacturing Inc.</p>
+    </div>
+    <div class="Drawer-headerStatusRow">
+      <span class="StatusChip">To do</span>
+      <span class="Drawer-headerSignal">Ready</span>
+    </div>
+  </header>
+  <div class="Drawer-scroll">
+    <section class="Drawer-section" aria-labelledby="schedule-heading">
+      <div class="Drawer-sectionHeader">
+        <span class="Drawer-sectionHeader-title" id="schedule-heading">Schedule</span>
+      </div>
+      <dl class="schedule">
+        <div class="schedule-row">
+          <dt>Phase</dt>
+          <dd><span class="Drawer-phaseBadge Drawer-phaseBadge--preparation"><span class="Drawer-phaseBadge-swatch" aria-hidden="true"></span>Preparation</span></dd>
+        </div>
+        <div class="schedule-row"><dt>Start and end</dt><dd>1 Jun – 19 Jun</dd></div>
+        <div class="schedule-row"><dt>Estimated effort</dt><dd>7h 30m</dd></div>
+        <div class="schedule-row"><dt>Assignee</dt><dd>Arron Leishman</dd></div>
+      </dl>
+    </section>
+    <section class="Drawer-section" aria-labelledby="milestones-heading">
+      <div class="Drawer-sectionHeader">
+        <span class="Drawer-sectionHeader-title" id="milestones-heading">Milestones</span>
+      </div>
+      <div id="phases"></div>
+      <div class="deadlines">
+        <h2 class="sr" id="deadline-heading">Deadlines</h2>
+        <div class="deadline"><span>Client delivery deadline</span><time datetime="2026-07-05">5 Jul</time></div>
+        <div class="deadline"><span>Statutory deadline</span><time datetime="2026-07-15">15 Jul</time></div>
+      </div>
+    </section>
+  </div>
+  <footer class="Drawer-foot">
+    <p class="foot-note" id="doneNote"></p>
+    <button type="button" class="Btn" id="doneBtn">Done</button>
+  </footer>
+</aside>
+<p class="sr" id="live" aria-live="polite"></p>
+
+<script src="../config.js"></script>
+<script src="../shared/access.js"></script>
+<script src="../shared/feedback-store.js"></script>
+<script src="../shared/telemetry-store.js"></script>
+<script src="../shared/telemetry.js" defer></script>
+<script src="../shared/feedback.js" defer></script>
+<script>
+(function () {
+  var ME = 'al';
+  var people = {
+    al: { name: 'Arron Leishman', role: 'Partner', initials: 'AL' },
+    sb: { name: 'Sarah Bennett', role: 'Senior', initials: 'SB' },
+    dl: { name: 'Dana Lee', role: 'Senior', initials: 'DL' },
+    sc: { name: 'Sam Carter', role: 'Assistant', initials: 'SC' }
+  };
+  var phases = [
+    {
+      id: 'prep',
+      name: 'Preparation',
+      badge: 'preparation',
+      current: true,
+      open: true,
+      weeks: [
+        { id: 'w1', label: 'Week of 1 Jun', assignments: [
+          { id: 'w1-al', person: 'al', minutes: 90 },
+          { id: 'w1-sb', person: 'sb', minutes: 60 }
+        ]},
+        { id: 'w2', label: 'Week of 8 Jun', assignments: [
+          { id: 'w2-dl', person: 'dl', minutes: 120 }
+        ]},
+        { id: 'w3', label: 'Week of 15 Jun', assignments: [
+          { id: 'w3-al', person: 'al', minutes: 120 },
+          { id: 'w3-sc', person: 'sc', minutes: 60 }
+        ]}
+      ]
+    },
+    {
+      id: 'fr',
+      name: 'First review',
+      badge: 'first-review',
+      follows: 'Preparation',
+      open: false,
+      weeks: [
+        { id: 'fr1', label: 'Week of 22 Jun', assignments: [
+          { id: 'fr-sb', person: 'sb', minutes: 180 },
+          { id: 'fr-al', person: 'al', minutes: 60 }
+        ]}
+      ]
+    },
+    {
+      id: 'sr',
+      name: 'Second review',
+      badge: 'second-review',
+      follows: 'First review',
+      open: false,
+      weeks: [
+        { id: 'sr1', label: 'Week of 29 Jun', assignments: [
+          { id: 'sr-dl', person: 'dl', minutes: 120 },
+          { id: 'sr-al', person: 'al', minutes: 90 }
+        ]}
+      ]
+    }
+  ];
+  var logged = {};
+  var root = document.getElementById('phases');
+  var doneBtn = document.getElementById('doneBtn');
+  var doneNote = document.getElementById('doneNote');
+  var live = document.getElementById('live');
+
+  function formatMinutes(total) {
+    var minutes = Math.max(0, total);
+    var h = Math.floor(minutes / 60);
+    var m = minutes % 60;
+    if (h && m) return h + 'h ' + String(m).padStart(2, '0') + 'm';
+    if (h) return h + 'h';
+    if (m) return m + 'm';
+    return '0m';
+  }
+
+  function phaseMinutes(phase) {
+    return phase.weeks.reduce(function (sum, week) {
+      return sum + week.assignments.reduce(function (inner, item) { return inner + item.minutes; }, 0);
+    }, 0);
+  }
+
+  function currentOwn() {
+    var prep = phases[0];
+    for (var i = 0; i < prep.weeks.length; i++) {
+      var week = prep.weeks[i];
+      for (var j = 0; j < week.assignments.length; j++) {
+        var item = week.assignments[j];
+        if (item.person === ME && !logged[item.id]) return { week: week, item: item };
+      }
+    }
+    return null;
+  }
+
+  function names(items) {
+    var list = items.map(function (item) { return people[item.person].name; });
+    if (list.length < 2) return list[0] || '';
+    return list.slice(0, -1).join(', ') + (list.length > 2 ? ',' : '') + ' and ' + list[list.length - 1];
+  }
+
+  function badgeHtml(phase) {
+    return '<span class="Drawer-phaseBadge Drawer-phaseBadge--' + phase.badge + '">' +
+      '<span class="Drawer-phaseBadge-swatch" aria-hidden="true"></span>' + phase.name + '</span>';
+  }
+
+  function personRow(item) {
+    var person = people[item.person];
+    var mine = item.person === ME;
+    var isLogged = !!logged[item.id];
+    var role = (mine ? 'You · ' : '') + person.role;
+    var hours = formatMinutes(item.minutes) + (isLogged ? ' logged' : ' planned');
+    return '<li class="person' + (mine ? ' is-you' : '') + (isLogged ? ' is-logged' : '') + '">' +
+      '<span class="StaffAvatar" aria-hidden="true">' + person.initials + '</span>' +
+      '<span><span class="person-name">' + person.name + '</span>' +
+        '<span class="person-role">' + role + '</span></span>' +
+      '<span class="person-hours">' + hours + '</span></li>';
+  }
+
+  function weekHtml(week, nowId) {
+    var total = week.assignments.reduce(function (sum, item) { return sum + item.minutes; }, 0);
+    var isNow = week.id === nowId;
+    return '<li class="week' + (isNow ? ' is-now' : '') + '">' +
+      '<span class="mark" aria-hidden="true"></span>' +
+      '<div><div class="week-top"><span class="week-name">' + week.label +
+        (isNow ? '<span class="week-now">Now</span>' : '') +
+      '</span><span class="hours-value">' + formatMinutes(total) + '</span></div>' +
+      '<ul class="people">' + week.assignments.map(personRow).join('') + '</ul></div></li>';
+  }
+
+  function render() {
+    var current = currentOwn();
+    var nowWeek = current ? current.week.id : '';
+    root.innerHTML = phases.map(function (phase) {
+      var total = formatMinutes(phaseMinutes(phase));
+      var weeks = '<ul class="weeks">' + phase.weeks.map(function (week) {
+        return weekHtml(week, phase.current ? nowWeek : '');
+      }).join('') + '</ul>';
+      if (phase.current) {
+        return '<section class="phase" aria-labelledby="phase-' + phase.id + '">' +
+          '<div class="Drawer-sectionHeader">' + badgeHtml(phase) +
+            '<span class="Drawer-sectionHeader-meta" id="phase-' + phase.id + '">' + total + ' planned</span></div>' +
+          weeks + '</section>';
+      }
+      var summary = phase.follows ? 'After ' + phase.follows.toLowerCase() : '';
+      return '<section class="phase">' +
+        '<button type="button" class="Drawer-sectionHeader" aria-expanded="' + (phase.open ? 'true' : 'false') + '" aria-controls="panel-' + phase.id + '" data-phase="' + phase.id + '">' +
+          '<span class="chevron" aria-hidden="true"></span>' + badgeHtml(phase) +
+          '<span class="Drawer-sectionHeader-sub">' + summary + '</span>' +
+          '<span class="Drawer-sectionHeader-meta">' + total + ' planned</span></button>' +
+        '<div class="panel" id="panel-' + phase.id + '"' + (phase.open ? '' : ' hidden') + '>' + weeks + '</div></section>';
+    }).join('');
+
+    root.querySelectorAll('[data-phase]').forEach(function (button) {
+      button.onclick = function () {
+        var phase = phases.find(function (item) { return item.id === button.getAttribute('data-phase'); });
+        phase.open = !phase.open;
+        render();
+        var again = root.querySelector('[data-phase="' + phase.id + '"]');
+        if (again) again.focus();
+      };
+    });
+
+    if (!current) {
+      doneBtn.disabled = true;
+      doneBtn.textContent = 'Logged';
+      doneNote.textContent = 'Your preparation is logged. First review comes next, and this button does not log it.';
+      return;
+    }
+
+    var others = current.week.assignments.filter(function (item) {
+      return item.person !== ME && !logged[item.id];
+    });
+    var mine = formatMinutes(current.item.minutes);
+    doneBtn.disabled = false;
+    doneBtn.textContent = 'Done · log your ' + mine;
+    var othersLine = '';
+    if (others.length === 1) othersLine = people[others[0].person].name + ' stays planned.';
+    else if (others.length > 1) othersLine = names(others) + ' stay planned.';
+    doneNote.textContent = othersLine
+      ? 'Logs your ' + mine + ' only. ' + othersLine
+      : 'Logs your ' + mine + ' for ' + current.week.label + '.';
+  }
+
+  doneBtn.addEventListener('click', function () {
+    var current = currentOwn();
+    if (!current) return;
+    logged[current.item.id] = true;
+    live.textContent = formatMinutes(current.item.minutes) + ' logged for you. Other people on this return are unchanged.';
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

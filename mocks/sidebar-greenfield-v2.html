@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-prototype-id="sidebar-greenfield-v2" data-prototype-title="Work sidebar — your hours">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Work sidebar — your hours</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #e4dfd4;
+    --sheet: #fffcf8;
+    --ink: #1c1915;
+    --secondary: #5c564c;
+    --faint: #8a8378;
+    --line: #e6e0d4;
+    --line-strong: #d4cdc0;
+    --green: #0e6b4f;
+    --green-deep: #0a533d;
+    --green-soft: #e5f4ee;
+    --green-ink: #0c5a42;
+    --shadow: 0 18px 50px rgba(48, 38, 22, 0.12);
+    --sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 500px at 20% 0%, rgba(255, 255, 255, 0.45), transparent 60%),
+      var(--paper);
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .sidebar {
+    width: min(420px, 100%);
+    height: 100%;
+    background: var(--sheet);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .sidebar-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 28px 24px 20px;
+  }
+
+  .eyebrow {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--secondary);
+  }
+
+  h1 {
+    margin: 8px 0 0;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+
+  .client { margin: 6px 0 0; font-size: 15px; color: var(--secondary); }
+
+  .status-line {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 18px 0 0;
+    font-size: 14px;
+  }
+
+  .phase { font-weight: 600; }
+
+  .ready { color: var(--green-ink); font-weight: 500; }
+  .ready::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    transform: translateY(-1px);
+  }
+
+  .window { margin: 4px 0 0; font-size: 13px; color: var(--faint); }
+
+  .phase-block { margin-top: 26px; }
+  .phase-block + .phase-block { margin-top: 18px; padding-top: 8px; border-top: 1px solid var(--line); }
+
+  .section-head, .section-toggle {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .section-head h2, .section-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .section-meta {
+    margin: 0;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--secondary);
+    white-space: nowrap;
+  }
+
+  .now-flag {
+    color: var(--green-ink);
+    font-weight: 600;
+  }
+
+  .section-toggle {
+    border: 0;
+    background: transparent;
+    padding: 8px 0;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .toggle-copy { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+  .section-sub { font-size: 13px; color: var(--faint); }
+
+  .chevron {
+    width: 8px;
+    height: 8px;
+    margin-right: 10px;
+    border-right: 1.5px solid var(--secondary);
+    border-bottom: 1.5px solid var(--secondary);
+    transform: rotate(-45deg);
+    flex: none;
+    align-self: center;
+  }
+
+  .section-toggle[aria-expanded="true"] .chevron { transform: rotate(45deg); }
+
+  .panel { padding: 4px 0 8px 18px; }
+  .panel[hidden] { display: none; }
+
+  .weeks, .people { list-style: none; margin: 0; padding: 0; }
+  .weeks { position: relative; }
+
+  .week {
+    position: relative;
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 12px 0 4px;
+  }
+
+  .week:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 34px;
+    bottom: 0;
+    width: 1px;
+    background: var(--line-strong);
+  }
+
+  .mark {
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line-strong);
+    background: var(--sheet);
+    position: relative;
+    z-index: 1;
+  }
+
+  .week.is-now .mark {
+    border-color: var(--green);
+    box-shadow: inset 0 0 0 4px var(--green);
+  }
+
+  .week-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .week-name { font-size: 15px; font-weight: 500; }
+  .week-now {
+    margin-left: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--green-ink);
+  }
+
+  .hours-value, .logged-value, .person-hours {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .hours-value { font-size: 14px; font-weight: 500; }
+  .logged-value, .week.is-now .person.is-you .person-hours { color: var(--ink); }
+
+  .people { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+
+  .person {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fffcf8;
+    background: #3f4a42;
+  }
+  .avatar[data-person="sb"] { background: #6a5344; }
+  .avatar[data-person="dl"] { background: #3e4d5c; }
+  .avatar[data-person="sc"] { background: #5a4552; }
+
+  .person-name { display: block; font-size: 14px; line-height: 1.2; }
+  .person.is-you .person-name { font-weight: 600; }
+  .person-role { display: block; margin-top: 1px; font-size: 12px; color: var(--faint); }
+  .person-hours { font-size: 13px; color: var(--secondary); }
+  .person.is-logged .person-hours { color: var(--green-ink); font-weight: 500; }
+
+  .person.is-you .mark-you { /* kept for structure */ }
+
+  .deadlines { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .deadlines h2 {
+    margin: 12px 0 8px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .deadline {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+    font-size: 15px;
+  }
+  .deadline time { color: var(--secondary); font-variant-numeric: tabular-nums; font-size: 14px; }
+
+  .foot {
+    flex: none;
+    padding: 16px 24px 76px;
+    border-top: 1px solid var(--line);
+    background: var(--sheet);
+  }
+
+  .foot-note {
+    margin: 0 0 10px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--secondary);
+    font-variant-numeric: tabular-nums;
+    min-height: 2.7em;
+  }
+
+  .done {
+    width: 100%;
+    height: 48px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--green);
+    color: #fff;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .done:hover:not(:disabled) { background: var(--green-deep); }
+  .done:disabled {
+    background: var(--green-soft);
+    color: var(--green-ink);
+    cursor: default;
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+
+  button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<aside class="sidebar" aria-label="Smith Manufacturing Corporate Return">
+  <div class="sidebar-scroll" id="scroll">
+    <p class="eyebrow">1120 Corporate · Planning</p>
+    <h1>Smith Manufacturing Corporate Return</h1>
+    <p class="client">Smith Manufacturing Inc.</p>
+    <p class="status-line">
+      <span class="phase">Preparation</span>
+      <span class="ready">Ready</span>
+    </p>
+    <p class="window">You are on Preparation.</p>
+    <div id="phases"></div>
+    <section class="deadlines" aria-labelledby="deadline-heading">
+      <h2 id="deadline-heading">Deadlines</h2>
+      <div class="deadline"><span>Client delivery</span><time datetime="2026-07-05">5 Jul</time></div>
+      <div class="deadline"><span>Statutory</span><time datetime="2026-07-15">15 Jul</time></div>
+    </section>
+  </div>
+  <footer class="foot">
+    <p class="foot-note" id="doneNote"></p>
+    <button type="button" class="done" id="doneBtn">Done</button>
+  </footer>
+</aside>
+<p class="sr" id="live" aria-live="polite"></p>
+
+<script src="../config.js"></script>
+<script src="../shared/access.js"></script>
+<script src="../shared/feedback-store.js"></script>
+<script src="../shared/telemetry-store.js"></script>
+<script src="../shared/telemetry.js" defer></script>
+<script src="../shared/feedback.js" defer></script>
+<script>
+(function () {
+  var ME = 'al';
+  var people = {
+    al: { name: 'Arron Leishman', role: 'Partner', initials: 'AL' },
+    sb: { name: 'Sarah Bennett', role: 'Senior', initials: 'SB' },
+    dl: { name: 'Dana Lee', role: 'Senior', initials: 'DL' },
+    sc: { name: 'Sam Carter', role: 'Assistant', initials: 'SC' }
+  };
+  var phases = [
+    {
+      id: 'prep',
+      name: 'Preparation',
+      current: true,
+      open: true,
+      weeks: [
+        { id: 'w1', label: 'Week of 1 Jun', assignments: [
+          { id: 'w1-al', person: 'al', minutes: 90 },
+          { id: 'w1-sb', person: 'sb', minutes: 60 }
+        ]},
+        { id: 'w2', label: 'Week of 8 Jun', assignments: [
+          { id: 'w2-dl', person: 'dl', minutes: 120 }
+        ]},
+        { id: 'w3', label: 'Week of 15 Jun', assignments: [
+          { id: 'w3-al', person: 'al', minutes: 120 },
+          { id: 'w3-sc', person: 'sc', minutes: 60 }
+        ]}
+      ]
+    },
+    {
+      id: 'fr',
+      name: 'First review',
+      follows: 'Preparation',
+      open: false,
+      weeks: [
+        { id: 'fr1', label: 'Week of 22 Jun', assignments: [
+          { id: 'fr-sb', person: 'sb', minutes: 180 },
+          { id: 'fr-al', person: 'al', minutes: 60 }
+        ]}
+      ]
+    },
+    {
+      id: 'sr',
+      name: 'Second review',
+      follows: 'First review',
+      open: false,
+      weeks: [
+        { id: 'sr1', label: 'Week of 29 Jun', assignments: [
+          { id: 'sr-dl', person: 'dl', minutes: 120 },
+          { id: 'sr-al', person: 'al', minutes: 90 }
+        ]}
+      ]
+    }
+  ];
+  var logged = {};
+
+  var root = document.getElementById('phases');
+  var doneBtn = document.getElementById('doneBtn');
+  var doneNote = document.getElementById('doneNote');
+  var live = document.getElementById('live');
+
+  function formatMinutes(total) {
+    var minutes = Math.max(0, total);
+    var h = Math.floor(minutes / 60);
+    var m = minutes % 60;
+    if (h && m) return h + 'h ' + String(m).padStart(2, '0') + 'm';
+    if (h) return h + 'h';
+    if (m) return m + 'm';
+    return '0m';
+  }
+
+  function phaseMinutes(phase) {
+    return phase.weeks.reduce(function (sum, week) {
+      return sum + week.assignments.reduce(function (inner, item) { return inner + item.minutes; }, 0);
+    }, 0);
+  }
+
+  function currentOwn() {
+    var prep = phases[0];
+    for (var i = 0; i < prep.weeks.length; i++) {
+      var week = prep.weeks[i];
+      for (var j = 0; j < week.assignments.length; j++) {
+        var item = week.assignments[j];
+        if (item.person === ME && !logged[item.id]) return { week: week, item: item };
+      }
+    }
+    return null;
+  }
+
+  function names(items) {
+    var list = items.map(function (item) { return people[item.person].name; });
+    if (list.length < 2) return list[0] || '';
+    return list.slice(0, -1).join(', ') + (list.length > 2 ? ',' : '') + ' and ' + list[list.length - 1];
+  }
+
+  function personRow(item) {
+    var person = people[item.person];
+    var mine = item.person === ME;
+    var isLogged = !!logged[item.id];
+    var role = (mine ? 'You · ' : '') + person.role;
+    var hours = formatMinutes(item.minutes) + (isLogged ? ' logged' : ' planned');
+    return '<li class="person' + (mine ? ' is-you' : '') + (isLogged ? ' is-logged' : '') + '">' +
+      '<span class="avatar" data-person="' + item.person + '" aria-hidden="true">' + person.initials + '</span>' +
+      '<span><span class="person-name">' + person.name + '</span>' +
+        '<span class="person-role">' + role + '</span></span>' +
+      '<span class="person-hours">' + hours + '</span></li>';
+  }
+
+  function weekHtml(week, nowId) {
+    var total = week.assignments.reduce(function (sum, item) { return sum + item.minutes; }, 0);
+    var isNow = week.id === nowId;
+    return '<li class="week' + (isNow ? ' is-now' : '') + '">' +
+      '<span class="mark" aria-hidden="true"></span>' +
+      '<div><div class="week-top"><span class="week-name">' + week.label +
+        (isNow ? '<span class="week-now">Now</span>' : '') +
+      '</span><span class="hours-value">' + formatMinutes(total) + '</span></div>' +
+      '<ul class="people">' + week.assignments.map(personRow).join('') + '</ul></div></li>';
+  }
+
+  function render() {
+    var current = currentOwn();
+    var nowWeek = current ? current.week.id : '';
+    root.innerHTML = phases.map(function (phase) {
+      var total = formatMinutes(phaseMinutes(phase));
+      if (phase.current) {
+        return '<section class="phase-block" aria-labelledby="phase-' + phase.id + '">' +
+          '<div class="section-head"><h2 id="phase-' + phase.id + '">' + phase.name + '</h2>' +
+          '<p class="section-meta">' + total + ' planned</p></div>' +
+          '<ul class="weeks">' + phase.weeks.map(function (week) { return weekHtml(week, nowWeek); }).join('') + '</ul></section>';
+      }
+      var summary = phase.follows ? 'After ' + phase.follows.toLowerCase() : '';
+      return '<section class="phase-block">' +
+        '<button type="button" class="section-toggle" aria-expanded="' + (phase.open ? 'true' : 'false') + '" aria-controls="panel-' + phase.id + '" data-phase="' + phase.id + '">' +
+          '<span class="chevron" aria-hidden="true"></span>' +
+          '<span class="toggle-copy"><span class="section-title">' + phase.name + '</span>' +
+            '<span class="section-sub">' + summary + '</span></span>' +
+          '<span class="section-meta">' + total + ' planned</span></button>' +
+        '<div class="panel" id="panel-' + phase.id + '"' + (phase.open ? '' : ' hidden') + '>' +
+          '<ul class="weeks">' + phase.weeks.map(function (week) { return weekHtml(week, ''); }).join('') + '</ul></div></section>';
+    }).join('');
+
+    root.querySelectorAll('[data-phase]').forEach(function (button) {
+      button.onclick = function () {
+        var phase = phases.find(function (item) { return item.id === button.getAttribute('data-phase'); });
+        phase.open = !phase.open;
+        render();
+        var again = root.querySelector('[data-phase="' + phase.id + '"]');
+        if (again) again.focus();
+      };
+    });
+
+    if (!current) {
+      doneBtn.disabled = true;
+      doneBtn.textContent = 'Logged';
+      doneNote.textContent = 'Your preparation is logged. First review comes next, and this button does not log it.';
+      return;
+    }
+
+    var others = current.week.assignments.filter(function (item) {
+      return item.person !== ME && !logged[item.id];
+    });
+    var mine = formatMinutes(current.item.minutes);
+    doneBtn.disabled = false;
+    doneBtn.textContent = 'Done · log your ' + mine;
+    var othersLine = '';
+    if (others.length === 1) othersLine = people[others[0].person].name + ' stays planned.';
+    else if (others.length > 1) othersLine = names(others) + ' stay planned.';
+    doneNote.textContent = othersLine
+      ? 'Logs your ' + mine + ' only. ' + othersLine
+      : 'Logs your ' + mine + ' for ' + current.week.label + '.';
+  }
+
+  doneBtn.addEventListener('click', function () {
+    var current = currentOwn();
+    if (!current) return;
+    logged[current.item.id] = true;
+    var spoken = formatMinutes(current.item.minutes) + ' logged for you. Other people on this return are unchanged.';
+    render();
+    live.textContent = spoken;
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

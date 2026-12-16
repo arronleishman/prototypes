@@ -1473,13 +1473,17 @@ button.Drawer-resourceInput--picker:focus-visible {
   min-width: 0;
   box-sizing: border-box;
 }
-/* Inter-phase / key-date trail — 25px, 2px solid done or dashed upcoming */
+.Drawer-milestones:has(.Hyb-phase) {
+  /* Hyb status is 22px inside 12px padding and a 1px card border */
+  --ms-rail-center: 24px;
+}
+/* Inter-phase / key-date trail — 16px, 2px solid done or dashed upcoming */
 .Drawer-msTrail {
   position: relative;
   z-index: 0;
-  flex: 0 0 25px;
+  flex: 0 0 16px;
   width: 48px;
-  height: 25px;
+  height: 16px;
   margin: 0;
   pointer-events: none;
 }
@@ -3759,6 +3763,262 @@ html, body {
 }
 .Compare-stage .Drawer[hidden],
 .Compare-stage .Panel[hidden] { display: none !important; }
+.Drawer-serviceBadges { display: flex; flex-wrap: wrap; gap: 6px; }
+.Drawer-serviceBadge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-subtle-light);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--text-emphasis);
+}
+.Drawer-headerMain { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.Drawer-company { color: var(--text-subtle); }
+div.Drawer-msHead { cursor: pointer; }
+.Drawer-msDateMenu {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-subtle);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+#ganttPanel.is-spec .Panel-head { padding: 12px; gap: 0; border-bottom: 0; }
+#taskDrawer > .Drawer-header { padding: 12px; gap: 0; border-bottom: 0; }
+#drawerBody > .Drawer-section { border-top: 0; }
+#drawerHeader .Spec-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ganttPanel.is-spec .Panel-body { background: #fff; }
+.Spec-top { display: flex; align-items: center; gap: 12px; width: 100%; height: 24px; }
+.Spec-title { margin: 0; flex: 1; font-size: 16px; font-weight: 700; line-height: 22px; color: #222430; }
+.Spec-close {
+  width: 28px; height: 28px; border: 0; border-radius: 4px; background: transparent;
+  color: #4c5172; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.Spec-idRow { display: flex; align-items: center; gap: 4px; width: 100%; height: 21px; }
+.Spec-priority {
+  width: 20px; height: 20px; border-radius: 4px; background: #f8f8f8;
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+}
+.Spec-code { margin: 0; font-size: 14px; line-height: 21px; color: #7059e8; }
+.Spec-status { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 28px; margin-top: 8px; }
+.Spec-sectionHead {
+  box-sizing: border-box; display: flex; align-items: center; gap: 0; width: 100%; height: 45px;
+  padding: 8px 12px; border: 0; border-top: 1px solid #e2e3e9; background: #f8f8f8;
+  font: inherit; text-align: left; color: #3d425c;
+}
+.Spec-sectionHead--plain { border-top: 0; cursor: default; }
+button.Spec-sectionHead { cursor: pointer; }
+.Spec-sectionHead strong { font-size: 14px; font-weight: 700; line-height: 21px; }
+.Spec-sectionHead em { font-style: normal; font-weight: 400; font-size: 14px; line-height: 21px; color: #212529; margin-left: 4px; }
+.Spec-chev { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; color: #6a708f; }
+.Spec-chev i { font-size: 10px; transition: transform 0.16s ease; }
+.Spec-sectionHead[aria-expanded="false"] .Spec-chev i { transform: rotate(-90deg); }
+.Spec-schedule { display: flex; flex-direction: column; gap: 12px; padding: 12px; background: #fff; }
+.Spec-row { display: flex; align-items: center; gap: 8px; width: 100%; }
+.Spec-row--phase { height: 22px; }
+.Spec-row--field { height: 35px; }
+.Spec-lead { width: 14px; height: 14px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.Spec-dates { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; height: 35px; }
+.Spec-date, .Spec-person {
+  box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  flex: 1; height: 35px; min-height: 35px; padding: 8px 12px;
+  border: 1px solid #e2e3e9; border-radius: 4px;
+  background: #f1f1f4; color: #989bb6; font-size: 14px; line-height: 21px;
+}
+button.Spec-date, button.Spec-person {
+  font: inherit; cursor: pointer; min-width: 0;
+}
+button.Spec-date { text-align: center; white-space: nowrap; }
+button.Spec-person { text-align: left; }
+.Spec-date:hover, .Spec-person:hover { border-color: #babfd1; }
+.Spec-person { justify-content: flex-start; line-height: 19px; }
+.Spec-lock {
+  width: 28px; height: 28px; padding: 0; border: 0; background: transparent; color: #4c5172;
+  display: inline-flex; align-items: center; justify-content: center; flex: none; cursor: pointer;
+}
+.Spec-phaseHead[aria-expanded="false"] .Spec-chev i { transform: rotate(-90deg); }
+.Spec-toast {
+  position: fixed; z-index: 80; left: 50%; bottom: 20px;
+  transform: translateX(-50%) translateY(8px);
+  max-width: min(420px, calc(100% - 32px));
+  padding: 10px 14px; border-radius: 4px;
+  background: #222430; color: #fff;
+  font-family: "Open Sans", sans-serif; font-size: 13px; line-height: 18px;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.Spec-toast.is-on { opacity: 1; transform: translateX(-50%) translateY(0); }
+.Spec-effort { display: flex; align-items: flex-start; gap: 10px; flex: 1; height: 35px; }
+.Spec-inputGroup { display: flex; align-items: stretch; width: 90px; height: 35px; flex: none; }
+.Spec-inputGroup input {
+  box-sizing: border-box; width: 55px; height: 35px; min-height: 35px; margin: 0;
+  border: 1px solid #babfd1; border-right: 0; border-radius: 4px 0 0 4px;
+  padding: 8px 12px; font: inherit; font-size: 14px; line-height: 21px; color: #6a708f; background: #fff;
+}
+.Spec-inputGroup span {
+  box-sizing: border-box; width: 35px; height: 35px; flex: none;
+  display: flex; align-items: center; justify-content: center; padding: 0 12px;
+  background: #f1f1f4; border: 1px solid #e2e3e9; border-left: 0; border-radius: 0 4px 4px 0;
+  color: #3d425c; font-size: 14px; line-height: 21px;
+}
+.Spec-phases { padding: 12px; display: flex; flex-direction: column; gap: 16px; }
+.Spec-phase { display: flex; flex-direction: column; gap: 16px; }
+.Spec-types { padding: 12px 32px; display: flex; flex-direction: column; gap: 8px; }
+.Spec-phaseHead {
+  display: flex; align-items: center; gap: 4px; width: 100%; min-height: 22px; border: 0; background: transparent;
+  padding: 0; font: inherit; cursor: pointer; text-align: left;
+}
+.Spec-step { display: flex; gap: 16px; align-items: stretch; }
+.Spec-rail { width: 27px; display: flex; flex-direction: column; align-items: center; gap: 8px; flex: none; }
+.Spec-node {
+  width: 27px; height: 27px; border-radius: 24px; display: grid; place-items: center;
+  color: #fff; font-size: 12px; flex: none;
+}
+.Spec-node--done { background: #078138; }
+.Spec-node--current { background: #4f3fa0; }
+.Spec-node--upcoming { background: rgba(152, 155, 182, 0.15); color: #4c5172; }
+.Spec-line { width: 2px; flex: 1; min-height: 24px; background: #e2e3e9; }
+.Spec-line--done { background: #078138; }
+.Spec-stepBody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; }
+.Spec-weekTop { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 26px; }
+.Spec-weekLabel { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.Spec-weekName { font-size: 12px; font-weight: 700; line-height: 18px; color: #222430; }
+.Spec-now { font-size: 11px; font-weight: 600; line-height: 16px; color: #4f3fa0; }
+.Spec-total { font-size: 12px; font-weight: 700; line-height: 18px; color: #222430; }
+.Spec-booking { display: flex; align-items: center; gap: 12px; box-sizing: border-box; height: 55px; padding: 10px 0; }
+.Spec-avatar {
+  box-sizing: border-box;
+  width: 24px; height: 24px; border-radius: 12px; background: #6a708f; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  /* Open Sans caps sit 1px low in the line box; the bottom pad lifts them to the centre */
+  padding: 0 0 2px;
+  font-size: 11px; font-weight: 600; line-height: 1; text-align: center;
+  text-transform: uppercase; flex: none;
+}
+.Spec-avatar.is-you { background: #4f3fa0; }
+.Spec-bookingCopy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; }
+.Spec-bookingName { margin: 0; font-size: 12px; font-weight: 600; line-height: 18px; color: #222430; }
+.Spec-bookingName.is-bold { font-weight: 700; }
+.Spec-bookingMeta { margin: 0; font-size: 11px; line-height: 17px; color: #6a708f; }
+.Spec-booking.is-quiet .Spec-bookingName { font-weight: 400; color: var(--text-disabled); }
+.Spec-booking.is-quiet .Spec-bookingMeta { color: var(--text-disabled); }
+.Spec-hours { font-size: 12px; font-weight: 700; line-height: 18px; color: #222430; white-space: nowrap; }
+.Spec-hours.is-done { color: #078138; }
+.Spec-deadlineLabel { flex: 1; font-size: 12px; font-weight: 700; line-height: 18px; color: #222430; text-align: left; }
+.Spec-stepBody--date { justify-content: center; min-height: 27px; }
+.Spec-deadlineDate { margin: 0; font-size: 12px; font-weight: 600; line-height: 18px; color: #222430; }
+.Spec-type { display: flex; align-items: center; gap: 8px; min-height: 22px; }
+.Spec-dot { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+.Spec-dot--review { background: #ffd7a7; }
+.Spec-dot--prepare { background: #ffcde9; }
+.Spec-typeName { flex: 1; font-size: 14px; line-height: 21px; color: #3d425c; }
+.Spec-primary {
+  padding: 4px; border: 1px solid #dedaf4; border-radius: 4px; background: #f0effb;
+  color: #4f3fa0; font-size: 12px; font-weight: 700; line-height: 14px;
+}
+.Spec-panel[hidden] { display: none; }
+.Hyb-phase {
+  box-sizing: border-box;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: #f8f8f8;
+  overflow: hidden;
+}
+.Hyb-phase + .Hyb-phase { margin-top: 8px; }
+.Hyb-head {
+  box-sizing: border-box;
+  display: flex; align-items: center; gap: 12px; width: 100%; height: 48px;
+  padding: 12px; border: 0; border-radius: 8px 8px 0 0; background: #f8f8f8; font: inherit; text-align: left; cursor: pointer;
+}
+.Hyb-phase:not(:has(.Hyb-panel.is-open)) .Hyb-head {
+  border-radius: 8px;
+}
+.Hyb-head:not(.Hyb-head--static):hover {
+  background: #f0f0f0;
+}
+.Hyb-head:not(.Hyb-head--static):active {
+  background: #ebebeb;
+}
+.Hyb-head:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 0.15rem rgba(79, 63, 160, 0.35);
+}
+.Hyb-panel.is-open {
+  display: block;
+  background: #fff;
+  border-top: 1px solid var(--border-subtle);
+  padding: 8px 12px 8px 0;
+}
+.Hyb-status {
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  flex: none; color: #fff; font-size: 11px; cursor: help;
+}
+.Hyb-status.is-done { background: #078138; }
+.Hyb-status.is-current { background: #4f3fa0; }
+.Hyb-status.is-upcoming { background: rgba(152, 155, 182, 0.15); color: #4c5172; }
+.Hyb-head .Spec-now { margin-left: auto; }
+.Hyb-date {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px;
+  width: auto; height: 18px; margin-left: auto; flex: none;
+  padding: 0;
+  border: 0; background: transparent; color: #6a708f;
+  font: inherit; font-size: 13px; line-height: 18px; text-align: right; cursor: pointer;
+}
+.Hyb-date:not(button) { cursor: default; }
+.Hyb-head .Spec-now + .Hyb-date { margin-left: 8px; }
+.Hyb-date > i {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 14px; height: 14px; font-size: 12px; line-height: 1; flex: none;
+}
+.Hyb-caret {
+  position: absolute; right: -12px; top: 50%; transform: translateY(-50%);
+  width: 10px; height: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #6a708f;
+  opacity: 0;
+  pointer-events: none;
+}
+.Hyb-caret i { font-size: 10px; line-height: 1; }
+.Hyb-head:hover .Hyb-caret,
+.Hyb-date:hover .Hyb-caret,
+.Hyb-date:focus-visible .Hyb-caret { opacity: 1; }
+.Hyb-head--static { cursor: default; }
+.Hyb-deadlineTitle {
+  flex: 1; min-width: 0; font-size: 12px; font-weight: 700; line-height: 18px;
+  color: #222430; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.Hyb-panel { display: none; }
+.Hyb-row {
+  box-sizing: border-box;
+  display: flex; align-items: stretch; gap: 12px;
+  /* 12px matches the phase icon inset so the 22px rail shares its center */
+  height: 54px; padding: 0 0 0 12px;
+}
+.Hyb-rail { width: 22px; display: flex; flex-direction: column; align-items: center; flex: none; }
+.Hyb-stem { width: 2px; flex: 1; min-height: 8px; background: #e2e3e9; }
+.Hyb-stem.is-done { background: #078138; }
+.Hyb-stem.is-current { background: #4f3fa0; }
+.Hyb-stem.is-hidden { background: transparent; }
+.Hyb-node {
+  width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
+  flex: none; color: #fff; font-size: 9px; cursor: help;
+}
+.Hyb-node.is-done { background: #078138; }
+.Hyb-node.is-current { background: #4f3fa0; }
+.Hyb-node.is-upcoming { background: rgba(152, 155, 182, 0.15); color: #4c5172; }
+.Hyb-row .Spec-booking { flex: 1; height: auto; min-height: 0; padding: 0; }
 @media (max-width: 880px) {
   .Compare { padding: 16px; gap: 20px; height: auto; min-height: 100vh; overflow: auto; }
   .Compare-col { height: auto; max-height: none; }
@@ -3799,6 +4059,7 @@ html, body {
     </div>
   </div>
 </div>
+<div class="Spec-toast" id="galleryToast" role="status"></div>
 <script src="../config.js"></script>
 <script src="../shared/access.js"></script>
 <script src="../shared/feedback-store.js"></script>
@@ -6831,17 +7092,482 @@ html, body {
     });
   }
 
+  function storyWeekRow(index, count) {
+    var prev = index > 0 ? 'done' : null;
+    var next = index < count - 1 ? 'done' : null;
+    return '<div class="Drawer-msBooking is-done"><div class="Drawer-msRail">' +
+      bookingRailLineHtml(bookingRailSegment(prev, 'done'), 'top', index === 0) +
+      bookingRailRadioHtml('done', 'Done') +
+      bookingRailLineHtml(bookingRailSegment('done', next), 'bottom', index === count - 1) +
+      '</div><div class="Drawer-msCells"><div class="Drawer-msCell Drawer-msCell--name">' +
+      '<p class="Drawer-msBookingName">Week of May 18</p>' +
+      '<p class="Drawer-msBookingMeta">2 hrs planned · 2 hrs spent</p></div>' +
+      '<div class="Drawer-msCells-end"><div class="Drawer-msCell Drawer-msCell--avatar"><div class="Drawer-msBookingAvatar">' +
+      staffAvatarHtml('AL', 'Arron Leishman') +
+      '</div></div></div></div></div>';
+  }
+
+  function storyPhaseHead(id, name, state, open, dateLabel) {
+    return '<div class="Drawer-msHead' + (open ? ' is-active' : '') + '" role="button" tabindex="0" data-drawer-collapse="' + id + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="' + id + '-panel">' +
+      milestoneIconHtml(state) +
+      phaseBadgeHtml(name) +
+      '<span class="Drawer-msHeadMeta"><button type="button" class="Drawer-msDateMenu">' +
+        '<span>' + dateLabel + '</span><i class="fa-solid fa-caret-down" aria-hidden="true"></i></button></span>' +
+      '<span class="Drawer-msChevron" aria-hidden="true"><i class="fa-solid fa-chevron-right"></i></span></div>';
+  }
+
+  function storyHybridRow(row, index, count, phaseStep) {
+    var person = row.selected ? ganttPerson(ganttSpec.assigneeId) : ganttPerson(row.person);
+    var hours = row.selected ? ganttEffortHours() : row.hours;
+    var done = phaseStep === 'done' || !!row.done;
+    var current = !done && !!row.selected && !!person.you;
+    var tone = done ? 'done' : current ? 'current' : 'upcoming';
+    var icon = done ? 'fa-check' : current ? 'fa-circle-notch' : 'fa-arrow-right';
+    var label = done ? 'Done' : current ? 'In progress' : 'To do';
+    return '<div class="Hyb-row">' +
+      '<div class="Hyb-rail">' +
+        '<span class="Hyb-stem is-' + tone + (index === 0 ? ' is-hidden' : '') + '" aria-hidden="true"></span>' +
+        '<span class="Hyb-node MilestoneIconTip is-' + tone + '" tabindex="0" role="img" aria-label="' + label + '"><i class="fa-solid ' + icon + '" aria-hidden="true"></i></span>' +
+        '<span class="Hyb-stem is-' + tone + (index === count - 1 ? ' is-hidden' : '') + '" aria-hidden="true"></span></div>' +
+      '<div class="Spec-booking' + (tone === 'upcoming' ? ' is-quiet' : '') + '">' +
+        '<span class="Spec-avatar' + (current ? ' is-you' : '') + '" aria-hidden="true">' + escapeHtml(person.initials) + '</span>' +
+        '<div class="Spec-bookingCopy"><p class="Spec-bookingName' + (current ? ' is-bold' : '') + '">' + escapeHtml(person.name) + '</p>' +
+        '<p class="Spec-bookingMeta">' + escapeHtml((person.you ? 'You · ' : '') + person.role) + '</p></div>' +
+        '<span class="Spec-hours' + (done ? ' is-done' : '') + '">' + escapeHtml(formatHrs(hours)) + '</span></div></div>';
+  }
+
+  function storyHybridPhase(phase, dateLabel) {
+    var open = true;
+    var showNow = phase.id === 'g-fr' && ganttSpec.columnId === 'in-progress';
+    var icon = phase.step === 'done' ? 'fa-check' : phase.step === 'current' ? 'fa-circle-notch' : 'fa-arrow-right';
+    var tone = phase.step === 'done' ? 'done' : phase.step === 'current' ? 'current' : 'upcoming';
+    var statusLabel = phase.step === 'done' ? 'Done' : phase.step === 'current' ? 'In progress' : 'To do';
+    var panelId = 'kanban-' + phase.id;
+    return '<div class="Hyb-phase">' +
+      '<div class="Hyb-head" role="button" tabindex="0" data-drawer-collapse="' + panelId + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="' + panelId + '-panel">' +
+        '<span class="Hyb-status MilestoneIconTip is-' + tone + '" tabindex="0" role="img" aria-label="' + statusLabel + '"><i class="fa-solid ' + icon + '" aria-hidden="true"></i></span>' +
+        phaseBadgeHtml(phase.name) +
+        (showNow ? '<span class="Spec-now">Now</span>' : '') +
+        '<button type="button" class="Hyb-date Drawer-msDateMenu"><i class="fa-regular fa-calendar" aria-hidden="true"></i><span>' +
+          escapeHtml(dateLabel) + '</span><span class="Hyb-caret" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span></button></div>' +
+      '<div class="Hyb-panel is-open" id="' + panelId + '-panel" data-drawer-panel="' + panelId + '">' +
+        phase.bookings.map(function (row, index) {
+          return storyHybridRow(row, index, phase.bookings.length, phase.step);
+        }).join('') +
+      '</div></div>';
+  }
+
+  function renderKanbanStories() {
+    var storyTask = { isReady: true, workPhase: 'Preparation' };
+    var phaseDates = { 'g-prep': 'Nov 16', 'g-fr': 'Dec 14', 'g-sr': 'Jan 11' };
+    document.getElementById('drawerHeader').innerHTML =
+      '<div class="Spec-top"><h2 class="Spec-title">Smith Manufacturing Corporate Return</h2>' +
+        '<button type="button" class="Spec-close" data-drawer-close title="Close"><i class="fa-solid fa-xmark"></i></button></div>' +
+      '<div class="Spec-idRow"><span class="Spec-priority" role="img" aria-label="High priority">' +
+        '<img src="' + PRIORITY_CHEVRONS_URI + '" width="12" height="12" alt=""></span>' +
+        '<p class="Spec-code">SMI-1120</p></div>' +
+      '<div class="Spec-status">' + statusMenuHtml('to-do', storyTask, false) +
+        drawerSignalBadgeHtml(storyTask, 'to-do', false) + '</div>';
+    document.getElementById('drawerBody').innerHTML =
+      '<div class="Drawer-section Drawer-section--milestones">' +
+        '<button type="button" class="Spec-sectionHead" data-drawer-collapse="milestones" aria-expanded="true" aria-controls="drawer-milestones-panel">' +
+          '<span class="Spec-chev" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span><strong>Phases</strong><em>(' + (ganttSpecPhases.length + 2) + ')</em></button>' +
+        '<div id="drawer-milestones-panel" class="Drawer-animPanel is-open" data-drawer-panel="milestones"><div class="Drawer-animPanelInner"><div class="Drawer-milestones">' +
+          ganttSpecPhases.map(function (phase) {
+            var trail = phase.step === 'done' ? 'done' : 'upcoming';
+            return storyHybridPhase(phase, phaseDates[phase.id]) + milestoneTrailHtml(trail);
+          }).join('') +
+          '<div class="Hyb-phase">' +
+            '<div class="Hyb-head Hyb-head--static">' +
+              '<span class="Hyb-status is-upcoming" aria-hidden="true"><i class="fa-regular fa-calendar"></i></span>' +
+              '<span class="Hyb-deadlineTitle">Client Delivery Deadline</span>' +
+              '<span class="Hyb-date"><i class="fa-regular fa-calendar" aria-hidden="true"></i><span>Jan 22</span></span></div></div>' +
+            milestoneTrailHtml('upcoming') +
+            '<div class="Hyb-phase">' +
+            '<div class="Hyb-head Hyb-head--static">' +
+              '<span class="Hyb-status is-upcoming" aria-hidden="true"><i class="fa-regular fa-calendar"></i></span>' +
+              '<span class="Hyb-deadlineTitle">Statutory Deadline</span>' +
+              '<span class="Hyb-date"><i class="fa-regular fa-calendar" aria-hidden="true"></i><span>Mar 31</span></span></div></div>' +
+          '</div></div></div></div>' +
+      '<div class="Drawer-section">' +
+        '<button type="button" class="Spec-sectionHead" data-story-types aria-expanded="true" aria-controls="drawer-types-panel">' +
+          '<span class="Spec-chev" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span><strong>Booking Types</strong><em>(Proposed)</em></button>' +
+        '<div class="Spec-panel" id="drawer-types-panel"><div class="Spec-types">' +
+          '<div class="Spec-type"><span class="Spec-dot Spec-dot--review" aria-hidden="true"></span><span class="Spec-typeName">1120 Review</span><span class="Spec-primary">PRIMARY</span></div>' +
+          '<div class="Spec-type"><span class="Spec-dot Spec-dot--prepare" aria-hidden="true"></span><span class="Spec-typeName">1120 Prepare</span></div>' +
+        '</div></div></div>';
+    bindInteractions();
+    var typesBtn = document.querySelector('#drawerBody [data-story-types]');
+    if (typesBtn) {
+      typesBtn.onclick = function () {
+        var target = document.getElementById('drawer-types-panel');
+        if (!target) return;
+        var open = target.hasAttribute('hidden');
+        if (open) target.removeAttribute('hidden');
+        else target.setAttribute('hidden', '');
+        typesBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+    }
+    var drawerClose = document.querySelector('#drawerHeader [data-drawer-close]');
+    if (drawerClose) {
+      drawerClose.onclick = function (e) {
+        e.stopPropagation();
+        showGalleryToast('Close — preview only');
+      };
+    }
+    document.querySelectorAll('#drawerBody .Drawer-msDateMenu').forEach(function (btn) {
+      btn.onclick = function (e) {
+        e.stopPropagation();
+        showGalleryToast('Change date');
+      };
+    });
+    var scrollEl = document.getElementById('drawerBody');
+    if (scrollEl) scrollEl.scrollTop = 0;
+  }
+
   function showActive() {
     var item = flat.find(function (x) { return x.id === activeId; }) || flat[0];
     activeItem = item;
     activeTask = JSON.parse(JSON.stringify(item.task));
     activeColumnId = item.columnId;
-    renderSidebar(activeTask, activeColumnId, {
-      menuOpen: !!item.menuOpen,
-      showOverflowTip: false,
-      phasesOpen: item.phasesOpen
+    renderKanbanStories();
+    renderGanttFromSpec();
+  }
+
+  var GANTT_PEOPLE = [
+    { id: 'al', initials: 'AL', name: 'Arron Leishman', role: 'Senior Assistant', grade: 'SA', you: true },
+    { id: 'sb', initials: 'SB', name: 'Sarah Bennett', role: 'Senior Associate', grade: 'SEN' },
+    { id: 'dl', initials: 'DL', name: 'Dana Lee', role: 'Assistant', grade: 'AS' },
+    { id: 'sc', initials: 'SC', name: 'Sam Chen', role: 'Senior Associate', grade: 'SEN' },
+    { id: 'jl', initials: 'JL', name: 'James Liu', role: 'Manager', grade: 'MGR' },
+    { id: 'ca', initials: 'CA', name: 'Carlina Abramamovh', role: 'Partner', grade: 'PART' }
+  ];
+
+  var ganttSpec = {
+    columnId: 'in-progress',
+    locked: false,
+    startLocal: '2026-12-14T09:00',
+    endLocal: '2026-12-18T17:00',
+    hours: '06',
+    minutes: '30',
+    assigneeId: 'al',
+    open: {
+      'g-phases-panel': true,
+      'g-prep-panel': true,
+      'g-fr-panel': true,
+      'g-sr-panel': true,
+      'g-types-panel': true
+    }
+  };
+
+  var ganttSpecPhases = [
+    {
+      id: 'g-prep', name: 'Preparation', step: 'done', week: 'Week of Nov 16',
+      bookings: [
+        { person: 'sb', hours: 14, done: true },
+        { person: 'dl', hours: 8, done: true },
+        { person: 'sc', hours: 6, done: true }
+      ]
+    },
+    {
+      id: 'g-fr', name: 'First Review', step: 'current',
+      bookings: [
+        { selected: true },
+        { person: 'jl', hours: 8 },
+        { person: 'ca', hours: 4 }
+      ]
+    },
+    {
+      id: 'g-sr', name: 'Second Review', step: 'upcoming', week: 'Week of Jan 11',
+      bookings: [
+        { person: 'jl', hours: 5 },
+        { person: 'ca', hours: 3 }
+      ]
+    }
+  ];
+
+  function ganttPerson(id) {
+    return GANTT_PEOPLE.find(function (p) { return p.id === id; }) || GANTT_PEOPLE[0];
+  }
+
+  function ganttEffortHours() {
+    var h = parseInt(ganttSpec.hours, 10);
+    var m = parseInt(ganttSpec.minutes, 10);
+    if (isNaN(h) || h < 0) h = 0;
+    if (isNaN(m) || m < 0) m = 0;
+    if (m > 59) m = 59;
+    return h + (m / 60);
+  }
+
+  function formatHrs(n) {
+    var rounded = Math.round(n * 10) / 10;
+    var text = Math.abs(rounded - Math.round(rounded)) < 0.001 ? String(Math.round(rounded)) : String(rounded);
+    return text + 'hrs';
+  }
+
+  function weekOfLabel(local) {
+    var p = parseDatetimeLocal(local);
+    if (!p) return '';
+    var d = new Date(p.y, p.mo, p.d);
+    var monday = d.getDay() === 0 ? -6 : 1 - d.getDay();
+    d.setDate(d.getDate() + monday);
+    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return 'Week of ' + months[d.getMonth()] + ' ' + d.getDate();
+  }
+
+  function specBooking(row, phase) {
+    var person = row.selected ? ganttPerson(ganttSpec.assigneeId) : ganttPerson(row.person);
+    var hours = row.selected ? ganttEffortHours() : row.hours;
+    var active = row.selected && ganttSpec.columnId === 'in-progress' && person.you;
+    var done = phase.step === 'done' || !!row.done || (row.selected && ganttSpec.columnId === 'done');
+    return '<div class="Spec-booking">' +
+      '<span class="Spec-avatar' + (active ? ' is-you' : '') + '" aria-hidden="true">' + escapeHtml(person.initials) + '</span>' +
+      '<div class="Spec-bookingCopy"><p class="Spec-bookingName' + (active ? ' is-bold' : '') + '">' + escapeHtml(person.name) + '</p>' +
+      '<p class="Spec-bookingMeta">' + escapeHtml((person.you ? 'You · ' : '') + person.role) + '</p></div>' +
+      '<span class="Spec-hours' + (done ? ' is-done' : '') + '"' + (row.selected ? ' data-spec-hours' : '') + '>' +
+      escapeHtml(formatHrs(hours)) + '</span></div>';
+  }
+
+  function specPhase(phase) {
+    var panelId = phase.id + '-panel';
+    var open = ganttSpec.open[panelId] !== false;
+    var week = phase.id === 'g-fr' ? weekOfLabel(ganttSpec.startLocal) : phase.week;
+    var showNow = phase.id === 'g-fr' && ganttSpec.columnId === 'in-progress';
+    var total = phase.bookings.reduce(function (sum, row) {
+      return sum + (row.selected ? ganttEffortHours() : row.hours);
+    }, 0);
+    var node = phase.step === 'done'
+      ? '<span class="Spec-node Spec-node--done" aria-hidden="true"><i class="fa-solid fa-check"></i></span>'
+      : phase.step === 'current'
+        ? '<span class="Spec-node Spec-node--current" aria-hidden="true"><i class="fa-solid fa-circle-notch"></i></span>'
+        : '<span class="Spec-node Spec-node--upcoming" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>';
+    return '<section class="Spec-phase">' +
+      '<button type="button" class="Spec-phaseHead" data-gantt-collapse="' + phase.id + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="' + panelId + '">' +
+        '<span class="Spec-chev" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>' +
+        phaseBadgeHtml(phase.name) +
+      '</button>' +
+      '<div class="Spec-panel" id="' + panelId + '"' + (open ? '' : ' hidden') + '>' +
+        '<div class="Spec-step"><div class="Spec-rail">' + node +
+          '<span class="Spec-line' + (phase.step === 'done' ? ' Spec-line--done' : '') + '" aria-hidden="true"></span></div>' +
+          '<div class="Spec-stepBody"><div class="Spec-weekTop"><span class="Spec-weekLabel"><span class="Spec-weekName"' +
+            (phase.id === 'g-fr' ? ' data-spec-week' : '') + '>' + escapeHtml(week) +
+            '</span>' + (showNow ? '<span class="Spec-now">Now</span>' : '') +
+            '</span><span class="Spec-total"' + (phase.id === 'g-fr' ? ' data-spec-total' : '') + '>' +
+            escapeHtml(formatHrs(total)) + '</span></div>' +
+            phase.bookings.map(function (row) { return specBooking(row, phase); }).join('') +
+          '</div></div></div></section>';
+  }
+
+  function renderGanttFromSpec() {
+    var panel = document.getElementById('ganttPanel');
+    var header = document.getElementById('ganttHeader');
+    var body = document.getElementById('ganttBody');
+    if (!panel || !header || !body) return;
+    panel.classList.add('is-spec');
+    var scrollTop = body.scrollTop;
+    var assignee = ganttPerson(ganttSpec.assigneeId);
+    var storyTask = {
+      isReady: true,
+      workPhase: 'First Review',
+      deadline: 'Mar 31',
+      phaseHistory: { preparation: 'complete' }
+    };
+    var phasesOpen = ganttSpec.open['g-phases-panel'] !== false;
+    var typesOpen = ganttSpec.open['g-types-panel'] !== false;
+    header.innerHTML =
+      '<div class="Spec-top"><h2 class="Spec-title">Project Angelo Co</h2>' +
+        '<button type="button" class="Spec-close" data-spec-close title="Close"><i class="fa-solid fa-xmark"></i></button></div>' +
+      '<div class="Spec-idRow"><span class="Spec-priority" role="img" aria-label="High priority">' +
+        '<img src="' + PRIORITY_CHEVRONS_URI + '" width="12" height="12" alt=""></span>' +
+        '<p class="Spec-code">Ang-674</p></div>' +
+      '<div class="Spec-status">' + statusMenuHtml(ganttSpec.columnId, storyTask, false, 'ganttSpec') +
+        drawerSignalBadgeHtml(storyTask, ganttSpec.columnId, ganttSpec.columnId === 'blocked') + '</div>';
+    body.innerHTML =
+      '<section><div class="Spec-sectionHead Spec-sectionHead--plain"><strong>Schedule</strong></div>' +
+        '<div class="Spec-schedule">' +
+          '<div class="Spec-row Spec-row--phase"><span class="Spec-lead">' + phaseLeadIconHtml() + '</span>' + phaseBadgeHtml('First Review') + '</div>' +
+          '<div class="Spec-row Spec-row--field"><span class="Spec-lead">' + scheduleLeadIconHtml() + '</span><div class="Spec-dates">' +
+            '<button type="button" class="Spec-date" data-gantt-bound="start" data-local="' + escapeHtml(ganttSpec.startLocal) + '" aria-label="Booking start" aria-haspopup="dialog">' +
+              escapeHtml(formatDatetimeLocalLabel(ganttSpec.startLocal)) + '</button>' +
+            '<button type="button" class="Spec-lock" data-spec-lock aria-pressed="' + (ganttSpec.locked ? 'true' : 'false') + '" title="' +
+              (ganttSpec.locked ? 'Unlock dates' : 'Lock start and end together') + '">' + scheduleLockIconHtml(ganttSpec.locked) + '</button>' +
+            '<button type="button" class="Spec-date" data-gantt-bound="end" data-local="' + escapeHtml(ganttSpec.endLocal) + '" aria-label="Booking end" aria-haspopup="dialog">' +
+              escapeHtml(formatDatetimeLocalLabel(ganttSpec.endLocal)) + '</button></div></div>' +
+          '<div class="Spec-row Spec-row--field"><span class="Spec-lead">' + effortLeadIconHtml() + '</span><div class="Spec-effort">' +
+            '<label class="Spec-inputGroup"><input type="text" inputmode="numeric" data-spec-effort="h" value="' + escapeHtml(ganttSpec.hours) + '" aria-label="Hours"><span>h</span></label>' +
+            '<label class="Spec-inputGroup"><input type="text" inputmode="numeric" data-spec-effort="m" value="' + escapeHtml(ganttSpec.minutes) + '" aria-label="Minutes"><span>m</span></label>' +
+          '</div></div>' +
+          '<div class="Spec-row Spec-row--field"><span class="Spec-lead">' + resourceLeadIconHtml() + '</span>' +
+            '<button type="button" class="Spec-person" data-spec-assignee aria-haspopup="menu">(' + escapeHtml(assignee.grade) + ') ' + escapeHtml(assignee.name) + '</button></div>' +
+        '</div></section>' +
+      '<section><button type="button" class="Spec-sectionHead" data-gantt-collapse="g-phases" aria-expanded="' + (phasesOpen ? 'true' : 'false') + '" aria-controls="g-phases-panel">' +
+        '<span class="Spec-chev" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span><strong>Phases</strong><em>(5)</em></button>' +
+        '<div class="Spec-panel" id="g-phases-panel"' + (phasesOpen ? '' : ' hidden') + '><div class="Spec-phases">' +
+          ganttSpecPhases.map(specPhase).join('') +
+          '<div class="Spec-phase"><div class="Spec-phaseHead" style="cursor:default"><span class="Spec-chev" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>' +
+            '<span class="Spec-deadlineLabel">Client Delivery Deadline</span></div>' +
+          '<div class="Spec-step"><div class="Spec-rail"><span class="Spec-node Spec-node--upcoming" aria-hidden="true"><i class="fa-regular fa-calendar"></i></span>' +
+            '<span class="Spec-line" aria-hidden="true"></span></div>' +
+            '<div class="Spec-stepBody Spec-stepBody--date"><p class="Spec-deadlineDate">Jan 22</p></div></div></div>' +
+          '<div class="Spec-phase"><div class="Spec-phaseHead" style="cursor:default"><span class="Spec-chev" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>' +
+            '<span class="Spec-deadlineLabel">Statutory Deadline</span></div>' +
+          '<div class="Spec-step"><div class="Spec-rail"><span class="Spec-node Spec-node--upcoming" aria-hidden="true"><i class="fa-regular fa-calendar"></i></span></div>' +
+            '<div class="Spec-stepBody Spec-stepBody--date"><p class="Spec-deadlineDate">Mar 31</p></div></div></div>' +
+        '</div></div></section>' +
+      '<section><button type="button" class="Spec-sectionHead" data-gantt-collapse="g-types" aria-expanded="' + (typesOpen ? 'true' : 'false') + '" aria-controls="g-types-panel">' +
+        '<span class="Spec-chev" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span><strong>Booking Types</strong><em>(Proposed)</em></button>' +
+        '<div class="Spec-panel" id="g-types-panel"' + (typesOpen ? '' : ' hidden') + '><div class="Spec-types">' +
+          '<div class="Spec-type"><span class="Spec-dot Spec-dot--review" aria-hidden="true"></span><span class="Spec-typeName">1120 Review</span><span class="Spec-primary">PRIMARY</span></div>' +
+          '<div class="Spec-type"><span class="Spec-dot Spec-dot--prepare" aria-hidden="true"></span><span class="Spec-typeName">1120 Prepare</span></div>' +
+        '</div></div></section>';
+    body.scrollTop = scrollTop;
+    bindGanttSpec(panel);
+  }
+
+  function bindGanttSpec(panel) {
+    panel.querySelectorAll('[data-gantt-collapse]').forEach(function (btn) {
+      btn.onclick = function () {
+        var panelId = btn.getAttribute('aria-controls');
+        var target = document.getElementById(panelId);
+        if (!target) return;
+        var open = target.hasAttribute('hidden');
+        if (open) target.removeAttribute('hidden');
+        else target.setAttribute('hidden', '');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        ganttSpec.open[panelId] = open;
+      };
     });
-    renderGanttSidebar(activeTask, activeColumnId);
+
+    var trigger = document.getElementById('ganttSpecStatusTrigger');
+    var menu = document.getElementById('ganttSpecStatusPanel');
+    if (trigger && menu) {
+      trigger.onclick = function (e) {
+        e.stopPropagation();
+        var open = trigger.getAttribute('aria-expanded') !== 'true';
+        trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        menu.classList.toggle('is-open', open);
+        menu.hidden = !open;
+      };
+      menu.querySelectorAll('[data-to-column]').forEach(function (item) {
+        item.onclick = function (e) {
+          e.stopPropagation();
+          var next = item.getAttribute('data-to-column');
+          var label = item.querySelector('.StatusMenu-itemLabel');
+          ganttSpec.columnId = next || ganttSpec.columnId;
+          var nextStatus = STATUS_DEFS.find(function (s) { return s.id === ganttSpec.columnId; });
+          showGalleryToast(nextStatus ? nextStatus.title : (label ? label.textContent : 'Updated'));
+          renderGanttFromSpec();
+        };
+      });
+    }
+
+    var startEl = panel.querySelector('[data-gantt-bound="start"]');
+    var endEl = panel.querySelector('[data-gantt-bound="end"]');
+    var lockBtn = panel.querySelector('[data-spec-lock]');
+    var prevStart = ganttSpec.startLocal;
+    var prevEnd = ganttSpec.endLocal;
+
+    function syncSpecDates(changedBound) {
+      var startLocal = startEl && startEl.getAttribute('data-local');
+      var endLocal = endEl && endEl.getAttribute('data-local');
+      if (ganttSpec.locked && changedBound) {
+        var shifted = applyDurationLockShift(startEl, endEl, changedBound, prevStart, prevEnd);
+        startLocal = shifted.start || startLocal;
+        endLocal = shifted.end || endLocal;
+      } else if (startLocal && endLocal && endLocal < startLocal && endEl) {
+        endEl.setAttribute('data-local', startLocal);
+        endEl.textContent = formatDatetimeLocalLabel(startLocal);
+        endLocal = startLocal;
+      }
+      prevStart = startLocal;
+      prevEnd = endLocal;
+      ganttSpec.startLocal = startLocal;
+      ganttSpec.endLocal = endLocal;
+      var week = panel.querySelector('[data-spec-week]');
+      if (week) week.textContent = weekOfLabel(startLocal);
+      showGalleryToast('Schedule updated');
+    }
+
+    function bindDate(el) {
+      if (!el) return;
+      el.onclick = function (e) {
+        e.stopPropagation();
+        if (el.classList.contains('is-open')) {
+          closeDtPick();
+          return;
+        }
+        openDtPick(el, function () { syncSpecDates(el.getAttribute('data-gantt-bound')); });
+      };
+    }
+    bindDate(startEl);
+    bindDate(endEl);
+
+    if (lockBtn) {
+      lockBtn.onclick = function (e) {
+        e.stopPropagation();
+        ganttSpec.locked = !ganttSpec.locked;
+        lockBtn.setAttribute('aria-pressed', ganttSpec.locked ? 'true' : 'false');
+        lockBtn.title = ganttSpec.locked ? 'Unlock dates' : 'Lock start and end together';
+        lockBtn.innerHTML = scheduleLockIconHtml(ganttSpec.locked);
+        showGalleryToast(ganttSpec.locked ? 'Start and end stay the same length apart' : 'Dates unlocked');
+      };
+    }
+
+    function commitEffort() {
+      var hEl = panel.querySelector('[data-spec-effort="h"]');
+      var mEl = panel.querySelector('[data-spec-effort="m"]');
+      var h = parseInt(hEl && hEl.value, 10);
+      var m = parseInt(mEl && mEl.value, 10);
+      if (isNaN(h) || h < 0) h = 0;
+      if (h > 99) h = 99;
+      if (isNaN(m) || m < 0) m = 0;
+      if (m > 59) m = 59;
+      ganttSpec.hours = String(h).padStart(2, '0');
+      ganttSpec.minutes = String(m).padStart(2, '0');
+      if (hEl) hEl.value = ganttSpec.hours;
+      if (mEl) mEl.value = ganttSpec.minutes;
+      var hoursEl = panel.querySelector('[data-spec-hours]');
+      var totalEl = panel.querySelector('[data-spec-total]');
+      if (hoursEl) hoursEl.textContent = formatHrs(ganttEffortHours());
+      if (totalEl) {
+        var others = ganttSpecPhases.filter(function (p) { return p.id === 'g-fr'; })[0].bookings.reduce(function (sum, row) {
+          return sum + (row.selected ? 0 : row.hours);
+        }, 0);
+        totalEl.textContent = formatHrs(others + ganttEffortHours());
+      }
+    }
+    panel.querySelectorAll('[data-spec-effort]').forEach(function (input) {
+      input.onblur = commitEffort;
+      input.onchange = commitEffort;
+    });
+
+    var assigneeBtn = panel.querySelector('[data-spec-assignee]');
+    if (assigneeBtn) {
+      assigneeBtn.onclick = function (e) {
+        e.stopPropagation();
+        openPanelMenu(assigneeBtn, GANTT_PEOPLE.map(function (person) {
+          return {
+            label: '(' + person.grade + ') ' + person.name,
+            onClick: function () {
+              var phase = ganttSpecPhases.filter(function (p) { return p.id === 'g-fr'; })[0];
+              var clash = phase.bookings.filter(function (row) { return !row.selected && row.person === person.id; })[0];
+              if (clash) clash.person = ganttSpec.assigneeId;
+              ganttSpec.assigneeId = person.id;
+              showGalleryToast('Assigned to ' + person.name);
+              renderGanttFromSpec();
+            }
+          };
+        }));
+      };
+    }
+
+    var closeBtn = panel.querySelector('[data-spec-close]');
+    if (closeBtn) {
+      closeBtn.onclick = function (e) {
+        e.stopPropagation();
+        showGalleryToast('Close — preview only');
+      };
+    }
   }
 
   function setGalleryTab(tab) {
@@ -6867,8 +7593,16 @@ html, body {
     });
   });
 
-  document.addEventListener('click', function () {
+  document.addEventListener('click', function (e) {
     closePanelMenus();
+    if (e.target.closest && e.target.closest('#ganttSpecStatusMenu')) return;
+    var statusTrigger = document.getElementById('ganttSpecStatusTrigger');
+    var statusPanel = document.getElementById('ganttSpecStatusPanel');
+    if (statusTrigger && statusPanel) {
+      statusTrigger.setAttribute('aria-expanded', 'false');
+      statusPanel.classList.remove('is-open');
+      statusPanel.hidden = true;
+    }
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
