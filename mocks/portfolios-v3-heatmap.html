@@ -2159,7 +2159,7 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
 .Modal-headerMain { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
 .Modal-headerEnd { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .Modal-headerEnd .Modal-close { margin-left: 0; }
-.Modal-headerSub { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; }
+.Modal-headerSub { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 35px; }
 .Modal-headerSub-title { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 auto; }
 .Modal-headerSub .Modal-stepBar-text { flex: 0 1 auto; min-width: 0; }
 .Modal-headerSub .PfRuleSummary-pill { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; min-height: 24px; border-radius: var(--border-radius-circle); background: var(--surface-subtle-dark); border: 1px solid var(--border-subtle); font-size: 11px; font-weight: var(--font-weight-bold); color: var(--text-subtle); white-space: nowrap; flex: 0 0 auto; }
@@ -6828,7 +6828,7 @@ function syncStepChrome() {
     show("updateFilterSetBtn", editingFilter);
     const previewBtn = document.getElementById("previewPortfolioBtn");
     if (previewBtn) {
-        const showPreview = modalMode === "edit" || modalState.editingRuleId != null || (modalState.addingMore && !isPortfolio);
+        const showPreview = modalState.editingRuleId != null || (modalState.addingMore && !isPortfolio);
         previewBtn.hidden = !showPreview;
         previewBtn.classList.toggle("is-active", isPortfolio && showPreview);
         previewBtn.setAttribute("aria-pressed", isPortfolio && showPreview ? "true" : "false");
