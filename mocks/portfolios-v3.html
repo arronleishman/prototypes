@@ -2165,7 +2165,7 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
 .Modal-headerSub .PfRuleSummary-pill { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; min-height: 24px; border-radius: var(--border-radius-circle); background: var(--surface-subtle-dark); border: 1px solid var(--border-subtle); font-size: 11px; font-weight: var(--font-weight-bold); color: var(--text-subtle); white-space: nowrap; flex: 0 0 auto; }
 .Modal-headerSub .PfRuleSummary-pill[hidden] { display: none !important; }
 .Modal-stepBar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px 0; border-bottom: 0; flex-shrink: 0; background: var(--surface-default); }
-.Modal-stepBar-text { margin: 0; color: var(--text-subtle); font-size: var(--font-size-medium); line-height: 1.5; }
+.Modal-stepBar-text { margin: 0; color: var(--text-accent); font-size: var(--font-size-medium); line-height: 1.5; }
 .Modal-stepBar-start { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .Modal-stepBar-center { display: flex; align-items: center; justify-content: center; flex: 1 1 auto; min-width: 0; }
 .Modal-stepBar-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: 0 0 auto; margin-left: auto; }
@@ -3888,7 +3888,7 @@ body.PfTeam-is-dragging * { cursor: grabbing !important; user-select: none !impo
                         <input id="portfolioName" class="Modal-portfolioName-input" type="text" maxlength="120" placeholder="Portfolio name" autocomplete="off" hidden oninput="onPortfolioNameInput()" onblur="onPortfolioNameBlur()" onkeydown="onPortfolioNameKeydown(event)" aria-label="Portfolio name" />
                         <button type="button" class="Btn Btn--tertiary PfIconBtn Modal-portfolioName-edit" id="portfolioNameEditBtn" aria-label="Edit portfolio name" onclick="togglePortfolioNameEdit()"><i class="fa-solid fa-pencil" aria-hidden="true"></i></button>
                         <span class="Modal-portfolioName-edit-actions" id="portfolioNameEditActions" hidden>
-                            <button type="button" class="Btn Btn--tertiary PfIconBtn" aria-label="Save portfolio name" title="Save" onmousedown="event.preventDefault()" onclick="commitPortfolioName()"><i class="fa-solid fa-check" aria-hidden="true"></i></button>
+                            <button type="button" class="Btn Btn--tertiary PfIconBtn" id="portfolioNameSaveBtn" aria-label="Save portfolio name" title="Save" onmousedown="event.preventDefault()" onclick="commitPortfolioName()" disabled><i class="fa-solid fa-check" aria-hidden="true"></i></button>
                             <button type="button" class="Btn Btn--tertiary PfIconBtn" aria-label="Cancel editing portfolio name" title="Cancel" onmousedown="event.preventDefault()" onclick="cancelPortfolioNameEdit()"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                         </span>
                     </div>
@@ -5968,7 +5968,8 @@ const modalState = {
     nameTouched: false,
     nameEditing: false,
     originalName: "",
-    reportedCount: null
+    reportedCount: null,
+    addingMore: false
 };
 let ruleSeq = 0;
 const RULE_DATE_LABEL = "1 Jun 2026 – 1 Jun 2027";
@@ -6089,6 +6090,7 @@ function restoreEditRuleBaseline() {
     if (rule) initEditRuleIncluded(rule);
 }
 function cancelEditRule() {
+    modalState.addingMore = false;
     restoreEditRuleBaseline();
     modalState.editingRuleId = null;
     modalState.editRuleBaseline = null;
@@ -6668,11 +6670,17 @@ function portfolioNameError() {
     });
     return clash ? "A portfolio already uses this name." : "";
 }
+function portfolioNameDirty() {
+    const input = document.getElementById("portfolioName");
+    return (input?.value || "").trim() !== (modalState.nameEditBaseline || "").trim();
+}
 function togglePortfolioNameEdit() {
     if (modalState.nameEditing) {
-        commitPortfolioName();
+        if (!portfolioNameDirty()) cancelPortfolioNameEdit();
+        else commitPortfolioName();
         return;
     }
+    modalState.nameEditBaseline = portfolioNameValue();
     modalState.nameEditing = true;
     const input = document.getElementById("portfolioName");
     const display = document.getElementById("portfolioNameDisplay");
@@ -6709,6 +6717,8 @@ function updatePortfolioNameUI() {
     }
     if (editBtn) editBtn.hidden = editing;
     if (editActions) editActions.hidden = !editing;
+    const saveBtn = document.getElementById("portfolioNameSaveBtn");
+    if (saveBtn) saveBtn.disabled = !editing || !portfolioNameDirty() || !portfolioNameValue() || !!portfolioNameError();
 }
 function commitPortfolioName() {
     const input = document.getElementById("portfolioName");
@@ -6727,16 +6737,22 @@ function onPortfolioNameInput() {
     updateModalPrimary();
 }
 function onPortfolioNameBlur() {
-    const input = document.getElementById("portfolioName");
-    if (input && !input.value.trim()) input.value = defaultPortfolioName();
-    if (modalMode !== "create") modalState.nameEditing = false;
-    updatePortfolioNameUI();
-    updateModalPrimary();
+    if (!modalState.nameEditing) return;
+    const raw = (document.getElementById("portfolioName")?.value || "").trim();
+    if (!raw || !portfolioNameDirty()) {
+        cancelPortfolioNameEdit();
+        return;
+    }
+    if (!portfolioNameError()) commitPortfolioName();
+    else {
+        updatePortfolioNameUI();
+        updateModalPrimary();
+    }
 }
 function cancelPortfolioNameEdit() {
     const input = document.getElementById("portfolioName");
-    const display = document.getElementById("portfolioNameDisplay");
-    if (input && display) input.value = display.textContent.trim();
+    const baseline = (modalState.nameEditBaseline || "").trim();
+    if (input && baseline) input.value = baseline;
     modalState.nameEditing = false;
     updatePortfolioNameUI();
     updateModalPrimary();
@@ -6744,7 +6760,8 @@ function cancelPortfolioNameEdit() {
 function onPortfolioNameKeydown(e) {
     if (e.key === "Enter") {
         e.preventDefault();
-        commitPortfolioName();
+        if (!portfolioNameDirty()) cancelPortfolioNameEdit();
+        else commitPortfolioName();
     } else if (e.key === "Escape") {
         e.preventDefault();
         cancelPortfolioNameEdit();
@@ -6811,8 +6828,10 @@ function syncStepChrome() {
     show("updateFilterSetBtn", editingFilter);
     const previewBtn = document.getElementById("previewPortfolioBtn");
     if (previewBtn) {
-        previewBtn.classList.toggle("is-active", isPortfolio);
-        previewBtn.setAttribute("aria-pressed", isPortfolio ? "true" : "false");
+        const showPreview = modalMode === "edit" || modalState.editingRuleId != null || (modalState.addingMore && !isPortfolio);
+        previewBtn.hidden = !showPreview;
+        previewBtn.classList.toggle("is-active", isPortfolio && showPreview);
+        previewBtn.setAttribute("aria-pressed", isPortfolio && showPreview ? "true" : "false");
     }
     const previewCount = document.getElementById("previewPortfolioCount");
     if (previewCount) previewCount.textContent = fmt(count);
@@ -6828,6 +6847,7 @@ function openPortfolioPreview() {
     else returnToPortfolioView();
 }
 function returnToPortfolioView() {
+    modalState.addingMore = false;
     modalState.resultsTab = "portfolio";
     showModalStep("results");
     switchResultsTab("portfolio");
@@ -6868,6 +6888,7 @@ function clearFilterBuilderAfterRule() {
     modalState.declinedDynamicForResults = false;
 }
 function landOnPortfolioAfterMembershipChange() {
+    modalState.addingMore = false;
     modalState.resultsTab = "portfolio";
     showModalStep("results");
     switchResultsTab("portfolio");
@@ -6921,6 +6942,7 @@ function commitSelectedAsStatic() {
     landOnPortfolioAfterMembershipChange();
 }
 function modifyFilters() {
+    modalState.addingMore = true;
     // Additive search: keep portfolio membership, reset the filter builder so the next query is clearly "search for more".
     modalState.openFilters = [];
     modalState.valueSel = {};
@@ -7500,8 +7522,10 @@ function resetModalState(preselectCodes, applied) {
     modalState.valueSearch = {};
     modalState.filterSearch = "";
     modalState.reportedCount = null;
+    modalState.addingMore = false;
     modalState.nameTouched = false;
     modalState.nameEditing = false;
+    modalState.nameEditBaseline = "";
     modalState.originalName = "";
     const fs = document.getElementById("filterSearchInput"); if (fs) fs.value = "";
     closeDynamicFilterConfirm();
@@ -7542,6 +7566,7 @@ function openCreateModal() {
     resetModalState([], false);
     modalState.originalName = "";
     modalState.nameEditing = true;
+    modalState.nameEditBaseline = defaultPortfolioName();
     buildModal();
     updateModalPrimary();
     document.getElementById("createModal").classList.add("is-open");
